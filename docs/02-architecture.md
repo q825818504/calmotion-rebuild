@@ -2,7 +2,25 @@
 
 原工程是标准 Flutter 单体 App，采用 **provider + ChangeNotifier** 的分层结构，业务与 UI 严格分包。
 
-以下目录树来自 `libapp.so` 中 540 条 `package:fitness/**` library URI —— **不是推测，是编译期真实路径**。
+以下目录树来自 `libapp.so` 中 `package:fitness/**` 的 library URI —— **不是推测，是编译期真实路径**。
+
+> **完整性与节选说明**
+>
+> 字符串表里 `package:fitness/*` 共 540 条，其中 538 条是完整 `.dart` 路径
+> （另 2 条因相邻 Dart 字符串在快照中粘连带尾字符，见
+> [`docs/analysis/fitness_libraries.txt`](analysis/fitness_libraries.txt) 的头部说明）。
+>
+> 下面各节的目录树是**节选**：
+>
+> | 目录 | 总数 | 本文列出 |
+> |---|---:|---|
+> | `pages/` | 245 | 约 60（按业务分组，列主要页面） |
+> | `widget/` | 116 | 约 35（按用途分类，列代表组件） |
+> | `bean/` | 57 | 全部（在 `docs/04` 中逐个说明） |
+> | `src/` `utils/` | 34 / 34 | 约 20 |
+> | `third/` `view_model/` `network/` `l10n/` `health/` `small_widget/` `constant/` `custom_route/` `extension/` | 10/10/7/5/6/4/4/2/2 | **全部** |
+>
+> 需要逐条核对时看 [`docs/analysis/fitness_libraries.txt`](analysis/fitness_libraries.txt)。
 
 ---
 
