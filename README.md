@@ -3,6 +3,7 @@
 [![CI](https://github.com/q825818504/calmotion-rebuild/actions/workflows/ci.yml/badge.svg)](https://github.com/q825818504/calmotion-rebuild/actions/workflows/ci.yml)
 [![tests](https://img.shields.io/badge/tests-79%20passing-brightgreen)]()
 [![analyze](https://img.shields.io/badge/dart%20analyze-0%20error%20%2F%200%20warning-brightgreen)]()
+[![release](https://img.shields.io/badge/release-v1.0.0-blue)](https://github.com/q825818504/calmotion-rebuild/releases/tag/v1.0.0)
 
 **仓库**：<https://github.com/q825818504/calmotion-rebuild>　|　**产物**：`app-debug.apk`（`com.jk.fitness` 4.0.2 / 294 / targetSdk 36）
 

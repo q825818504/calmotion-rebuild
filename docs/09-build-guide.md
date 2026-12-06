@@ -144,6 +144,27 @@ flutter build apk --release --split-per-abi
 apksigner verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
+### 打 tag 与发布 Release
+
+仓库已有 `v1.0.0` 标签（annotated，指向 release 配置完成的那个提交）：
+
+```bash
+git tag -a v1.0.0 -m "v1.0.0 — 本地无限制版"
+git push origin v1.0.0
+```
+
+在 GitHub 上创建 Release 页面（附 changelog 与构建说明即可）：
+
+```bash
+gh release create v1.0.0 --title "v1.0.0 本地无限制版" --notes-file CHANGELOG.md
+```
+
+> **关于是否附带 APK**：本仓库的 APK 内含原应用的品牌资源
+> （`fitness_logo_round.png`、`LXGW975YuanSC` / `AlibabaHealth` 字体、
+> 各类插画），公开分发存在版权风险。建议 Release **只发布源码与文档**，
+> 需要安装包的人按本文自行构建。若确认已获得授权或已替换全部品牌资源，
+> 再附 `app-*-release.apk`。
+
 ---
 
 ## 6. 常见报错
