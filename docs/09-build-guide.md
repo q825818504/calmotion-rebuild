@@ -176,6 +176,7 @@ gh release create v1.0.0 --title "v1.0.0 本地无限制版" --notes-file CHANGE
 | `Could not read from remote repository` | 推送用 HTTPS 且凭据管理器阻塞 | 改用 SSH：`git remote set-url origin git@github.com:<user>/<repo>.git` |
 | `Script compilation errors` in `build.gradle.kts` | 模板缺 Kotlin 插件声明 | `plugins {}` 里加 `id("org.jetbrains.kotlin.android")` |
 | `Dependency requires compileSdk 34` | 某插件 AAR 元数据要求更高 compileSdk | 移除该插件，或在根 `build.gradle.kts` 用 `subprojects` 覆盖 |
+| `Build debug APK` 在 CI 失败但无 Java 异常 | Gradle 堆设为 8G，GitHub runner 只有 7G，被 OOM kill | `android/gradle.properties` 降到 `-Xmx4G -XX:MaxMetaspaceSize=1G` |
 | `Unresolved reference 'R'` | Kotlin 子包不自动解析父包 R | 每个 widget 文件加 `import com.jk.fitness.R` |
 | `The method 'toJson' isn't defined` | 模型缺序列化 | 补 `toJson`（往返测试会抓出来） |
 | `const_with_non_constant_argument` | 给 `const` 构造传了运行时值 | 去掉 `const` |
