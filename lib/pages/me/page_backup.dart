@@ -70,13 +70,17 @@ class _BackupPageState extends State<BackupPage> {
     _toast('已复制 $n 条数据到剪贴板');
   }
 
-  Future<void> _importClipboard() async {
-    final bool? ok = await _confirm('从剪贴板恢复',
-        '这会覆盖本机当前的全部数据。恢复前建议先导出一份备份。');
+  Future<void> _importClipboard({bool merge = false}) async {
+    final bool? ok = await _confirm(
+        merge ? '从剪贴板合并' : '从剪贴板恢复',
+        merge
+            ? '备份里的记录会与本机数据合并（同一天取并集），'
+                '本机档案不会被覆盖。'
+            : '这会覆盖本机当前的全部数据。恢复前建议先导出一份备份。');
     if (ok != true || !mounted) return;
     setState(() => _busy = true);
     try {
-      final int n = await BackupService.restoreFromClipboard();
+      final int n = await BackupService.restoreFromClipboard(merge: merge);
       if (!mounted) return;
       await context.read<ProfileModel>().load();
       if (!mounted) return;
@@ -89,13 +93,15 @@ class _BackupPageState extends State<BackupPage> {
     }
   }
 
-  Future<void> _importFile(File f) async {
-    final bool? ok = await _confirm('恢复备份',
-        '文件：${f.uri.pathSegments.last}\n这会覆盖本机当前的全部数据。');
+  Future<void> _importFile(File f, {bool merge = false}) async {
+    final bool? ok = await _confirm(
+        merge ? '合并这个备份' : '恢复备份',
+        '文件：${f.uri.pathSegments.last}\n'
+        '${merge ? '与现有数据合并（同一天取并集，档案不覆盖）。' : '这会覆盖本机当前的全部数据。'}');
     if (ok != true || !mounted) return;
     setState(() => _busy = true);
     try {
-      final int n = await BackupService.restoreFromFile(f);
+      final int n = await BackupService.restoreFromFile(f, merge: merge);
       if (!mounted) return;
       await context.read<ProfileModel>().load();
       if (!mounted) return;
@@ -227,9 +233,15 @@ class _BackupPageState extends State<BackupPage> {
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
-                  onPressed: _busy ? null : _importClipboard,
+                  onPressed: _busy ? null : () => _importClipboard(),
                   icon: const Icon(Icons.content_paste_outlined, size: 16),
-                  label: const Text('从剪贴板恢复'),
+                  label: const Text('从剪贴板覆盖恢复'),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _busy ? null : () => _importClipboard(merge: true),
+                  icon: const Icon(Icons.merge_type, size: 16),
+                  label: const Text('从剪贴板合并（保留本机）'),
                 ),
                 if (_files.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 12),

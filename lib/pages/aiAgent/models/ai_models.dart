@@ -222,8 +222,19 @@ extension AiPartCodec on AiPart {
 }
 
 extension AiCardDataCodec on AiCardData {
+  /// 固定 wire 字符串 —— 不用 `enum.name`，避免将来改枚举名导致旧存档读不回
+  static String kindToWire(AiCardKind k) => switch (k) {
+        AiCardKind.food => 'food',
+        AiCardKind.sport => 'sport',
+        AiCardKind.body => 'body',
+        AiCardKind.fasting => 'fasting',
+        AiCardKind.targets => 'targets',
+        AiCardKind.health => 'health',
+        AiCardKind.unknown => 'unknown',
+      };
+
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'cardType': kind.name,
+        'cardType': kindToWire(kind),
         'title': title,
         'rows': rows
             .map((AiCardRow r) => <String, dynamic>{

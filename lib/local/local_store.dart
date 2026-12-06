@@ -44,6 +44,14 @@ class LocalStore {
 
   String? raw(String scope, [String? sub]) => _prefs.getString(_key(scope, sub));
 
+  /// 按「去掉前缀的完整键」读（合并导入时需要动态键）
+  String? rawByKey(String keyWithoutPrefix) =>
+      _prefs.getString(_prefix + keyWithoutPrefix);
+
+  /// 按「去掉前缀的完整键」写
+  Future<void> setByKey(String keyWithoutPrefix, String value) =>
+      _prefs.setString(_prefix + keyWithoutPrefix, value);
+
   Future<void> setRaw(String scope, String value, [String? sub]) async {
     await _prefs.setString(_key(scope, sub), value);
   }

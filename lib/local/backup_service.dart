@@ -113,21 +113,164 @@ class BackupService {
     );
   }
 
-  /// 从文本恢复（覆盖）
-  static Future<int> restoreFromText(String text) async {
+  /// 从文本恢复
+  ///
+  /// - `merge: false`（默认）覆盖式：先清空 `local.*` 再写回
+  /// - `merge: true` 合并式：与现有数据取并集，适合旧机 → 新机迁移
+  static Future<int> restoreFromText(String text, {bool merge = false}) async {
     final BackupParseResult r = parse(text);
     if (!r.ok) throw FormatException(r.error);
-    return _s.restoreAll(r.data);
+    if (!merge) return _s.restoreAll(r.data);
+    return _mergeInto(r.data);
+  }
+
+  // ── 合并式恢复 ──────────────────────────────────────────────
+
+  static Future<int> _mergeInto(Map<String, dynamic> incoming) async {
+    int written = 0;
+
+    // 档案：本机已有则保留（不拿旧机覆盖新机的身高体重）
+    final dynamic profile = incoming['profile'];
+    if (profile != null && _s.rawByKey('profile') == null) {
+      await _s.setByKey('profile', profile.toString());
+      written++;
+    }
+
+    for (final MapEntry<String, dynamic> e in incoming.entries) {
+      final String k = e.key;
+      final String v = e.value?.toString() ?? '';
+      if (v.isEmpty) continue;
+      if (k == 'profile') continue;
+      if (k.startsWith('meta.')) continue;
+      // 对话历史不合并，避免两边的会话串在一起
+      if (k.startsWith('ai.')) continue;
+
+      if (k.startsWith('diary.')) {
+        written += await _mergeListOfRecords(k, v);
+      } else if (k.startsWith('body.')) {
+        written += await _mergeListOfBody(k, v);
+      } else {
+        // water.<date> / fasting.<date> / fasting.state
+        final String? existing = _s.rawByKey(k);
+        if (existing == null) {
+          await _s.setByKey(k, v);
+          written++;
+        } else if (_scalarOf(v) > _scalarOf(existing)) {
+          // 同一天取较大值（喝水更多 / 断食更久）
+          await _s.setByKey(k, v);
+          written++;
+        }
+      }
+    }
+    return written;
+  }
+
+  /// 取 JSON 里的数值（`{"ml":900}` / `{"hours":2}` / 裸数字）
+  static double _scalarOf(String raw) {
+    try {
+      final dynamic d = jsonDecode(raw);
+      if (d is Map) {
+        for (final String key in <String>['ml', 'hours']) {
+          final dynamic v = d[key];
+          if (v is num) return v.toDouble();
+        }
+        return 0;
+      }
+      if (d is num) return d.toDouble();
+    } catch (_) {
+      // ignore
+    }
+    return 0;
+  }
+
+  /// 合并某天的饮食/运动记录（按 id 去重，两边都保留）
+  static Future<int> _mergeListOfRecords(String key, String incoming) async {
+    final String? existing = _s.rawByKey(key);
+    if (existing == null) {
+      await _s.setByKey(key, incoming);
+      return 1;
+    }
+    try {
+      final dynamic a = jsonDecode(existing);
+      final dynamic b = jsonDecode(incoming);
+      if (a is! List || b is! List) return 0;
+      final Map<String, Map<String, dynamic>> map =
+          <String, Map<String, dynamic>>{};
+      for (final dynamic e in a) {
+        if (e is Map<String, dynamic>) {
+          map[(e['id'] ?? '').toString()] = e;
+        }
+      }
+      for (final dynamic e in b) {
+        if (e is Map<String, dynamic>) {
+          final String id = (e['id'] ?? '').toString();
+          map.putIfAbsent(id, () => e);
+        }
+      }
+      final List<Map<String, dynamic>> merged;
+      if (map.isEmpty) {
+        merged = <Map<String, dynamic>>[];
+      } else {
+        merged = map.values.toList()
+          ..sort((Map<String, dynamic> x, Map<String, dynamic> y) =>
+              (x['eatTime'] ?? '').toString().compareTo(
+                  (y['eatTime'] ?? '').toString()));
+      }
+      await _s.setByKey(key, jsonEncode(merged));
+      return 1;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  /// 合并体重记录（按 recordDate 去重）
+  static Future<int> _mergeListOfBody(String key, String incoming) async {
+    final String? existing = _s.rawByKey(key);
+    if (existing == null) {
+      await _s.setByKey(key, incoming);
+      return 1;
+    }
+    try {
+      final dynamic a = jsonDecode(existing);
+      final dynamic b = jsonDecode(incoming);
+      if (a is! List || b is! List) return 0;
+      if (key != 'body.records') {
+        await _s.setByKey(key, incoming);
+        return 1;
+      }
+      final Map<String, Map<String, dynamic>> map =
+          <String, Map<String, dynamic>>{};
+      for (final dynamic e in a) {
+        if (e is Map<String, dynamic>) {
+          map[(e['recordDate'] ?? '').toString()] = e;
+        }
+      }
+      // 备份里的同一天记录优先（用户主动导入的意图更强）
+      for (final dynamic e in b) {
+        if (e is Map<String, dynamic>) {
+          map[(e['recordDate'] ?? '').toString()] = e;
+        }
+      }
+      final List<Map<String, dynamic>> merged = map.values.toList()
+        ..sort((Map<String, dynamic> x, Map<String, dynamic> y) =>
+            (x['recordDate'] ?? '')
+                .toString()
+                .compareTo((y['recordDate'] ?? '').toString()));
+      await _s.setByKey(key, jsonEncode(merged));
+      return 1;
+    } catch (_) {
+      return 0;
+    }
   }
 
   /// 从剪贴板恢复
-  static Future<int> restoreFromClipboard() async {
+  static Future<int> restoreFromClipboard({bool merge = false}) async {
     final ClipboardData? d = await Clipboard.getData(Clipboard.kTextPlain);
     final String? text = d?.text;
     if (text == null || text.isEmpty) {
       throw const FormatException('剪贴板里没有文本');
     }
-    return restoreFromText(text);
+    return restoreFromText(text, merge: merge);
   }
 
   /// 备份文件列表（按时间倒序）
@@ -146,9 +289,9 @@ class BackupService {
     return files;
   }
 
-  static Future<int> restoreFromFile(File f) async {
+  static Future<int> restoreFromFile(File f, {bool merge = false}) async {
     final String text = await f.readAsString();
-    return restoreFromText(text);
+    return restoreFromText(text, merge: merge);
   }
 
   /// 当前数据规模摘要
