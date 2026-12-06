@@ -9,6 +9,8 @@ import '../../local/local_repository.dart';
 import '../../view_model/profile_model.dart';
 import '../../view_model/theme_model.dart';
 import '../../widget/app_card.dart';
+import '../body/page_body_data.dart';
+import 'page_backup.dart';
 import 'page_region_language_setting.dart';
 import 'page_unit_setting.dart';
 
@@ -398,6 +400,18 @@ class _MeFragmentState extends State<MeFragment>
 
   void _onEntryTap(String label) {
     final AppLocalizations l = AppLocalizations.of(context);
+    if (label == '身体数据') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const BodyDataPage()),
+      );
+      return;
+    }
+    if (label == '数据导出') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const BackupPage()),
+      );
+      return;
+    }
     if (label == l.unitSetting) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const UnitSettingPage()),

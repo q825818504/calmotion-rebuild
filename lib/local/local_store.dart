@@ -109,11 +109,55 @@ class LocalStore {
 
   // ── 维护 ────────────────────────────────────────────────────
 
+  /// 全部本地键（去掉前缀，便于导出时不暴露实现细节）
+  List<String> get keys => _prefs
+      .getKeys()
+      .where((String k) => k.startsWith(_prefix))
+      .map((String k) => k.substring(_prefix.length))
+      .toList()
+    ..sort();
+
+  /// 导出全部数据：`{ "profile": "{...}", "diary.2026-12-06": "[...]" }`
+  ///
+  /// 值统一按字符串原样导出（底层存的就是 JSON 字符串或标量），
+  /// 恢复时不需要再做类型推断。
+  Map<String, String> dumpAll() {
+    final Map<String, String> out = <String, String>{};
+    for (final String k in keys) {
+      final Object? v = _prefs.get(_prefix + k);
+      if (v == null) continue;
+      out[k] = v is String ? v : v.toString();
+    }
+    return out;
+  }
+
+  /// 从导出结果恢复：先清空再逐条写入
+  Future<int> restoreAll(Map<String, dynamic> data, {bool wipe = true}) async {
+    if (wipe) await clearAll();
+    int n = 0;
+    for (final MapEntry<String, dynamic> e in data.entries) {
+      final String k = e.key;
+      final dynamic v = e.value;
+      if (k.isEmpty || v == null) continue;
+      if (v is int) {
+        await _prefs.setInt(_prefix + k, v);
+      } else if (v is bool) {
+        await _prefs.setBool(_prefix + k, v);
+      } else if (v is double) {
+        await _prefs.setString(_prefix + k, v.toString());
+      } else {
+        await _prefs.setString(_prefix + k, v.toString());
+      }
+      n++;
+    }
+    return n;
+  }
+
   /// 清空所有本地数据（设置页「清除数据」用）
   Future<void> clearAll() async {
-    final Iterable<String> keys =
+    final Iterable<String> all =
         _prefs.getKeys().where((String k) => k.startsWith(_prefix)).toList();
-    for (final String k in keys) {
+    for (final String k in all) {
       await _prefs.remove(k);
     }
   }
