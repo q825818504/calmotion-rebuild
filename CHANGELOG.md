@@ -47,6 +47,12 @@
 - 无限次对话（原应用按「AI 电量」计费）
 - 会话本地持久化 + 清空 + 重新生成
 
+### 品牌
+
+- 桌面图标用原应用 logo（`fitness_logo_round.png`）重新生成，替换 Flutter 模板默认图标
+- 5 个密度 legacy 图标（48~192px）+ 5 个密度自适应前景（108~432px）
+- Android 8+ 自适应图标：`mipmap-anydpi-v26/ic_launcher.xml`，白底 + 品牌前景 + monochrome
+
 ### 分发
 
 - Release 签名配置（keystore 不入库，缺失时回退 debug 签名）

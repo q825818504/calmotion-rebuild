@@ -37,4 +37,7 @@
     <color name="widget_text_hint">#A0A0A0</color>
     <color name="widget_divider">#EEEEEE</color>
     <color name="widget_track">#E6FBEB</color>
+
+    <!-- 自适应图标背景（品牌白底） -->
+    <color name="ic_launcher_background">#FFFFFF</color>
 </resources>
