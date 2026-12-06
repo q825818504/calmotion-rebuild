@@ -62,8 +62,8 @@ TodayWidgetSmallProvider.kt
 | 要素 | 实际 | 期望 | 结论 |
 |---|---|---|:---:|
 | 远程地址 | `github.com/q825818504/calmotion-rebuild` | 已配置 | ✅ |
-| 提交数 | `49` | ≥ 40 | ✅ |
-| 最新提交 | `ac33b70` | - | ✅ |
+| 提交数 | `51` | ≥ 40 | ✅ |
+| 最新提交 | `dc50685` | - | ✅ |
 | 版本 tag | `v1.0.0` | v1.0.0 | ✅ |
 | 远程 tag | `v1.0.0` | v1.0.0 | ✅ |
 | 工作区状态 | `干净` | 干净 | ✅ |
@@ -87,7 +87,7 @@ TodayWidgetSmallProvider.kt
 | `docs/06-toolchain.md` | 145 |
 | `docs/07-replica-status.md` | 164 |
 | `docs/08-local-edition.md` | 132 |
-| `docs/09-build-guide.md` | 245 |
+| `docs/09-build-guide.md` | 265 |
 | `docs/10-verification-report.md` | 112 |
 
 原始取证数据：
