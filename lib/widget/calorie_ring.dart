@@ -18,6 +18,7 @@ class CalorieRing extends StatelessWidget {
     this.size = 208,
     this.strokeWidth = 14,
     this.showCenterText = true,
+    this.trackColor,
   });
 
   final double consumed;
@@ -27,12 +28,22 @@ class CalorieRing extends StatelessWidget {
   final double strokeWidth;
   final bool showCenterText;
 
+  /// 轨道色；为空时按亮/暗主题自动选择
+  final Color? trackColor;
+
   @override
   Widget build(BuildContext context) {
     final double progress =
         budget <= 0 ? 0 : (consumed / budget).clamp(0.0, 1.0);
     final double remaining = budget + burned - consumed;
     final bool over = remaining < 0;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // 深色下 primaryWash 过亮，改用低透明度主色作为轨道
+    final Color track = trackColor ??
+        (isDark
+            ? AppColors.primary.withValues(alpha: 0.18)
+            : AppColors.primaryWash);
 
     return SizedBox(
       width: size,
@@ -47,6 +58,7 @@ class CalorieRing extends StatelessWidget {
               progress: value,
               strokeWidth: strokeWidth,
               over: over,
+              trackColor: track,
             ),
             child: showCenterText
                 ? Center(
@@ -99,11 +111,13 @@ class _RingPainter extends CustomPainter {
     required this.progress,
     required this.strokeWidth,
     required this.over,
+    required this.trackColor,
   });
 
   final double progress;
   final double strokeWidth;
   final bool over;
+  final Color trackColor;
 
   static const double _startAngle = math.pi * 0.75; // 135°
   static const double _sweepTotal = math.pi * 1.5; // 270°
@@ -120,7 +134,7 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round
-      ..color = AppColors.primaryWash;
+      ..color = trackColor;
     canvas.drawArc(rect, _startAngle, _sweepTotal, false, track);
 
     if (progress <= 0) return;
@@ -161,7 +175,9 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RingPainter old) =>
-      old.progress != progress || old.over != over;
+      old.progress != progress ||
+      old.over != over ||
+      old.trackColor != trackColor;
 }
 
 /// 小型营养环（碳水/蛋白/脂肪三项浮层展示）

@@ -181,10 +181,14 @@ class ThemeModel extends ChangeNotifier {
         contentTextStyle: AppTextStyle.bodyMedium.copyWith(color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
+      progressIndicatorTheme: ProgressIndicatorThemeData(
         color: AppColors.primary,
-        linearTrackColor: AppColors.primaryWash,
-        circularTrackColor: AppColors.primaryWash,
+        linearTrackColor: isDark
+            ? AppColors.primary.withValues(alpha: 0.18)
+            : AppColors.primaryWash,
+        circularTrackColor: isDark
+            ? AppColors.primary.withValues(alpha: 0.18)
+            : AppColors.primaryWash,
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((Set<WidgetState> s) =>

@@ -79,7 +79,10 @@ class _HotFragmentState extends State<HotFragment>
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
               sliver: SliverToBoxAdapter(
-                child: _SportSection(data: d),
+                child: _SportSection(
+                  data: d,
+                  onDelete: (DiaryItem item) => model.deleteRecord(item.id),
+                ),
               ),
             ),
             SliverPadding(
@@ -391,7 +394,9 @@ class _MealSection extends StatelessWidget {
           SectionTitle(
             title: '饮食记录',
             icon: Icons.restaurant_outlined,
-            action: ''+data.foodList.length.toString()+' 项',
+            action: data.foodList.isEmpty
+                ? null
+                : '${data.foodList.length} 项 · 长按可删',
           ),
           const SizedBox(height: 6),
           for (final _PeriodSpec p in _periods) ...<Widget>[
@@ -399,6 +404,7 @@ class _MealSection extends StatelessWidget {
               spec: p,
               items: data.byPeriod(p.type),
               total: data.sumPeriod(p.type),
+              onDelete: (DiaryItem item) => model.deleteRecord(item.id),
               onAdd: () async {
                 model.selectPeriod(p.type);
                 final bool? changed = await Navigator.of(context).push<bool>(
@@ -433,12 +439,14 @@ class _MealRow extends StatelessWidget {
     required this.items,
     required this.total,
     required this.onAdd,
+    required this.onDelete,
   });
 
   final _PeriodSpec spec;
   final List<DiaryItem> items;
   final double total;
   final VoidCallback onAdd;
+  final void Function(DiaryItem) onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -502,7 +510,10 @@ class _MealRow extends StatelessWidget {
             child: Column(
               children: <Widget>[
                 for (final DiaryItem item in items)
-                  _FoodTile(item: item),
+                  _FoodTile(
+                    item: item,
+                    onDelete: () => onDelete(item),
+                  ),
               ],
             ),
           ),
@@ -512,13 +523,39 @@ class _MealRow extends StatelessWidget {
 }
 
 class _FoodTile extends StatelessWidget {
-  const _FoodTile({required this.item});
+  const _FoodTile({required this.item, this.onDelete});
 
   final DiaryItem item;
+  final VoidCallback? onDelete;
+
+  Future<void> _confirm(BuildContext context) async {
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: const Text('删除记录'),
+        content: Text('确认删除「${item.displayName}」这条记录吗？'),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('删除',
+                style: TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) onDelete?.call();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return GestureDetector(
+      onLongPress: onDelete == null ? null : () => _confirm(context),
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: <Widget>[
@@ -567,15 +604,39 @@ class _FoodTile extends StatelessWidget {
           Text('kcal', style: AppTextStyle.caption.copyWith(fontSize: 9)),
         ],
       ),
+      ),
     );
   }
 }
 
 /// 运动
 class _SportSection extends StatelessWidget {
-  const _SportSection({required this.data});
+  const _SportSection({required this.data, required this.onDelete});
 
   final HomeData data;
+  final void Function(DiaryItem) onDelete;
+
+  Future<void> _confirm(BuildContext context, DiaryItem item) async {
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: const Text('删除运动记录'),
+        content: Text('确认删除「${item.displayName}」吗？'),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('删除',
+                style: TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) onDelete(item);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -598,7 +659,10 @@ class _SportSection extends StatelessWidget {
             )
           else
             for (final DiaryItem e in data.sportList)
-              Padding(
+              GestureDetector(
+                onLongPress: () => _confirm(context, e),
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
                   children: <Widget>[
@@ -614,6 +678,7 @@ class _SportSection extends StatelessWidget {
                       style: AppTextStyle.caption,
                     ),
                   ],
+                ),
                 ),
               ),
         ],
