@@ -20,6 +20,9 @@ class DiaryItem {
     this.fat = 0,
     this.fiber = 0,
     this.sodium = 0,
+    this.calcium = 0,
+    this.iron = 0,
+    this.cholesterol = 0,
     this.heft = 1,
     this.heftUnit = '份',
     this.gram = 0,
@@ -46,6 +49,9 @@ class DiaryItem {
   final double fat;
   final double fiber;
   final double sodium;
+  final double calcium;
+  final double iron;
+  final double cholesterol;
 
   /// 份数
   final double heft;
@@ -111,6 +117,9 @@ class DiaryItem {
         fat: j.doubleOf('fat'),
         fiber: j.doubleOf('fiber'),
         sodium: j.doubleOf('sodium'),
+        calcium: j.doubleOf('calcium'),
+        iron: j.doubleOf('iron'),
+        cholesterol: j.doubleOf('cholesterol'),
         heft: j.doubleOf('heft', 1),
         heftUnit: j.strOf('heftUnit', '份'),
         gram: j.doubleOf('gram', j.doubleOf('weight')),
@@ -140,6 +149,9 @@ class DiaryItem {
         'fat': fat,
         'fiber': fiber,
         'sodium': sodium,
+        'calcium': calcium,
+        'iron': iron,
+        'cholesterol': cholesterol,
         'heft': heft,
         'heftUnit': heftUnit,
         'gram': gram,

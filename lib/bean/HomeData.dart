@@ -18,6 +18,9 @@ class HomeData {
     this.fat = 0,
     this.fiber = 0,
     this.sodium = 0,
+    this.calcium = 0,
+    this.iron = 0,
+    this.cholesterol = 0,
     this.carbohydratePlan = 0,
     this.proteinPlan = 0,
     this.fatPlan = 0,
@@ -47,6 +50,9 @@ class HomeData {
   final double fat;
   final double fiber;
   final double sodium;
+  final double calcium;
+  final double iron;
+  final double cholesterol;
 
   final double carbohydratePlan;
   final double proteinPlan;
@@ -99,6 +105,9 @@ class HomeData {
       fat: j.doubleOf('fat', j.doubleOf('fatGrams')),
       fiber: j.doubleOf('fiber'),
       sodium: j.doubleOf('sodium'),
+      calcium: j.doubleOf('calcium'),
+      iron: j.doubleOf('iron'),
+      cholesterol: j.doubleOf('cholesterol'),
       carbohydratePlan: j.doubleOf('carbohydratePlan'),
       proteinPlan: j.doubleOf('proteinPlan'),
       fatPlan: j.doubleOf('fatPlan'),

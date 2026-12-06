@@ -86,6 +86,9 @@ class _FoodListPageState extends State<FoodListPage> {
           fat: f.fat * factor,
           fiber: f.fiber * factor,
           sodium: f.sodium * factor,
+          calcium: f.calcium * factor,
+          iron: f.iron * factor,
+          cholesterol: f.cholesterol * factor,
           gram: gram,
         );
     if (!mounted) return;

@@ -72,6 +72,9 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
           fat: widget.food.fat * _factor,
           fiber: widget.food.fiber * _factor,
           sodium: widget.food.sodium * _factor,
+          calcium: widget.food.calcium * _factor,
+          iron: widget.food.iron * _factor,
+          cholesterol: widget.food.cholesterol * _factor,
           gram: _gram,
         );
     if (!mounted) return;

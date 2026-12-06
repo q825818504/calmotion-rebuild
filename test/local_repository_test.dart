@@ -231,6 +231,49 @@ void main() {
       m.dispose();
     });
 
+
+    test('微量元素随记录落库并聚合到 HomeData', () async {
+      final HotModel m = HotModel();
+      await m.addFoodRecord(
+        foodId: 1,
+        foodName: '牛奶(全脂)',
+        period: 1,
+        calorie: 162,
+        protein: 8,
+        fat: 9,
+        fiber: 0,
+        sodium: 110,
+        calcium: 260,
+        iron: 0.2,
+        cholesterol: 30,
+      );
+
+      expect(m.data.calcium, closeTo(260, 0.01));
+      expect(m.data.iron, closeTo(0.2, 0.01));
+      expect(m.data.cholesterol, closeTo(30, 0.01));
+      expect(m.data.sodium, closeTo(110, 0.01));
+      m.dispose();
+    });
+
+    test('修改份量时微量元素同步缩放', () async {
+      final HotModel m = HotModel();
+      await m.addFoodRecord(
+        foodId: 2,
+        foodName: '豆腐(北)',
+        period: 2,
+        calorie: 116,
+        calcium: 138,
+        iron: 2.4,
+        cholesterol: 0,
+      );
+      final DiaryItem item = m.data.foodList.first;
+      await m.updateRecordHeft(item, 2);
+
+      expect(m.data.foodList.first.calcium, closeTo(276, 0.01));
+      expect(m.data.foodList.first.iron, closeTo(4.8, 0.01));
+      m.dispose();
+    });
+
     test('删除记录后当日聚合归零', () async {
       final HotModel m = HotModel();
       await m.addFoodRecord(

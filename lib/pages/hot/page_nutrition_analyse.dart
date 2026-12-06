@@ -68,6 +68,27 @@ class _NutritionAnalysePageState extends State<NutritionAnalysePage> {
           unit: 'mg',
           color: AppColors.water,
         ),
+        _MicroSpec(
+          label: '钙',
+          value: _d.calcium,
+          plan: 800,
+          unit: 'mg',
+          color: AppColors.info,
+        ),
+        _MicroSpec(
+          label: '铁',
+          value: _d.iron,
+          plan: 15,
+          unit: 'mg',
+          color: AppColors.protein,
+        ),
+        _MicroSpec(
+          label: '胆固醇',
+          value: _d.cholesterol,
+          plan: 300,
+          unit: 'mg',
+          color: AppColors.fat,
+        ),
       ];
 
   // ── 动态建议 ────────────────────────────────────────────────
@@ -95,6 +116,16 @@ class _NutritionAnalysePageState extends State<NutritionAnalysePage> {
     if (_d.fiber > 0 && _d.fiber < 15) {
       out.add('膳食纤维 ${_d.fiber.toStringAsFixed(1)}g，距 25g 目标仍有缺口，'
           '建议加一份深色蔬菜或豆类。');
+    }
+
+    if (_d.calcium > 0 && _d.calcium < 640) {
+      out.add('钙 ${_d.calcium.toStringAsFixed(0)}mg，距 800mg 目标偏低，'
+          '可补充奶制品、豆制品或深绿色蔬菜。');
+    }
+
+    if (_d.cholesterol >= 300) {
+      out.add('胆固醇 ${_d.cholesterol.toStringAsFixed(0)}mg，已达建议上限，'
+          '建议减少动物内脏与油炸食品。');
     }
 
     if (_d.calorieIn <= 0) {
