@@ -7,6 +7,8 @@ import '../../constant/text_style.dart';
 import '../../l10n/app_localizations.dart';
 import '../../view_model/user_model.dart';
 import '../../widget/app_card.dart';
+import 'page_region_language_setting.dart';
+import 'page_unit_setting.dart';
 import 'page_phone_login.dart';
 
 /// 「我的」（原工程 `lib/pages/me/frag_me.dart`）：
@@ -98,8 +100,28 @@ class _MeFragmentState extends State<MeFragment>
     );
   }
 
+  /// 宫格入口分发：已实现的页面真实跳转，其余保持占位提示
+  void _onEntryTap(String label) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    if (label == l.unitSetting) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const UnitSettingPage()),
+      );
+      return;
+    }
+    if (label == l.regionLanguage) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const RegionLanguageSettingPage(),
+        ),
+      );
+      return;
+    }
+    _todo('$label 功能开发中');
+  }
+
   Widget _entry((String, String) spec) {
-    return GestureDetector(onTap: _todo, behavior: HitTestBehavior.opaque,
+    return GestureDetector(onTap: () => _onEntryTap(spec.$2), behavior: HitTestBehavior.opaque,
         child: Column(mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[Container(width: 40, height: 40, padding: const EdgeInsets.all(8), decoration: BoxDecoration(
               color: AppColors.primaryWash, borderRadius: BorderRadius.circular(13),

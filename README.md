@@ -15,7 +15,7 @@
 | 技术栈 | Flutter AOT（`libapp.so`，arm64-v8a）+ Kotlin 原生层 |
 | 业务域 | 饮食热量记录 · 营养分析 · 间歇性断食 · 身体数据 · 智能体脂秤 · AI 健康助理 · 食谱 · 会员商城 |
 | 解构产物 | 540 个 Dart library 路径、154 个后端接口、376 个静态资源、3450 条中文文案、25 个原生类、完整品牌色板 |
-| 复刻产物 | `lib/` 下 20+ 个 Dart 源文件的重建实现，`flutter analyze` 零 error/warning，可编译 |
+| 复刻产物 | `lib/` 下 63 个 Dart 文件（8,400+ 行）+ `android/` 下 11 个 Kotlin 文件（7 个桌面小组件 + 2 个 RemoteViewsService）；`dart analyze` 零 error/warning，`flutter build apk` 通过 |
 
 ---
 
@@ -53,6 +53,25 @@ flutter build apk --debug
 | 断食 | `lib/pages/abrosia/frag_fasting.dart` | 计时圆环 + 计划切换 + 记录 |
 | 我的 | `lib/pages/me/frag_me.dart` | 用户卡 / VIP / 功能宫格 |
 | 登录 | `lib/pages/me/page_phone_login.dart` | 手机号 + 验证码 + 三方登录 |
+| 食物搜索 | `lib/pages/food/page_food_list.dart` | 搜索 / 最近·收藏·自定义 / 一键落库 |
+| 食物详情 | `lib/pages/food/page_food_deatil.dart` | 三宏环 + 微量元素 + 份量步进 |
+| 单位设置 | `lib/pages/me/page_unit_setting.dart` | 能量/体重/身高/容量 |
+| 地区语言 | `lib/pages/me/page_region_language_setting.dart` | 地区影响食物库来源 |
+
+### 原生桌面小组件（7 + 2，与原 Manifest 一一对应）
+
+| 小组件 | Kotlin 类 | 说明 |
+|---|---|---|
+| 今日饮食热量 | `widget/TodayWidgetSmallProvider` | 剩余 kcal + 进度 + 三宏 |
+| 今日饮食分析 | `widget/TodayWidgetMediumProvider` | 大数字 + 四餐明细 |
+| 快捷饮食记录 | `widget/AddCalorieProvider` | 2×2 直达记录 |
+| 快捷喝水记录 | `widget/AddWaterProvider` | 2×2 直达喝水 |
+| 断食器 | `widget/FastingWidgetSmallProvider` | AlarmManager 60s 计时重绘 |
+| 热量热力图 | `widget/CalorieMapProvider` + `CalorieMapService` | GridView 集合视图 |
+| 运动热力图 | `widget/SportMapProvider` + `SportMapService` | GridView 集合视图 |
+
+数据流：`lib/small_widget/record_widget_channel.dart` → `SharedPreferences("flutter.widget.data")`
+→ `WidgetData.kt` → `RemoteViews`；点击回传 `calmotion://widget/<route>` → 页签切换。
 
 ---
 

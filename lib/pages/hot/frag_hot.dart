@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../bean/Diary.dart';
@@ -10,7 +10,7 @@ import '../../view_model/hot_model.dart';
 import '../../view_model/user_model.dart';
 import '../../widget/app_card.dart';
 import '../../widget/calorie_ring.dart';
-import 'food_sport/food_record/add_recod_dialog.dart';
+import '../food/page_food_list.dart';
 import 'page_nutrition_analyse.dart';
 import 'report/page_report.dart';
 
@@ -404,8 +404,12 @@ class _MealSection extends StatelessWidget {
               total: data.sumPeriod(p.type),
               onAdd: () async {
                 model.selectPeriod(p.type);
-                await showFoodRecordDialog(context, period: p.type);
-                await model.load(silent: true);
+                final bool? changed = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute<bool>(
+                    builder: (_) => FoodListPage(period: p.type),
+                  ),
+                );
+                if (changed == true) await model.load(silent: true);
               },
             ),
             if (p.type != Constant.periodSnack)
