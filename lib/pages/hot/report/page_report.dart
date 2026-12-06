@@ -50,13 +50,23 @@ class _ReportPageState extends State<ReportPage> {
   }
 
   List<double> get _weekValues => _repo.weekCalories();
-  List<double> get _monthValues => _repo.monthCalories();
+  /// 月报改为「近 30 天」，避免每月 1 号打开时几乎全空
+  List<double> get _monthValues => _repo.dailyCalories(days: 30);
 
   List<double> get _values => _scale == 0 ? _weekValues : _monthValues;
 
-  List<String> get _labels => _scale == 0
-      ? _weekLabels
-      : List<String>.generate(_monthValues.length, (int i) => '${i + 1}');
+  List<String> get _labels =>
+      _scale == 0 ? _weekLabels : _recentDateLabels();
+
+  /// 近 30 天的 MM-DD 标签
+  List<String> _recentDateLabels() {
+    final DateTime now = DateTime.now();
+    return List<String>.generate(30, (int i) {
+      final DateTime d = now.subtract(Duration(days: 29 - i));
+      return '${d.month.toString().padLeft(2, '0')}-'
+          '${d.day.toString().padLeft(2, '0')}';
+    });
+  }
 
   List<double> get _burns =>
       _scale == 0 ? _repo.weekBurns() : _repo.dailyBurns(days: _monthValues.length);

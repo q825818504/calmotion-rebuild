@@ -23,7 +23,6 @@ class LocalRepository {
   static const String _fasting = 'fasting';
   static const String _profile = 'profile';
   static const String _body = 'body';
-  static const String _meta = 'meta';
 
   static String dateKey(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-'
@@ -95,8 +94,6 @@ class LocalRepository {
     );
     list.add(saved.toJson());
     await _s.writeList(_diary, list, dk);
-    // 触摸日期索引，便于"有记录的日子"查询
-    await _touchDate(dk);
     // ignore: unused_local_variable
     final String _ = key;
     return saved;
@@ -156,12 +153,6 @@ class LocalRepository {
     return dates;
   }
 
-  Future<void> _touchDate(String dk) async {
-    final List<Map<String, dynamic>> list = _s.readList(_meta, 'dates');
-    if (list.any((Map<String, dynamic> e) => e['d'] == dk)) return;
-    list.add(<String, dynamic>{'d': dk});
-    await _s.writeList(_meta, list, 'dates');
-  }
 
   /// 连续记录天数（含今天或昨天起算）
   int streakDays() {
@@ -220,10 +211,12 @@ class LocalRepository {
       'updatedAt': DateTime.now().millisecondsSinceEpoch,
     }, 'state');
     if (lastHours > 0) {
+      // 同一天多次断食要累加，不能覆盖（原先第二次会把第一次顶掉）
       final DateTime today = DateTime.now();
+      final double prev = fastingHoursOf(today);
       await _s.writeMap(
         _fasting,
-        <String, dynamic>{'hours': lastHours},
+        <String, dynamic>{'hours': prev + lastHours},
         dateKey(today),
       );
     }

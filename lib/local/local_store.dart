@@ -139,6 +139,8 @@ class LocalStore {
       final String k = e.key;
       final dynamic v = e.value;
       if (k.isEmpty || v == null) continue;
+      // 旧版本遗留的索引键不再使用，恢复时直接丢弃
+      if (k.startsWith('meta.')) continue;
       if (v is int) {
         await _prefs.setInt(_prefix + k, v);
       } else if (v is bool) {
