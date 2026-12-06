@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../constant/app_colors.dart';
+import '../../bean/HomeData.dart';
 import '../../constant/text_style.dart';
+import '../../view_model/hot_model.dart';
 import '../../widget/app_card.dart';
 import '../../widget/calorie_ring.dart';
 
@@ -17,68 +20,92 @@ class NutritionAnalysePage extends StatefulWidget {
 }
 
 class _NutritionAnalysePageState extends State<NutritionAnalysePage> {
-  static const double _consumed = 860;
-  static const double _budget = 1650;
-  static const double _burned = 210;
+  HotModel get _model => context.watch<HotModel>();
 
-  static const List<_MacroSpec> _macros = <_MacroSpec>[
-    _MacroSpec(
-      label: '碳水',
-      amount: 96,
-      plan: 231,
-      color: AppColors.carb,
-    ),
-    _MacroSpec(
-      label: '蛋白质',
-      amount: 52,
-      plan: 66,
-      color: AppColors.protein,
-    ),
-    _MacroSpec(
-      label: '脂肪',
-      amount: 28,
-      plan: 51,
-      color: AppColors.fat,
-    ),
-  ];
+  HomeData get _d => _model.data;
 
-  static const List<_MicroSpec> _micros = <_MicroSpec>[
-    _MicroSpec(
-      label: '膳食纤维',
-      value: 12.4,
-      plan: 25,
-      unit: 'g',
-      color: AppColors.primary,
-    ),
-    _MicroSpec(
-      label: '钠',
-      value: 1480,
-      plan: 2000,
-      unit: 'mg',
-      color: AppColors.water,
-    ),
-    _MicroSpec(
-      label: '胆固醇',
-      value: 210,
-      plan: 300,
-      unit: 'mg',
-      color: AppColors.fat,
-    ),
-    _MicroSpec(
-      label: '钙',
-      value: 480,
-      plan: 800,
-      unit: 'mg',
-      color: AppColors.info,
-    ),
-  ];
+  double get _consumed => _d.calorieIn;
+  double get _budget => _d.calorie <= 0 ? 1650 : _d.calorie;
+  double get _burned => _d.calorieOut;
 
-  static const List<String> _advice = <String>[
-    '每日建议摄入上限8.2~20mg，今日钠摄入超标，建议减少酱料、腌制品和加工食品。',
-    '蛋白质摄入充足，建议晚餐继续保持优质蛋白来源。',
-    '膳食纤维距目标仍有明显缺口，可在一日三餐中加入一份深色蔬菜或豆类。',
-    '今日钙摄入偏低，建议补充奶制品、豆制品与深绿色蔬菜，必要时分次摄入。',
-  ];
+  // ── 三大营养素（来自本地记录） ──────────────────────────────
+  List<_MacroSpec> get _macros => <_MacroSpec>[
+        _MacroSpec(
+          label: '碳水',
+          amount: _d.carbohydrate,
+          plan: _d.carbohydratePlan,
+          color: AppColors.carb,
+        ),
+        _MacroSpec(
+          label: '蛋白质',
+          amount: _d.protein,
+          plan: _d.proteinPlan,
+          color: AppColors.protein,
+        ),
+        _MacroSpec(
+          label: '脂肪',
+          amount: _d.fat,
+          plan: _d.fatPlan,
+          color: AppColors.fat,
+        ),
+      ];
+
+  /// 微量元素：只展示有真实数据来源的两项
+  /// （膳食纤维 / 钠 由食物库写入记录时一并落库；
+  ///   胆固醇、钙目前在记录里没有采集，故不展示，避免假数据）
+  List<_MicroSpec> get _micros => <_MicroSpec>[
+        _MicroSpec(
+          label: '膳食纤维',
+          value: _d.fiber,
+          plan: 25,
+          unit: 'g',
+          color: AppColors.primary,
+        ),
+        _MicroSpec(
+          label: '钠',
+          value: _d.sodium,
+          plan: 2000,
+          unit: 'mg',
+          color: AppColors.water,
+        ),
+      ];
+
+  // ── 动态建议 ────────────────────────────────────────────────
+  List<String> get _advice {
+    final List<String> out = <String>[];
+    if (_d.sodium >= 2000) {
+      out.add('今日钠摄入 ${_d.sodium.toStringAsFixed(0)}mg，已超过建议上限，'
+          '建议减少酱料、腌制品和加工食品。');
+    } else if (_d.sodium > 0) {
+      out.add('今日钠摄入 ${_d.sodium.toStringAsFixed(0)}mg，'
+          '距上限 2000mg 还有空间，注意别靠加工食品补。');
+    }
+
+    final double proteinPlan =
+        _d.proteinPlan <= 0 ? 1 : _d.proteinPlan;
+    if (_d.protein > 0 && _d.protein >= proteinPlan * 0.9) {
+      out.add('蛋白质 ${_d.protein.toStringAsFixed(0)}g，'
+          '已接近目标，晚餐继续保持优质蛋白即可。');
+    } else if (_d.protein > 0) {
+      out.add('蛋白质 ${_d.protein.toStringAsFixed(0)}g，'
+          '距目标还差 ${(proteinPlan - _d.protein).toStringAsFixed(0)}g，'
+          '可加一份鸡胸、鸡蛋或豆制品。');
+    }
+
+    if (_d.fiber > 0 && _d.fiber < 15) {
+      out.add('膳食纤维 ${_d.fiber.toStringAsFixed(1)}g，距 25g 目标仍有缺口，'
+          '建议加一份深色蔬菜或豆类。');
+    }
+
+    if (_d.calorieIn <= 0) {
+      out.add('今天还没有饮食记录，先去首页记一餐，分析才有意义。');
+    }
+
+    if (out.isEmpty) {
+      out.add('今天各项摄入都在合理范围内，保持这个节奏就好。');
+    }
+    return out;
+  }
 
   double get _remaining => _budget + _burned - _consumed;
 
@@ -133,7 +160,7 @@ class _NutritionAnalysePageState extends State<NutritionAnalysePage> {
             ],
           ),
           const SizedBox(height: 6),
-          const CalorieRing(
+          CalorieRing(
             consumed: _consumed,
             budget: _budget,
             burned: _burned,

@@ -16,6 +16,8 @@ class HomeData {
     this.carbohydrate = 0,
     this.protein = 0,
     this.fat = 0,
+    this.fiber = 0,
+    this.sodium = 0,
     this.carbohydratePlan = 0,
     this.proteinPlan = 0,
     this.fatPlan = 0,
@@ -43,6 +45,8 @@ class HomeData {
   final double carbohydrate;
   final double protein;
   final double fat;
+  final double fiber;
+  final double sodium;
 
   final double carbohydratePlan;
   final double proteinPlan;
@@ -93,6 +97,8 @@ class HomeData {
       carbohydrate: j.doubleOf('carbohydrate', j.doubleOf('carbohydrateGrams')),
       protein: j.doubleOf('protein', j.doubleOf('proteinGrams')),
       fat: j.doubleOf('fat', j.doubleOf('fatGrams')),
+      fiber: j.doubleOf('fiber'),
+      sodium: j.doubleOf('sodium'),
       carbohydratePlan: j.doubleOf('carbohydratePlan'),
       proteinPlan: j.doubleOf('proteinPlan'),
       fatPlan: j.doubleOf('fatPlan'),

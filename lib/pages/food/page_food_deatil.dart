@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../bean/food.dart';
 import '../../constant/app_colors.dart';
 import '../../constant/text_style.dart';
+import '../../local/food_db.dart';
 import '../../view_model/hot_model.dart';
 import '../../widget/app_card.dart';
 import '../../widget/calorie_ring.dart';
@@ -40,9 +41,14 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
 
   static const List<String> _units = <String>['份', '克'];
 
-  double get _gram => _heft * 100;
+  /// 一个单位的克重（来自食物库，缺省 100g）
+  double get _unitGram => FoodDb.unitGramOf(widget.food);
 
-  double get _factor => _unitIndex == 0 ? _heft : _heft / 100.0;
+  /// 当前实际克重
+  double get _gram => _unitIndex == 0 ? _heft * _unitGram : _heft;
+
+  /// 相对「每 100g」的倍数，热量与三宏统一按它缩放
+  double get _factor => _gram / 100.0;
 
   double get _calorie => widget.food.calorie * _factor;
 
@@ -64,6 +70,8 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
           carbohydrate: widget.food.carbohydrate * _factor,
           protein: widget.food.protein * _factor,
           fat: widget.food.fat * _factor,
+          fiber: widget.food.fiber * _factor,
+          sodium: widget.food.sodium * _factor,
           gram: _gram,
         );
     if (!mounted) return;
@@ -285,7 +293,7 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
                       icon: Icons.remove,
                       onTap: () => setState(() {
                         _heft = (_heft - (_unitIndex == 0 ? 0.5 : 10))
-                            .clamp(_unitIndex == 0 ? 0.5 : 10.0, 999)
+                            .clamp(_unitIndex == 0 ? 0.5 : 10.0, 2000)
                             .toDouble();
                       }),
                     ),

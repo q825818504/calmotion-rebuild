@@ -71,23 +71,28 @@ class _FoodListPageState extends State<FoodListPage> {
 
   /// 快速添加：按 100g 一份记入
   Future<void> _quickAdd(Food f) async {
+    // 按食物自身单位克重折算，与详情页口径一致
+    final double gram = FoodDb.unitGramOf(f);
+    final double factor = gram / 100.0;
     await context.read<HotModel>().addFoodRecord(
           foodId: f.foodId,
           foodName: f.foodName,
           heft: 1,
           heftUnit: f.unit.isEmpty ? '份' : f.unit,
           period: widget.period,
-          calorie: f.calorie,
-          carbohydrate: f.carbohydrate,
-          protein: f.protein,
-          fat: f.fat,
-          gram: 100,
+          calorie: f.calorie * factor,
+          carbohydrate: f.carbohydrate * factor,
+          protein: f.protein * factor,
+          fat: f.fat * factor,
+          fiber: f.fiber * factor,
+          sodium: f.sodium * factor,
+          gram: gram,
         );
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text('已添加到$_periodName：${f.foodName}（100g）'),
+        content: Text('已添加到$_periodName：${f.foodName}（1${f.unit.isEmpty ? '份' : f.unit} ≈ ${FoodDb.unitGramOf(f).toStringAsFixed(0)}g）'),
         duration: const Duration(seconds: 2),
       ));
     Navigator.of(context).pop(true);
@@ -296,8 +301,10 @@ class _FoodRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '每 100g · ${food.calorie.toStringAsFixed(0)} kcal · '
-                  '1${food.unit.isEmpty ? '份' : food.unit}',
+                  '1${food.unit.isEmpty ? '份' : food.unit} ≈ '
+                  '${FoodDb.unitGramOf(food).toStringAsFixed(0)}g · '
+                  '${FoodDb.unitCalorie(food).toStringAsFixed(0)} kcal'
+                  '（每100g ${food.calorie.toStringAsFixed(0)} kcal）',
                   style: AppTextStyle.caption,
                 ),
                 const SizedBox(height: 3),

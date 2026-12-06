@@ -23,6 +23,7 @@ class Food {
     this.isCustom = false,
     this.isCollect = false,
     this.unit = '',
+    this.unitGram = 0,
   });
 
   final int foodId;
@@ -43,6 +44,9 @@ class Food {
   final bool isCustom;
   final bool isCollect;
   final String unit;
+
+  /// 一个单位的克重（如 1 碗米饭 = 150g）；0 表示未知，按 100g 处理
+  final double unitGram;
 
   static const Food empty = Food();
 
@@ -65,6 +69,7 @@ class Food {
         isCustom: j.boolOf('isCustom'),
         isCollect: j.boolOf('isCollect'),
         unit: j.strOf('unit'),
+        unitGram: j.doubleOf('unitGram', 100),
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -86,5 +91,6 @@ class Food {
         'isCustom': isCustom,
         'isCollect': isCollect,
         'unit': unit,
+        'unitGram': unitGram,
       };
 }

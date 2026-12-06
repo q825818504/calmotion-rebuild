@@ -45,6 +45,7 @@ class FoodDb {
             fiber: e.doubleOf('fiber'),
             sodium: e.doubleOf('sodium'),
             unit: e.strOf('unit', '份'),
+            unitGram: e.doubleOf('gram', 100),
             foodType: _categoryIndex(e.strOf('category')),
           );
           _all.add(f);
@@ -98,6 +99,17 @@ class FoodDb {
     }
     return src.take(limit).toList();
   }
+
+  /// 一个单位的克重（缺省 100g）
+  static double unitGramOf(Food f) =>
+      f.unitGram > 0 ? f.unitGram : 100;
+
+  /// 一份（1 个 unit）的热量
+  static double unitCalorie(Food f) => f.calorie * unitGramOf(f) / 100.0;
+
+  /// [heft] 份的热量
+  static double calorieOf(Food f, double heft) =>
+      unitCalorie(f) * heft;
 
   /// 按 id 取
   Food? byId(int id) {
