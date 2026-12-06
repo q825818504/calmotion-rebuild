@@ -315,6 +315,25 @@ class LocalRepository {
     });
   }
 
+  /// 最近 [days] 天每日饮水（ml，时间正序，末位为今天）
+  List<double> dailyWater({int days = 7, DateTime? end}) {
+    final DateTime e = end ?? DateTime.now();
+    return List<double>.generate(days, (int i) {
+      final DateTime d = e.subtract(Duration(days: days - 1 - i));
+      return waterOf(d);
+    });
+  }
+
+  /// 本周（周一 ~ 周日）每日饮水
+  List<double> weekWater() {
+    final DateTime now = DateTime.now();
+    final DateTime monday = now.subtract(Duration(days: now.weekday - 1));
+    return List<double>.generate(7, (int i) {
+      final DateTime d = DateTime(monday.year, monday.month, monday.day + i);
+      return waterOf(d);
+    });
+  }
+
   /// 达标天数（摄入 > 0 且不超过预算）
   int achievedDays(List<double> values, double budget) => values
       .where((double v) => v > 0 && (budget <= 0 || v <= budget * 1.05))

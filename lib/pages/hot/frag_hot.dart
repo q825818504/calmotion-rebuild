@@ -6,6 +6,7 @@ import '../../bean/HomeData.dart';
 import '../../constant/app_colors.dart';
 import '../../constant/constant.dart';
 import '../../constant/text_style.dart';
+import '../../local/local_repository.dart';
 import '../../view_model/hot_model.dart';
 import '../../widget/app_card.dart';
 import '../../widget/calorie_ring.dart';
@@ -747,6 +748,47 @@ class _WaterSection extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          // 近 7 天饮水迷你柱
+          SizedBox(
+            height: 44,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List<Widget>.generate(7, (int i) {
+                final List<double> week = LocalRepository.I.weekWater();
+                final double v = week.length > i ? week[i] : 0;
+                final double r = plan <= 0 ? 0 : (v / plan).clamp(0.06, 1.0);
+                final bool today = i == DateTime.now().weekday - 1;
+                return Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      Container(
+                        height: 34 * r,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: today
+                              ? AppColors.water
+                              : AppColors.water.withValues(alpha: 0.35),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        const <String>['一', '二', '三', '四', '五', '六', '日'][i],
+                        style: AppTextStyle.caption.copyWith(
+                          fontSize: 8.5,
+                          color: today ? AppColors.water : AppColors.textHint,
+                          fontWeight:
+                              today ? FontWeight.w700 : FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ),
           ),
         ],
       ),
