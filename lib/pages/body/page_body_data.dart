@@ -132,6 +132,34 @@ class _BodyDataPageState extends State<BodyDataPage> {
       ..showSnackBar(const SnackBar(content: Text('已记录体重')));
   }
 
+  Future<void> _confirmDelete(BodyData r) async {
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: const Text('删除记录'),
+        content: Text('确认删除 ${r.recordDate} 的体重记录吗？'),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('删除',
+                style: TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _repo.removeBodyRecord(r.recordDate);
+    if (!mounted) return;
+    _load();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('已删除该条体重记录')));
+  }
+
   /// 最近的体重序列（最多 30 条）
   List<double> get _series {
     final List<BodyData> l = _records.length > 30
@@ -311,7 +339,10 @@ class _BodyDataPageState extends State<BodyDataPage> {
                   )
                 else
                   for (final BodyData r in _records.reversed.take(20))
-                    Padding(
+                    GestureDetector(
+                      onLongPress: () => _confirmDelete(r),
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 7),
                       child: Row(
                         children: <Widget>[
@@ -342,6 +373,7 @@ class _BodyDataPageState extends State<BodyDataPage> {
                             ),
                           ],
                         ],
+                      ),
                       ),
                     ),
               ],

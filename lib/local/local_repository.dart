@@ -264,6 +264,18 @@ class LocalRepository {
     await _s.writeList(_body, list, 'records');
   }
 
+  /// 删除某一天的体重记录
+  Future<void> removeBodyRecord(String recordDate) async {
+    final List<Map<String, dynamic>> list = _s.readList(_body, 'records')
+      ..removeWhere(
+          (Map<String, dynamic> e) => e['recordDate'] == recordDate);
+    if (list.isEmpty) {
+      await _s.remove(_body, 'records');
+      return;
+    }
+    await _s.writeList(_body, list, 'records');
+  }
+
   BodyData? latestBody() {
     final List<BodyData> l = bodyRecords();
     return l.isEmpty ? null : l.last;
