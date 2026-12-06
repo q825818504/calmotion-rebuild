@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../bean/Diary.dart';
 import '../bean/Profile.dart';
+import '../bean/Recipe.dart';
 import '../bean/body_data.dart';
 import 'json_safe.dart';
 import 'local_store.dart';
@@ -388,6 +389,46 @@ class LocalRepository {
   /// 记录天数（有摄入的日子）
   int recordedDays(List<double> values) =>
       values.where((double v) => v > 0).length;
+
+  // ── 食谱 ────────────────────────────────────────────────────
+
+  static const String _recipe = 'recipe';
+
+  List<Recipe> recipes() => _s
+      .readList(_recipe, 'list')
+      .map(Recipe.fromJson)
+      .toList()
+    ..sort((Recipe a, Recipe b) => b.createdAt.compareTo(a.createdAt));
+
+  Future<Recipe> saveRecipe(Recipe r) async {
+    final List<Map<String, dynamic>> list = _s.readList(_recipe, 'list');
+    final int id = r.id != 0
+        ? r.id
+        : DateTime.now().millisecondsSinceEpoch.remainder(1 << 31);
+    final Recipe saved = Recipe(
+      id: id,
+      name: r.name,
+      desc: r.desc,
+      coverAsset: r.coverAsset,
+      days: r.days,
+      items: r.items,
+      createdAt: r.createdAt == 0 ? DateTime.now().millisecondsSinceEpoch : r.createdAt,
+    );
+    list.removeWhere((Map<String, dynamic> e) => e.intOf('id') == id);
+    list.add(saved.toJson());
+    await _s.writeList(_recipe, list, 'list');
+    return saved;
+  }
+
+  Future<void> removeRecipe(int id) async {
+    final List<Map<String, dynamic>> list = _s.readList(_recipe, 'list')
+      ..removeWhere((Map<String, dynamic> e) => e.intOf('id') == id);
+    if (list.isEmpty) {
+      await _s.remove(_recipe, 'list');
+      return;
+    }
+    await _s.writeList(_recipe, list, 'list');
+  }
 
   // ── 维护 ────────────────────────────────────────────────────
 

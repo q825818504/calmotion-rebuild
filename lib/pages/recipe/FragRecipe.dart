@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../bean/Recipe.dart';
+import '../../local/local_repository.dart';
 import '../../constant/app_colors.dart';
 import '../../constant/text_style.dart';
 import '../../widget/app_card.dart';
+import '../../bean/food.dart';
+import '../../local/food_db.dart';
 
 /// 食谱 — 对应原工程 `lib/pages/recipe/FragRecipe.dart`。
 ///
@@ -27,6 +31,22 @@ class _RecipeFragmentState extends State<RecipeFragment>
   ];
 
   int _tab = 0;
+
+  final LocalRepository _repo = LocalRepository.I;
+  List<Recipe> _recipes = const <Recipe>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRecipes();
+    FoodDb.I.load().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _loadRecipes() {
+    _recipes = _repo.recipes();
+  }
   String _filter = '全部';
   String _keyword = '';
 
@@ -107,15 +127,78 @@ class _RecipeFragmentState extends State<RecipeFragment>
 
   // ── 我的食谱 ────────────────────────────────────────────────
   Widget _mine() {
-    return ListView(padding: const EdgeInsets.fromLTRB(14, 6, 14, 24), children: <Widget>[const EmptyView(
-          asset: 'assets/images/3.0x/food_empty.png', text: '暂无食谱，前往 食谱推荐 挑选并使用', height: 220,
-        ), const SizedBox(height: 6), GreenButton(text: '创建食谱', onTap: () => _toast('创建食谱开发中')), const SizedBox(height: 14), AppCard(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[Image.asset('assets/images/3.0x/me_diary.png',
-                width: 26, height: 26, fit: BoxFit.contain,
-              ), const SizedBox(width: 10), Expanded(child: Text('从食谱推荐中挑一套加入，每天按计划安排三餐，执行进度会自动记录在首页。',
-                  style: AppTextStyle.bodySmall.copyWith(
-                    color: AppColors.textSecondary, height: 1.55,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
+      children: <Widget>[
+        if (_recipes.isEmpty)
+          const EmptyView(
+            asset: 'assets/images/3.0x/food_empty.png',
+            text: '还没有食谱，点下面创建一个',
+            height: 200,
+          )
+        else
+          for (final Recipe r in _recipes)
+            AppCard(
+              margin: const EdgeInsets.only(bottom: 10),
+              onTap: () => _showRecipeDetail(r),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(r.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyle.titleSmall),
+                      ),
+                      GestureDetector(
+                        onTap: () => _confirmDeleteRecipe(r),
+                        behavior: HitTestBehavior.opaque,
+                        child: const Icon(Icons.delete_outline,
+                            size: 16, color: AppColors.textHint),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${r.items.length} 项 · 约 ${r.dailyCalorie.toStringAsFixed(0)} kcal · '
+                    '循环 ${r.days} 天',
+                    style: AppTextStyle.caption.copyWith(fontSize: 10.5),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: <Widget>[
+                      for (final RecipeItem it in r.items.take(6))
+                        PillTag(
+                          text: '${it.mealName} ${it.name}',
+                          color: AppColors.primary,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+        const SizedBox(height: 6),
+        GreenButton(text: '创建食谱', onTap: _createRecipe),
+        const SizedBox(height: 14),
+        const AppCard(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(Icons.info_outline, size: 16, color: AppColors.primary),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '创建时会按每日三餐自动搭配主食、优质蛋白与蔬菜，'
+                  '生成后可自行调整；食谱只存在本机。',
+                  style: TextStyle(
+                    fontFamily: AppTextStyle.fontPrimary,
+                    fontSize: 11,
+                    height: 1.55,
+                    color: AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -123,6 +206,237 @@ class _RecipeFragmentState extends State<RecipeFragment>
           ),
         ),
       ],
+    );
+  }
+
+  /// 从内置食物库按早/午/晚组合一套食谱
+  List<RecipeItem> _compose() {
+    RecipeItem pick(String keyword, int meal, double gram) {
+      final List<Food> hits = FoodDb.I.search(keyword, limit: 1);
+      if (hits.isEmpty) {
+        return RecipeItem(name: keyword, meal: meal, gram: gram);
+      }
+      final Food f = hits.first;
+      final double factor = gram / 100.0;
+      return RecipeItem(
+        foodId: f.foodId,
+        name: f.foodName,
+        meal: meal,
+        gram: gram,
+        calorie: f.calorie * factor,
+        carb: f.carbohydrate * factor,
+        protein: f.protein * factor,
+        fat: f.fat * factor,
+      );
+    }
+
+    return <RecipeItem>[
+      pick('燕麦', 1, 40),
+      pick('牛奶', 1, 250),
+      pick('鸡蛋', 1, 50),
+      pick('米饭', 2, 150),
+      pick('鸡胸', 2, 120),
+      pick('西兰花', 2, 150),
+      pick('红薯', 3, 150),
+      pick('鲈鱼', 3, 120),
+      pick('菠菜', 3, 150),
+    ];
+  }
+
+  Future<void> _createRecipe() async {
+    await FoodDb.I.load();
+    final TextEditingController name =
+        TextEditingController(text: '我的食谱 ${_recipes.length + 1}');
+    int days = 7;
+
+    final bool? ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext c) => StatefulBuilder(
+        builder: (BuildContext c, StateSetter setLocal) => Padding(
+          padding: EdgeInsets.only(
+            left: 18,
+            right: 18,
+            top: 18,
+            bottom: MediaQuery.of(c).viewInsets.bottom + 18,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.dividerDark,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text('创建食谱', style: AppTextStyle.titleMedium),
+              const SizedBox(height: 14),
+              Row(
+                children: <Widget>[
+                  SizedBox(
+                    width: 56,
+                    child: Text('名称', style: AppTextStyle.label),
+                  ),
+                  Expanded(
+                    child: Container(
+                      height: 42,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF4F6F5),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: TextField(
+                        controller: name,
+                        style: AppTextStyle.bodyMedium,
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          border: InputBorder.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  SizedBox(
+                    width: 56,
+                    child: Text('循环', style: AppTextStyle.label),
+                  ),
+                  for (final int d in <int>[3, 7, 14, 30])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: GestureDetector(
+                        onTap: () => setLocal(() => days = d),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: days == d
+                                ? AppColors.primary
+                                : AppColors.primaryWash,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            '$d 天',
+                            style: AppTextStyle.caption.copyWith(
+                              color: days == d
+                                  ? Colors.white
+                                  : AppColors.primaryDeep,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              GreenButton(text: '生成并保存', onTap: () => Navigator.of(c).pop(true)),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    final List<RecipeItem> items = _compose();
+    await _repo.saveRecipe(Recipe(
+      name: name.text.trim().isEmpty ? '我的食谱' : name.text.trim(),
+      days: days,
+      items: items,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+    ));
+    if (!mounted) return;
+    setState(_loadRecipes);
+    _toast('食谱已创建');
+  }
+
+  Future<void> _confirmDeleteRecipe(Recipe r) async {
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: const Text('删除食谱'),
+        content: Text('确认删除「${r.name}」吗？'),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('删除',
+                style: TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    await _repo.removeRecipe(r.id);
+    if (!mounted) return;
+    setState(_loadRecipes);
+    _toast('已删除');
+  }
+
+  void _showRecipeDetail(Recipe r) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(r.name, style: AppTextStyle.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                '约 ${r.dailyCalorie.toStringAsFixed(0)} kcal · '
+                '碳水 ${r.totalCarb.toStringAsFixed(0)}g · '
+                '蛋白 ${r.totalProtein.toStringAsFixed(0)}g · '
+                '脂肪 ${r.totalFat.toStringAsFixed(0)}g',
+                style: AppTextStyle.caption,
+              ),
+              const SizedBox(height: 12),
+              for (final RecipeItem it in r.items)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    children: <Widget>[
+                      PillTag(text: it.mealName, color: AppColors.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(it.name,
+                            style: AppTextStyle.bodyMedium.copyWith(fontSize: 12.5)),
+                      ),
+                      Text('${it.gram.toStringAsFixed(0)}g',
+                          style: AppTextStyle.caption.copyWith(fontSize: 10)),
+                      const SizedBox(width: 8),
+                      Text('${it.calorie.toStringAsFixed(0)} kcal',
+                          style: AppTextStyle.caption.copyWith(fontSize: 10)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
