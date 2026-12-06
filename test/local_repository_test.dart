@@ -1,6 +1,7 @@
 import 'package:calmotion/bean/Diary.dart';
 import 'package:calmotion/local/local_repository.dart';
 import 'package:calmotion/local/local_store.dart';
+import 'package:calmotion/view_model/hot_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -187,8 +188,66 @@ void main() {
     });
   });
 
-  group('报告聚合', () {
-    test('weekCalories 长度 7 且能统计到当天', () async {
+
+  group('HotModel 编辑记录', () {
+    test('修改时刻只改时间，不改日期与热量', () async {
+      final HotModel m = HotModel();
+      await m.addFoodRecord(
+        foodId: 1,
+        foodName: '测试食物',
+        period: 2,
+        calorie: 200,
+      );
+      final DiaryItem item = m.data.foodList.first;
+      final String datePart = item.eatTime.split(' ').first;
+      expect(item.calorie, 200);
+
+      await m.updateRecordTime(item, '21:15');
+
+      final DiaryItem after = m.data.foodList.first;
+      expect(after.timeText, '21:15');
+      expect(after.eatTime.split(' ').first, datePart);
+      expect(after.calorie, 200);
+      m.dispose();
+    });
+
+    test('修改份量按比例缩放且日期不变', () async {
+      final HotModel m = HotModel();
+      await m.addFoodRecord(
+        foodId: 2,
+        foodName: '鸡胸肉',
+        period: 2,
+        calorie: 165,
+        protein: 31,
+      );
+      final DiaryItem item = m.data.foodList.first;
+      await m.updateRecordHeft(item, 2);
+
+      final DiaryItem after = m.data.foodList.first;
+      expect(after.heft, 2);
+      expect(after.calorie, closeTo(330, 0.01));
+      expect(after.protein, closeTo(62, 0.01));
+      expect(after.eatTime.split(' ').first, item.eatTime.split(' ').first);
+      m.dispose();
+    });
+
+    test('删除记录后当日聚合归零', () async {
+      final HotModel m = HotModel();
+      await m.addFoodRecord(
+        foodId: 3,
+        foodName: '米饭',
+        period: 1,
+        calorie: 174,
+      );
+      expect(m.data.calorieIn, 174);
+      await m.deleteRecord(m.data.foodList.first.id);
+      expect(m.data.foodList, isEmpty);
+      expect(m.data.calorieIn, 0);
+      m.dispose();
+    });
+  });
+
+  group('报告聚合', () {    test('weekCalories 长度 7 且能统计到当天', () async {
       final DateTime now = DateTime.now();
       await repo.addRecord(DiaryItem(
         foodName: 'C',

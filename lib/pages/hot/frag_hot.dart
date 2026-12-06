@@ -409,6 +409,8 @@ class _MealSection extends StatelessWidget {
               onDelete: (DiaryItem item) => model.deleteRecord(item.id),
               onEdit: (DiaryItem item, double v) =>
                   model.updateRecordHeft(item, v),
+              onEditTime: (DiaryItem item, String t) =>
+                  model.updateRecordTime(item, t),
               onAdd: () async {
                 model.selectPeriod(p.type);
                 final bool? changed = await Navigator.of(context).push<bool>(
@@ -445,6 +447,7 @@ class _MealRow extends StatelessWidget {
     required this.onAdd,
     required this.onDelete,
     required this.onEdit,
+    required this.onEditTime,
   });
 
   final _PeriodSpec spec;
@@ -453,6 +456,7 @@ class _MealRow extends StatelessWidget {
   final VoidCallback onAdd;
   final void Function(DiaryItem) onDelete;
   final void Function(DiaryItem, double) onEdit;
+  final void Function(DiaryItem, String) onEditTime;
 
   @override
   Widget build(BuildContext context) {
@@ -520,6 +524,7 @@ class _MealRow extends StatelessWidget {
                     item: item,
                     onDelete: () => onDelete(item),
                     onEdit: (double v) => onEdit(item, v),
+                    onEditTime: (String t) => onEditTime(item, t),
                   ),
               ],
             ),
@@ -530,11 +535,36 @@ class _MealRow extends StatelessWidget {
 }
 
 class _FoodTile extends StatelessWidget {
-  const _FoodTile({required this.item, this.onDelete, this.onEdit});
+  const _FoodTile({required this.item, this.onDelete, this.onEdit, this.onEditTime});
 
   final DiaryItem item;
   final VoidCallback? onDelete;
   final void Function(double heft)? onEdit;
+  final void Function(String hhmm)? onEditTime;
+
+  TimeOfDay _initialTime() {
+    final List<String> parts = item.timeText.split(':');
+    if (parts.length == 2) {
+      return TimeOfDay(
+        hour: int.tryParse(parts[0]) ?? 12,
+        minute: int.tryParse(parts[1]) ?? 0,
+      );
+    }
+    return const TimeOfDay(hour: 12, minute: 0);
+  }
+
+  Future<void> _pickTime(BuildContext context) async {
+    final TimeOfDay? t = await showTimePicker(
+      context: context,
+      initialTime: _initialTime(),
+      helpText: '选择记录时刻',
+    );
+    if (t == null) return;
+    onEditTime?.call(
+      '${t.hour.toString().padLeft(2, '0')}:'
+      '${t.minute.toString().padLeft(2, '0')}',
+    );
+  }
 
   /// 长按菜单：编辑份量 / 删除
   Future<void> _showActions(BuildContext context) async {
@@ -564,6 +594,16 @@ class _FoodTile extends StatelessWidget {
             ),
             ListTile(
               dense: true,
+              leading: const Icon(Icons.schedule,
+                  size: 18, color: AppColors.primary),
+              title: Text('修改时间', style: AppTextStyle.bodyMedium),
+              subtitle: Text(
+                  item.timeText.isEmpty ? '未记录时刻' : item.timeText,
+                  style: AppTextStyle.caption.copyWith(fontSize: 10)),
+              onTap: () => Navigator.of(c).pop('time'),
+            ),
+            ListTile(
+              dense: true,
               leading: const Icon(Icons.delete_outline,
                   size: 18, color: AppColors.error),
               title: Text('删除这条记录',
@@ -579,6 +619,8 @@ class _FoodTile extends StatelessWidget {
     if (!context.mounted) return;
     if (action == 'edit') {
       await _editHeft(context);
+    } else if (action == 'time') {
+      await _pickTime(context);
     } else if (action == 'delete') {
       await _confirmDelete(context);
     }

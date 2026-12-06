@@ -192,6 +192,16 @@ class HotModel extends BaseViewModel {
     await load(silent: true);
   }
 
+  /// 记录所属日期（优先用记录自带的时间戳，避免跨天补记时改错天）
+  DateTime _dayOfRecord(DiaryItem item) {
+    final List<String> parts = item.eatTime.split(' ');
+    if (parts.isNotEmpty) {
+      final DateTime? d = DateTime.tryParse(parts.first);
+      if (d != null) return d;
+    }
+    return day;
+  }
+
   /// 修改某条记录的份量：按比例缩放热量与三大营养素
   Future<void> updateRecordHeft(DiaryItem item, double newHeft) async {
     if (item.heft <= 0 || newHeft <= 0) return;
@@ -219,7 +229,40 @@ class HotModel extends BaseViewModel {
       isSport: item.isSport,
       isCustom: item.isCustom,
     );
-    await _repo.updateRecord(day, next);
+    await _repo.updateRecord(_dayOfRecord(item), next);
+    await load(silent: true);
+  }
+
+  /// 修改某条记录的时刻（补记 / 纠正时间）
+  Future<void> updateRecordTime(DiaryItem item, String hhmm) async {
+    final List<String> parts = item.eatTime.split(' ');
+    final String date = parts.length > 1
+        ? parts.first
+        : LocalRepository.dateKey(DateTime.now());
+    final DiaryItem next = DiaryItem(
+      id: item.id,
+      diaryId: item.diaryId,
+      foodId: item.foodId,
+      foodName: item.foodName,
+      foodPic: item.foodPic,
+      brand: item.brand,
+      periodType: item.periodType,
+      calorie: item.calorie,
+      carbohydrate: item.carbohydrate,
+      protein: item.protein,
+      fat: item.fat,
+      fiber: item.fiber,
+      sodium: item.sodium,
+      heft: item.heft,
+      heftUnit: item.heftUnit,
+      gram: item.gram,
+      eatTime: '$date $hhmm',
+      sportId: item.sportId,
+      sportMinutes: item.sportMinutes,
+      isSport: item.isSport,
+      isCustom: item.isCustom,
+    );
+    await _repo.updateRecord(_dayOfRecord(item), next);
     await load(silent: true);
   }
 
