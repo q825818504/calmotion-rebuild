@@ -224,6 +224,17 @@ class LocalRepository {
     return v is num ? v.toDouble() : 0;
   }
 
+  /// 清空本周断食记录（含当前状态）
+  Future<void> clearFastingWeek() async {
+    final DateTime now = DateTime.now();
+    final DateTime monday = now.subtract(Duration(days: now.weekday - 1));
+    for (int i = 0; i < 7; i++) {
+      final DateTime d = DateTime(monday.year, monday.month, monday.day + i);
+      await _s.remove(_fasting, dateKey(d));
+    }
+    await _s.remove(_fasting, 'state');
+  }
+
   /// 本周每日断食小时
   List<double> fastingWeek() {
     final DateTime now = DateTime.now();
@@ -253,6 +264,65 @@ class LocalRepository {
     final List<BodyData> l = bodyRecords();
     return l.isEmpty ? null : l.last;
   }
+
+  // ── 报告聚合 ────────────────────────────────────────────────
+
+  /// 最近 [days] 天每日摄入热量（按时间正序，末位为今天）
+  List<double> dailyCalories({int days = 7, DateTime? end}) {
+    final DateTime e = end ?? DateTime.now();
+    return List<double>.generate(days, (int i) {
+      final DateTime d = e.subtract(Duration(days: days - 1 - i));
+      return foodOf(d).fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
+    });
+  }
+
+  /// 最近 [days] 天每日运动消耗
+  List<double> dailyBurns({int days = 7, DateTime? end}) {
+    final DateTime e = end ?? DateTime.now();
+    return List<double>.generate(days, (int i) {
+      final DateTime d = e.subtract(Duration(days: days - 1 - i));
+      return sportOf(d).fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
+    });
+  }
+
+  /// 本周（周一 ~ 周日）每日摄入，未到的日子为 0
+  List<double> weekCalories() {
+    final DateTime now = DateTime.now();
+    final DateTime monday = now.subtract(Duration(days: now.weekday - 1));
+    return List<double>.generate(7, (int i) {
+      final DateTime d = DateTime(monday.year, monday.month, monday.day + i);
+      return foodOf(d).fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
+    });
+  }
+
+  /// 本周每日运动消耗
+  List<double> weekBurns() {
+    final DateTime now = DateTime.now();
+    final DateTime monday = now.subtract(Duration(days: now.weekday - 1));
+    return List<double>.generate(7, (int i) {
+      final DateTime d = DateTime(monday.year, monday.month, monday.day + i);
+      return sportOf(d).fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
+    });
+  }
+
+  /// 本月每日摄入（长度 = 当月天数）
+  List<double> monthCalories() {
+    final DateTime now = DateTime.now();
+    final int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+    return List<double>.generate(daysInMonth, (int i) {
+      final DateTime d = DateTime(now.year, now.month, i + 1);
+      return foodOf(d).fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
+    });
+  }
+
+  /// 达标天数（摄入 > 0 且不超过预算）
+  int achievedDays(List<double> values, double budget) => values
+      .where((double v) => v > 0 && (budget <= 0 || v <= budget * 1.05))
+      .length;
+
+  /// 记录天数（有摄入的日子）
+  int recordedDays(List<double> values) =>
+      values.where((double v) => v > 0).length;
 
   // ── 维护 ────────────────────────────────────────────────────
 

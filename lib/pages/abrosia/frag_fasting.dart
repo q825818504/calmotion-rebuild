@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../constant/app_colors.dart';
 import '../../constant/text_style.dart';
 import '../../l10n/app_localizations.dart';
+import '../../local/local_repository.dart';
 import '../../small_widget/widget_sync.dart';
 import '../../widget/app_card.dart';
 
@@ -37,7 +38,10 @@ class _FastingFragmentState extends State<FastingFragment> {
   Duration _elapsed = const Duration(hours: 12, minutes: 34, seconds: 56);
   bool _running = true;
   String _plan = '16:8';
-  final List<bool> _records = <bool>[true, true, false, true, true, false, true];
+  final LocalRepository _repo = LocalRepository.I;
+
+  /// 本周每日断食小时（周一 ~ 周日）
+  List<double> _weekHours = List<double>.filled(7, 0);
   Timer? _timer;
 
   double get _targetHours => double.tryParse(_plan.split(':').first) ?? 16;
@@ -64,6 +68,7 @@ class _FastingFragmentState extends State<FastingFragment> {
   @override
   void initState() {
     super.initState();
+    _loadWeek();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || !_running || _startAt == null) return;
       setState(() => _elapsed = DateTime.now().difference(_startAt!));
@@ -74,6 +79,12 @@ class _FastingFragmentState extends State<FastingFragment> {
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  void _loadWeek() {
+    final List<double> w = _repo.fastingWeek();
+    if (!mounted) return;
+    setState(() => _weekHours = w);
   }
 
   void _toast(String msg) {
@@ -102,17 +113,24 @@ class _FastingFragmentState extends State<FastingFragment> {
   }
 
   void _finish() {
+    final double hours = _elapsed.inMinutes / 60.0;
     setState(() {
-      _records[DateTime.now().weekday - 1] = true;
       _running = false;
       _startAt = null;
       _elapsed = Duration.zero;
     });
+    // 本地持久化：写入当日完成时长
+    _repo.saveFasting(
+      state: 2,
+      planHours: _targetHours.toInt(),
+      lastHours: hours,
+    );
+    _loadWeek();
     WidgetSync.updateFasting(
       state: 2,
       planHours: _targetHours.toInt(),
     );
-    _toast('本次断食已完成，已记入断食记录');
+    _toast('本次断食已完成：${hours.toStringAsFixed(1)} 小时，已记入本周记录');
   }
 
   void _giveUp() {
@@ -152,11 +170,13 @@ class _FastingFragmentState extends State<FastingFragment> {
     );
     if (ok != true || !mounted) return;
     setState(() {
-      _records.fillRange(0, _records.length, false);
       _running = false;
       _startAt = null;
       _elapsed = Duration.zero;
     });
+    await _repo.clearFastingWeek();
+    _loadWeek();
+    if (!mounted) return;
     _toast('断食记录已清空');
   }
 
@@ -288,32 +308,50 @@ class _FastingFragmentState extends State<FastingFragment> {
   }
 
   Widget _recordCard(AppLocalizations l) {
-    final int done = _records.where((bool v) => v).length;
+    final List<double> hours = _weekHours;
+    final double total = hours.fold<double>(0, (double a, double b) => a + b);
+    final int done = hours.where((double h) => h >= _targetHours).length;
+    final int recorded = hours.where((double h) => h > 0).length;
+    final double avg = recorded == 0 ? 0 : total / recorded;
+
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
         SectionTitle(
             title: l.fastingRecord,
             icon: Icons.calendar_month,
-            action: '查看历史',
-            onAction: () => _toast('本月已完成 8 次断食 · 平均 15 小时 20 分')),
+            action: '本周 $done/$recorded'),
         const SizedBox(height: 12),
         Row(children: List<Widget>.generate(7, (int i) {
-          final bool on = _records[i];
+          final double h = hours.length > i ? hours[i] : 0;
+          final bool on = h >= _targetHours && _targetHours > 0;
+          final bool partial = h > 0 && !on;
           final bool today = i == DateTime.now().weekday - 1;
           return Expanded(
             child: Column(children: <Widget>[
               Container(
-                height: 32,
+                height: 34,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: on ? AppColors.primary : AppColors.divider,
+                  color: on
+                      ? AppColors.primary
+                      : (partial ? AppColors.primaryLight : AppColors.divider),
                   borderRadius: BorderRadius.circular(8),
-                  border: today && !on
-                      ? Border.all(color: AppColors.primary, width: 1.2)
+                  border: today
+                      ? Border.all(
+                          color: on ? AppColors.primaryDeep : AppColors.primary,
+                          width: 1.2)
                       : null,
                 ),
-                child: on
-                    ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
+                child: h > 0
+                    ? Text(
+                        h.toStringAsFixed(h % 1 == 0 ? 0 : 1),
+                        style: AppTextStyle.caption.copyWith(
+                          fontSize: 10.5,
+                          color: on ? Colors.white : AppColors.primaryDeep,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      )
                     : null,
               ),
               const SizedBox(height: 4),
@@ -326,9 +364,19 @@ class _FastingFragmentState extends State<FastingFragment> {
         })),
         const SizedBox(height: 12),
         Row(children: <Widget>[
-          Image.asset('assets/images/3.0x/jk_fasting_gou.png', width: 14, height: 14),
+          Image.asset('assets/images/3.0x/jk_fasting_gou.png',
+              width: 14, height: 14,
+              errorBuilder: (_, __, ___) => const Icon(Icons.check_circle,
+                  size: 14, color: AppColors.primary)),
           const SizedBox(width: 5),
-          Text('本周已完成 $done 次断食 · 平均 15 小时 20 分', style: AppTextStyle.caption),
+          Expanded(
+            child: Text(
+              recorded == 0
+                  ? '本周还没有断食记录'
+                  : '本周已完成 $done 次达标 · 平均 ${avg.toStringAsFixed(1)} 小时',
+              style: AppTextStyle.caption,
+            ),
+          ),
         ]),
       ]),
     );

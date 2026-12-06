@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../constant/app_colors.dart';
 import '../../../constant/text_style.dart';
+import '../../../local/local_repository.dart';
+import '../../../view_model/profile_model.dart';
 import '../../../widget/app_card.dart';
 
 /// 数据报告页 — 对应原工程 `lib/pages/hot/report/page_report.dart`。
@@ -18,16 +21,9 @@ class ReportPage extends StatefulWidget {
 }
 
 class _ReportPageState extends State<ReportPage> {
-  /// 每日热量预算（kcal）
-  static const double _budget = 1650;
   static const List<String> _tabs = <String>['周报', '月报'];
-  static const List<String> _weekLabels = <String>['一', '二', '三', '四', '五', '六', '日'];
-  static const List<double> _weekValues = <double>[1520, 1760, 1580, 1900, 1620, 1710, 1420];
-  static final List<String> _monthLabels = List<String>.generate(30, (int i) => '${i + 1}');
-  static const List<double> _monthValues = <double>[
-    1520, 1680, 1740, 1490, 1880, 1620, 1550, 1720, 1810, 1460,
-    1690, 1920, 1580, 1640, 1710, 1520, 1780, 1830, 1440, 1660,
-    1590, 1740, 1690, 1880, 1520, 1610, 1740, 1480, 1650, 1570,
+  static const List<String> _weekLabels = <String>[
+    '一', '二', '三', '四', '五', '六', '日',
   ];
   static const List<MapEntry<String, String>> _badges =
       <MapEntry<String, String>>[
@@ -37,20 +33,55 @@ class _ReportPageState extends State<ReportPage> {
     MapEntry<String, String>('轻盈进阶', 'assets/images/3.0x/badge/WEIGHT_LOSS_1.png'),
   ];
   static const String _weekSummary =
-      '这一周你在健身与饮食管理上都迈出了坚实的步伐！每一次运动的坚持、每一餐健康的饮食选择，都是你对自己最好的投资。身体的改变需要时间，但每一个数据都在记录你的进步。保持节奏，科学饮食，积极运动，好身材正在悄悄向你靠近。你已经比昨天更好了！';
+      '这一周你在健身与饮食管理上都迈出了坚实的步伐！每一次运动的坚持、每一餐健康的饮食选择，'
+      '都是你对自己最好的投资。身体的改变需要时间，但每一个数据都在记录你的进步。'
+      '保持节奏，科学饮食，积极运动，好身材正在悄悄向你靠近。你已经比昨天更好了！';
   static const SizedBox _gap = SizedBox(height: 12);
+
+  final LocalRepository _repo = LocalRepository.I;
 
   /// 0 = 周报，1 = 月报
   int _scale = 0;
 
+  /// 每日热量预算：来自本地档案（未设置时兜底 1650）
+  double get _budget {
+    final double b = context.read<ProfileModel>().profile.caloriePlan;
+    return b <= 0 ? 1650 : b;
+  }
+
+  List<double> get _weekValues => _repo.weekCalories();
+  List<double> get _monthValues => _repo.monthCalories();
+
   List<double> get _values => _scale == 0 ? _weekValues : _monthValues;
-  List<String> get _labels => _scale == 0 ? _weekLabels : _monthLabels;
+
+  List<String> get _labels => _scale == 0
+      ? _weekLabels
+      : List<String>.generate(_monthValues.length, (int i) => '${i + 1}');
+
+  List<double> get _burns =>
+      _scale == 0 ? _repo.weekBurns() : _repo.dailyBurns(days: _monthValues.length);
+
   String get _summary =>
       _scale == 0 ? _weekSummary : _weekSummary.replaceFirst('这一周', '这一个月');
-  double get _averageIntake =>
-      _values.reduce((double a, double b) => a + b) / _values.length;
-  double get _averageBurn => _scale == 0 ? 210 : 240;
-  int get _onTargetDays => _values.where((double v) => v <= _budget).length;
+
+  /// 只统计"有记录"的日子，避免未到的日期把平均值拉低
+  int get _recordedDays => _repo.recordedDays(_values);
+
+  double get _averageIntake {
+    final List<double> v = _values.where((double x) => x > 0).toList();
+    if (v.isEmpty) return 0;
+    return v.reduce((double a, double b) => a + b) / v.length;
+  }
+
+  double get _averageBurn {
+    final List<double> b = _burns.where((double x) => x > 0).toList();
+    if (b.isEmpty) return 0;
+    return b.reduce((double a, double c) => a + c) / b.length;
+  }
+
+  int get _onTargetDays => _repo.achievedDays(_values, _budget);
+
+  bool get _hasData => _recordedDays > 0;
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +164,23 @@ class _ReportPageState extends State<ReportPage> {
             action: '预算 ${_budget.toStringAsFixed(0)} kcal',
           ),
           const SizedBox(height: 10),
+          if (!_hasData)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: <Widget>[
+                  const Icon(Icons.info_outline,
+                      size: 13, color: AppColors.textHint),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      '这个周期还没有记录，先去首页记一餐吧',
+                      style: AppTextStyle.caption.copyWith(fontSize: 10.5),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           SizedBox(
             height: 172,
             child: CustomPaint(
