@@ -86,7 +86,35 @@ lib/view_model/profile_model.dart # 档案状态（替代 UserModel）
 | 桌面小组件 | 读 FlutterPrefs + 服务端数据 | 读同一份 FlutterPrefs，数据来自本地记录 |
 | 换手机 | 账号同步 | 数据不迁移（卸载即清除），需自行导出 |
 
-## 5. 保留下来的"原样"部分
+## 5. 本地版新增的能力（原应用没有或不完整的）
+
+| 能力 | 文件 | 说明 |
+|---|---|---|
+| 数据备份 / 恢复 | `local/backup_service.dart`、`pages/me/page_backup.dart` | 双通道：导出到应用文档目录 + 整段 JSON 复制到剪贴板；导入支持剪贴板与本机备份文件 |
+| 身体数据与体重趋势 | `pages/body/page_body_data.dart` | 当前体重/BMI/目标差/理想体重 + 自绘折线（含目标虚线）+ 体成分 + 历史 |
+| 首次引导 3 步 | `pages/guide/page_guide.dart` | 欢迎 → 性别/身高/体重/年龄 → 目标体重与节奏，直接算出推荐热量 |
+| 内置食物库 | `assets/data/food_db.json`、`local/food_db.dart` | 154 条常见食物，分类筛选 + 关键字搜索 + 一键落库 |
+| AI 分区渲染 | `pages/aiAgent/**` | `text/thought/card/url/action` 五类分区 + 7 种卡片，回复掺入真实本地数据 |
+
+### 备份文件格式
+
+```json
+{
+  "app": "calmotion",
+  "version": 1,
+  "exportedAt": "2026-12-06T22:40:00.000",
+  "count": 12,
+  "data": {
+    "profile": "{\"name\":\"我\",\"height\":170,...}",
+    "diary.2026-12-06": "[{\"id\":1,\"foodName\":\"米饭(熟)\",...}]",
+    "water.2026-12-06": "{\"ml\":900}"
+  }
+}
+```
+
+恢复时会先清空 `local.*` 再逐条写回，属**覆盖式恢复**，因此 UI 上做了二次确认。
+
+## 6. 保留下来的"原样"部分
 
 为了仍然是"复刻"，以下与原应用保持一致：
 

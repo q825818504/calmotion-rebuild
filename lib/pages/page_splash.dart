@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../constant/app_colors.dart';
 import '../constant/text_style.dart';
+import '../view_model/profile_model.dart';
+import 'guide/page_guide.dart';
 import 'page_home.dart';
 
 /// 启动页 —— 本地无限制版：**不再分流到登录页**，直接进入主容器。
@@ -30,10 +33,13 @@ class _SplashPageState extends State<SplashPage>
 
   void _go() {
     if (!mounted) return;
+    // 首次使用（未完成引导）先进体检录入，否则直达首页
+    final bool guided = context.read<ProfileModel>().profile.guideDone;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 300),
-        pageBuilder: (_, __, ___) => const HomePage(),
+        pageBuilder: (_, __, ___) =>
+            guided ? const HomePage() : const GuidePage(),
         transitionsBuilder: (_, Animation<double> a, __, Widget child) =>
             FadeTransition(opacity: a, child: child),
       ),
