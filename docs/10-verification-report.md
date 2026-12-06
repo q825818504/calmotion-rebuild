@@ -10,7 +10,7 @@
 | 要素 | 实际 | 期望 | 结论 |
 |---|---:|---:|:---:|
 | 分层取证文档（docs/01~09） | 9 | 9 | ✅ |
-| 原始取证数据（docs/analysis） | 9 | 9 | ✅ |
+| 原始取证数据（docs/analysis） | 12 | ≥ 9 | ✅ |
 | AndroidManifest 明文 | True | True | ✅ |
 | 154 个接口清单 | True | True | ✅ |
 | 540 条 library 路径（dart_packages.json 等） | True | True | ✅ |
@@ -62,8 +62,8 @@ TodayWidgetSmallProvider.kt
 | 要素 | 实际 | 期望 | 结论 |
 |---|---|---|:---:|
 | 远程地址 | `github.com/q825818504/calmotion-rebuild` | 已配置 | ✅ |
-| 提交数 | `43` | ≥ 40 | ✅ |
-| 最新提交 | `b962c50` | - | ✅ |
+| 提交数 | `49` | ≥ 40 | ✅ |
+| 最新提交 | `ac33b70` | - | ✅ |
 | 版本 tag | `v1.0.0` | v1.0.0 | ✅ |
 | 远程 tag | `v1.0.0` | v1.0.0 | ✅ |
 | 工作区状态 | `干净` | 干净 | ✅ |
@@ -79,28 +79,31 @@ TodayWidgetSmallProvider.kt
 |---|---:|
 | `README.md` | 228 |
 | `CHANGELOG.md` | 133 |
-| `docs/01-reverse-engineering.md` | 219 |
-| `docs/02-architecture.md` | 253 |
-| `docs/03-api-protocol.md` | 418 |
-| `docs/04-data-models.md` | 219 |
-| `docs/05-design-system.md` | 185 |
+| `docs/01-reverse-engineering.md` | 226 |
+| `docs/02-architecture.md` | 271 |
+| `docs/03-api-protocol.md` | 434 |
+| `docs/04-data-models.md` | 234 |
+| `docs/05-design-system.md` | 191 |
 | `docs/06-toolchain.md` | 145 |
 | `docs/07-replica-status.md` | 164 |
 | `docs/08-local-edition.md` | 132 |
 | `docs/09-build-guide.md` | 245 |
-| `docs/10-verification-report.md` | 109 |
+| `docs/10-verification-report.md` | 112 |
 
 原始取证数据：
 
 - `docs/analysis/AndroidManifest.xml`（33,848 bytes）
+- `docs/analysis/README.md`（4,810 bytes）
 - `docs/analysis/api_endpoints.txt`（4,352 bytes）
 - `docs/analysis/cjk_clean.txt`（95,447 bytes）
 - `docs/analysis/cjk_strings.txt`（5,197,473 bytes）
 - `docs/analysis/dart_packages.json`（2,845 bytes）
 - `docs/analysis/dex_own_classes.txt`（1,604 bytes）
+- `docs/analysis/fitness_libraries.txt`（19,547 bytes）
 - `docs/analysis/flutter_assets_list.json`（19,436 bytes）
 - `docs/analysis/font_charset.json`（159,368 bytes）
 - `docs/analysis/libapp_strings_ascii.sample.txt`（566,711 bytes）
+- `docs/analysis/svg_color_usage.md`（2,254 bytes）
 
 ---
 

@@ -90,7 +90,7 @@ analysis_files = sorted(os.listdir(analysis_dir)) if os.path.isdir(analysis_dir)
 
 decon = [
     ('分层取证文档（docs/01~09）', len([f for f in doc_files if re.match(r'0[1-9]-', f)]), 9),
-    ('原始取证数据（docs/analysis）', len(analysis_files), 9),
+    ('原始取证数据（docs/analysis）', len(analysis_files), '≥ 9'),
     ('AndroidManifest 明文', 'AndroidManifest.xml' in analysis_files, True),
     ('154 个接口清单', 'api_endpoints.txt' in analysis_files, True),
     ('540 条 library 路径（dart_packages.json 等）',
