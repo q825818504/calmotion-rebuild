@@ -170,6 +170,7 @@ Flags        : product no-asan no-msan no-tsan no-shared_data no-code_comments
 │   ├── 07-replica-status.md        复刻完成度与后续路线
 │   ├── 08-local-edition.md         本地无限制版改造边界
 │   ├── 09-build-guide.md           从零构建手册（镜像/报错/验证清单）
+│   ├── 10-verification-report.md   交付验证报告（脚本自动生成）
 │   └── analysis/                   原始提取数据（可复核）
 │       ├── AndroidManifest.xml
 │       ├── api_endpoints.txt
