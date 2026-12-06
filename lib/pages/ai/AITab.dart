@@ -433,6 +433,44 @@ class _AiTabPageState extends State<AiTabPage> {
     );
   }
 
+  /// 找某条 AI 回复对应的用户提问（用于「重新生成」）
+  String? _questionFor(AiMessage msg) {
+    final int idx = _msgs.indexOf(msg);
+    if (idx <= 0) return null;
+    for (int i = idx - 1; i >= 0; i--) {
+      if (_msgs[i].fromUser) {
+        final String q = _msgs[i].plainText.trim();
+        return q.isEmpty ? null : q;
+      }
+    }
+    return null;
+  }
+
+  /// 重新生成某条回复
+  Future<void> _regenerate(AiMessage msg) async {
+    final String? q = _questionFor(msg);
+    if (q == null) return;
+    final int i = _msgs.indexOf(msg);
+    if (i < 0) return;
+
+    setState(() {
+      _msgs[i] = AiMessage(id: msg.id, fromUser: false, pending: true);
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (!mounted) return;
+    final int idx = _msgs.indexWhere((AiMessage m) => m.id == msg.id);
+    if (idx < 0) return;
+    setState(() {
+      _msgs[idx] = AiMessage(
+        id: msg.id,
+        fromUser: false,
+        parts: _compose(q),
+      );
+    });
+    _scrollToEnd();
+    _persist();
+  }
+
   Widget _messageList() {
     return ListView.builder(
       controller: _scroll,
@@ -484,7 +522,37 @@ class _AiTabPageState extends State<AiTabPage> {
                 bottomRight: Radius.circular(14),
               ),
             ),
-            child: AiPartRegistry.message(context, m),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                AiPartRegistry.message(context, m),
+                if (!m.pending &&
+                    i == _msgs.length - 1 &&
+                    _questionFor(m) != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: GestureDetector(
+                      onTap: () => _regenerate(m),
+                      behavior: HitTestBehavior.opaque,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const Icon(Icons.refresh,
+                              size: 13, color: AppColors.textHint),
+                          const SizedBox(width: 3),
+                          Text(
+                            '重新生成',
+                            style: AppTextStyle.caption.copyWith(
+                              fontSize: 10.5,
+                              color: AppColors.textHint,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       },
