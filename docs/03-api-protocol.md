@@ -5,6 +5,22 @@
 > 路径从 `libapp.so` 字符串表直接提取（`docs/analysis/api_endpoints.txt` 为原始清单）。
 > 请求由 `Dio` 发起，`Constant.apiNs + method` 拼接，网关基址 `https://api.calheal.com/`。
 
+## 证据等级（重要）
+
+本文混有两类信息，性质不同，请勿等同对待：
+
+| 等级 | 含义 | 本文中的范围 |
+|---|---|---|
+| 🟢 **确证** | 逐字来自 `libapp.so` 字符串表，可用 `tools/decompile/04_api_endpoints.py` 复现 | 154 个接口名、`fitnessApi/` 命名空间、基址 `https://api.calheal.com/`、5 个 `*Stream` 接口（字符串表另有 `text/event-stream` 与 `data:` 解析逻辑） |
+| 🟡 **推断** | 按方法名与同族命名规律归纳，**未在二进制中见到完整证据** | 分类归属（按 `get`/`add`/`ai`/`bind` 等前缀归类）、单条接口的语义（如 `changeFastingPlan` → 「切换断食计划」） |
+| 🔴 **未知** | 无可靠依据 | 请求体字段结构（少数 key 在字符串表出现过，但完整的 body schema 未确证） |
+
+**对复刻工程的影响**：`lib/constant/api_path.dart` 只保存接口名常量（🟢 部分），
+本地无限制版不发起任何网络请求，因此 🟡 / 🔴 部分不影响交付正确性 ——
+它们只是给出「如果将来要接自有后端，这个接口大概做什么」的参考。
+
+---
+
 ## 通用约定
 
 ```http

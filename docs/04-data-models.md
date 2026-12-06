@@ -8,6 +8,21 @@
 
 ---
 
+## 证据等级（重要）
+
+| 等级 | 含义 | 范围 |
+|---|---|---|
+| 🟢 **字段名** | 逐字来自 `libapp.so` 的 JSON key 字符串（见 `docs/analysis/cjk_clean.txt`、`libapp_strings_ascii.sample.txt`） | 本文所有英文小驼峰标识符 |
+| 🟡 **字段类型** | 按命名与同类惯例推断（如 `weight` 判为 double），未在二进制中验证 | 所有类型标注 |
+| 🟡 **字段归属** | 某个 key 属于哪个类，按命名语义与上下文推断；原应用 55 个 bean 的**边界**未全部确证 | 各模型的字段划分 |
+| 🔴 **默认值 / 单位** | 复刻工程自己的设定，不是原应用证据 | 「默认 0.56 / 0.16 / 0.28」「minSdk 24」之类 |
+
+**一个例子**：`carbohydrate` / `carbohydrateGrams` / `carbohydratePlan` / `carbohydrateRate`
+这几个 key 都在字符串表里（🟢），但「哪个属于 `HomeData`、哪个属于 `Food`」是我按语义分的（🟡）。
+复刻工程 `lib/bean/` 里的 18 个模型就是这么组织的，**结构自洽但不保证与原应用字节级一致**。
+
+---
+
 ## 1. 用户 `bean/User.dart`
 
 | 字段 | 类型 | 说明 |
