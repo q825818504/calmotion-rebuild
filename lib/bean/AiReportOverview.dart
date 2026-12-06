@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 
 /// AI 报告概览 —— `bean/AiReportOverview.dart`。
 ///

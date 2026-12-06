@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 
 /// 食物 —— 对应原工程 `package:fitness/bean/food.dart`。
 ///

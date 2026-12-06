@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../bean/User.dart';
+import '../../bean/Profile.dart';
 import '../../constant/app_colors.dart';
 import '../../constant/text_style.dart';
-import '../../view_model/user_model.dart';
+import '../../view_model/profile_model.dart';
 import '../../widget/app_card.dart';
 
 /// 单位设置 — 对应原工程「我的 / 设置 / 单位设置」。
@@ -38,7 +38,7 @@ class _UnitSettingPageState extends State<UnitSettingPage> {
   void initState() {
     super.initState();
     // 回显历史设置：已存英制时，体重 / 身高 / 容量回到英制选项
-    if (context.read<UserModel>().user.unitType == 1) {
+    if (context.read<ProfileModel>().profile.unitType == 1) {
       _weight = 1;
       _height = 1;
       _volume = 1;
@@ -51,12 +51,12 @@ class _UnitSettingPageState extends State<UnitSettingPage> {
 
   Future<void> _save() async {
     if (_saving) return;
-    final UserModel model = context.read<UserModel>();
+    final ProfileModel model = context.read<ProfileModel>();
     final NavigatorState navigator = Navigator.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    final User next = model.user.copyWith(unitType: _isImperial ? 1 : 0);
+    final int next = _isImperial ? 1 : 0;
     setState(() => _saving = true);
-    await model.save(next);
+    await model.patch((Profile p) => p.copyWith(unitType: next));
     if (!mounted) return;
     setState(() => _saving = false);
     messenger

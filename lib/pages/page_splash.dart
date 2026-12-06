@@ -1,18 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../constant/app_colors.dart';
 import '../constant/text_style.dart';
-import '../view_model/user_model.dart';
-import 'me/page_phone_login.dart';
 import 'page_home.dart';
 
-/// 启动页 — 对应原工程 `lib/pages/page_loading.dart` + `utils/fuck_splash.dart`。
+/// 启动页 —— 本地无限制版：**不再分流到登录页**，直接进入主容器。
 ///
-/// 视觉：`images/3.0x/fitness_logo_round.png`（绿色叉子 + 叶片）
-/// 背景：`images/3.0x/jk_login_bg.png`（深色米调）
+/// 原实现会判断 `user.isLogin` 决定去首页还是登录页；
+/// 本地版没有账号体系，因此只保留品牌动效 + 首帧预热。
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
 
@@ -24,25 +19,21 @@ class _SplashPageState extends State<SplashPage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 900),
+    duration: const Duration(milliseconds: 800),
   )..forward();
-
-  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer(const Duration(milliseconds: 1500), _go);
+    Future<void>.delayed(const Duration(milliseconds: 1100), _go);
   }
 
   void _go() {
     if (!mounted) return;
-    final UserModel user = context.read<UserModel>();
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 320),
-        pageBuilder: (_, __, ___) =>
-            user.isLogin ? const HomePage() : const PhoneLoginPage(),
+        transitionDuration: const Duration(milliseconds: 300),
+        pageBuilder: (_, __, ___) => const HomePage(),
         transitionsBuilder: (_, Animation<double> a, __, Widget child) =>
             FadeTransition(opacity: a, child: child),
       ),
@@ -51,7 +42,6 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   void dispose() {
-    _timer?.cancel();
     _ctrl.dispose();
     super.dispose();
   }
@@ -63,7 +53,6 @@ class _SplashPageState extends State<SplashPage>
       body: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          // 顶部渐变装饰
           Positioned(
             top: -120,
             left: -60,
@@ -105,7 +94,7 @@ class _SplashPageState extends State<SplashPage>
                       Text('食卡卡', style: AppTextStyle.titleLarge),
                       const SizedBox(height: 6),
                       Text(
-                        '记录饮食 · 管理身体 · 科学减脂',
+                        '记录饮食 · 管理身体 · 本地无限制',
                         style: AppTextStyle.caption,
                       ),
                     ],
@@ -129,7 +118,7 @@ class _SplashPageState extends State<SplashPage>
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text('CalMotion 4.0.2', style: AppTextStyle.caption),
+                Text('本地版 · 数据仅存于本机', style: AppTextStyle.caption),
               ],
             ),
           ),

@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 
 /// 配置版本 —— `bean/ConfigVersion.dart`。
 ///

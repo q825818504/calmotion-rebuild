@@ -114,6 +114,8 @@ abstract class AppLocalizations {
   String get aiInputHint;
   String get aiBatteryLow;
 
+  // 说明：以下与账号/会员/积分相关的词条在「本地无限制版」中已不再使用，
+  // 保留声明仅为兼容 en/ja/ko 的继承结构，UI 层不再调用。
   // ── 我的 ────────────────────────────────────────────────────
   String get me;
   String get profile;

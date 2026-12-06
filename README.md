@@ -1,6 +1,9 @@
-# CalMotion / 食卡卡 · 逆向复刻工程
+# CalMotion / 食卡卡 · 逆向复刻工程（本地无限制版）
 
-**仓库**：<https://github.com/q825818504/calmotion-rebuild>　|　**产物**：`app-debug.apk`（227 MB，`com.jk.fitness` 4.0.2 / 294 / targetSdk 36）
+**仓库**：<https://github.com/q825818504/calmotion-rebuild>　|　**产物**：`app-debug.apk`（`com.jk.fitness` 4.0.2 / 294 / targetSdk 36）
+
+> **本地无限制版**：无账号、无会员、无付费、无次数限制。所有数据只存在本机，不发起任何网络请求。
+> 改造边界与删除清单见 [`docs/08-local-edition.md`](docs/08-local-edition.md)。
 
 > 对 Android 应用 **`com.jk.fitness`（食卡卡 / CalMotion v4.0.2，versionCode 294）** 的完整静态解构与 Flutter 重建工程。
 >

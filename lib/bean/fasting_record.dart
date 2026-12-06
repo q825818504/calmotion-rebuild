@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 
 /// 断食记录 —— `bean/fasting_record.dart`。
 ///

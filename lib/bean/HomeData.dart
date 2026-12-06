@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 import 'Diary.dart';
 
 /// 首页聚合数据 — 对应原工程 `package:fitness/bean/HomeData.dart`。

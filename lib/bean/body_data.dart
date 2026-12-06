@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 
 /// 身体数据 —— `bean/body_data.dart`。
 ///

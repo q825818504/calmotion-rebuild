@@ -9,16 +9,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'constant/constant.dart';
 import 'l10n/app_localizations.dart';
-import 'network/http_manager.dart';
-import 'network/interceptors/response_interceptor.dart';
+import 'local/local_store.dart';
 import 'pages/page_splash.dart';
 import 'small_widget/record_widget_channel.dart';
 import 'view_model/config_model.dart';
 import 'view_model/hot_model.dart';
 import 'view_model/language_model.dart';
+import 'view_model/profile_model.dart';
 import 'view_model/theme_model.dart';
-import 'view_model/user_model.dart';
 
+/// 本地无限制版入口。
+///
+/// 与原版的区别：
+/// - 没有登录/注册，首次启动即用
+/// - 没有会员/付费，所有功能默认可用
+/// - 不发起任何网络请求，数据全部落本地
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -32,46 +37,43 @@ Future<void> main() async {
     systemNavigationBarIconBrightness: Brightness.dark,
   ));
 
+  // 本地存储底座
+  await LocalStore.init();
   final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-  final UserModel user = UserModel(prefs);
-  await user.restore();
+  final ProfileModel profile = ProfileModel();
+  await profile.ensureInitialized();
 
   final ThemeModel theme =
       ThemeModel.fromCode(prefs.getInt(Constant.kThemeMode) ?? 0);
-  final LanguageModel language =
-      LanguageModel.fromCode(prefs.getInt(Constant.kLocale) ?? 0);
-  final ConfigModel config = ConfigModel(prefs);
+  final LanguageModel language = LanguageModel.fromCode(
+    prefs.getInt(Constant.kLocale) ?? 0,
+    region: prefs.getString(Constant.kRegion) ?? profile.profile.region,
+  );
+  final ConfigModel config = ConfigModel();
 
-  HttpManager.I.setToken(user.token);
-  HttpManager.I.locale = language.locale.languageCode;
-  ResponseInterceptor.onTokenExpired = user.onTokenExpired;
-
-  // 桌面小组件通道（对应原工程 small_widget/record_widget_channel.dart）
+  // 桌面小组件通道（纯本地，无网络）
   RecordWidgetChannel.init();
 
   runApp(CalMotionApp(
-    prefs: prefs,
-    user: user,
+    profile: profile,
     theme: theme,
     language: language,
     config: config,
   ));
 }
 
-/// 应用根 — 对应原工程 `lib/application.dart`
+/// 应用根 —— 对应原工程 `lib/application.dart`
 class CalMotionApp extends StatelessWidget {
   const CalMotionApp({
     super.key,
-    required this.prefs,
-    required this.user,
+    required this.profile,
     required this.theme,
     required this.language,
     required this.config,
   });
 
-  final SharedPreferences prefs;
-  final UserModel user;
+  final ProfileModel profile;
   final ThemeModel theme;
   final LanguageModel language;
   final ConfigModel config;
@@ -80,12 +82,11 @@ class CalMotionApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: <SingleChildWidget>[
-        ChangeNotifierProvider<UserModel>.value(value: user),
+        ChangeNotifierProvider<ProfileModel>.value(value: profile),
         ChangeNotifierProvider<ThemeModel>.value(value: theme),
         ChangeNotifierProvider<LanguageModel>.value(value: language),
         ChangeNotifierProvider<ConfigModel>.value(value: config),
         ChangeNotifierProvider<HotModel>(create: (_) => HotModel()),
-        Provider<SharedPreferences>.value(value: prefs),
       ],
       child: Consumer2<ThemeModel, LanguageModel>(
         builder: (BuildContext context, ThemeModel t, LanguageModel l, _) {
@@ -124,7 +125,7 @@ class CalMotionApp extends StatelessWidget {
   }
 }
 
-/// 允许全平台回弹滚动的滚动行为（iOS 手感）
+/// 允许全平台回弹滚动的滚动行为
 class _AppScrollBehavior extends MaterialScrollBehavior {
   const _AppScrollBehavior();
 
@@ -149,7 +150,7 @@ class _AppScrollBehavior extends MaterialScrollBehavior {
   }
 }
 
-/// 全局错误上报钩子（原工程接 flutter_bugly）
+/// 全局错误上报钩子（纯本地，仅控制台输出）
 void installErrorHandler() {
   FlutterError.onError = (FlutterErrorDetails details) {
     if (kDebugMode) {

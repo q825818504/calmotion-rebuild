@@ -112,7 +112,16 @@ class _FoodRecordSheetState extends State<_FoodRecordSheet> {
     final HotModel model = context.read<HotModel>();
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
-    model.addFoodRecord(foodId: 1, heft: 1, period: widget.period).ignore();
+    model
+        .addFoodRecord(
+          foodId: food.name.hashCode & 0x7fffffff,
+          foodName: food.name,
+          heft: 1,
+          period: widget.period,
+          calorie: food.kcal.toDouble(),
+          gram: food.gram.toDouble(),
+        )
+        .ignore();
     _toast(messenger, '已添加');
   }
 

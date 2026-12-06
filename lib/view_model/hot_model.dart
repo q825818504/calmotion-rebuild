@@ -1,28 +1,51 @@
-import 'package:flutter/foundation.dart';
-
+import '../bean/Diary.dart';
 import '../bean/HomeData.dart';
-import '../constant/api_path.dart';
-import '../network/http_manager.dart';
-import '../network/result.dart';
+import '../bean/Profile.dart';
+import '../constant/constant.dart';
+import '../local/local_repository.dart';
 import '../small_widget/widget_sync.dart';
 import 'base_view_model.dart';
 import 'page_state.dart';
 
-/// 首页状态 — 对应原工程 `package:fitness/view_model/hot_model.dart`。
+/// 首页状态 —— 本地无限制版。
+///
+/// 与原实现的区别：不再调用 `getDiaryByDay` / `addFoodRecord` 等接口，
+/// 所有读写都落在 `LocalRepository`；热量预算来自本地档案的 `caloriePlan`。
 class HotModel extends BaseViewModel {
   HotModel() : super(tag: 'hot');
+
+  final LocalRepository _repo = LocalRepository.I;
 
   HomeData _data = HomeData.demo();
   HomeData get data => _data;
 
+  /// 由页面在 profile 变化时注入
+  Profile _profile = Profile.empty;
+  Profile get profile => _profile;
+
   bool _offline = false;
+
+  /// 本地版恒为 true（无云端依赖），保留字段仅为兼容旧 UI
   bool get offline => _offline;
 
-  /// 当前选中的饮食时段（弹出添加时使用）
-  int selectedPeriod = 1;
+  int selectedPeriod = Constant.periodBreakfast;
 
-  /// 最近常吃（本地缓存后排展示）
-  final List<String> recentFoods = <String>[];
+  /// 最近使用过的食物（本地去重，最多 12 条）
+  List<DiaryItem> get recentFoods {
+    final Map<String, DiaryItem> map = <String, DiaryItem>{};
+    for (int i = 0; i < 30; i++) {
+      final DateTime d = day.subtract(Duration(days: i));
+      for (final DiaryItem e in _repo.foodOf(d)) {
+        map.putIfAbsent(e.foodName, () => e);
+        if (map.length >= 12) return map.values.toList();
+      }
+    }
+    return map.values.toList();
+  }
+
+  void bindProfile(Profile p) {
+    _profile = p;
+  }
 
   @override
   void shiftDay(int delta) {
@@ -30,82 +53,123 @@ class HotModel extends BaseViewModel {
     load();
   }
 
+  /// 从本地重建当日聚合
   Future<void> load({bool silent = false}) async {
-    final ApiResult<Map<String, dynamic>> r = await HttpManager.I.post(
-      FitnessApi.GetDiaryByDay,
-      body: <String, dynamic>{'date': dateKey},
-    );
-    if (r.isOk) {
-      _offline = false;
-      _data = HomeData.fromJson(r.data ?? <String, dynamic>{});
-      statusOf = _data.foodList.isEmpty && _data.sportList.isEmpty
-          ? PageStatus.empty
-          : PageStatus.success;
-    } else {
-      // 离线兜底：保留 demo 数据，页面可交互
-      _offline = true;
-      if (!silent) {
-        _data = HomeData.demo();
-      }
-      statusOf = PageStatus.success;
+    if (!silent) {
+      statusOf = status == PageStatus.success
+          ? PageStatus.refreshing
+          : PageStatus.loading;
     }
-    // 同步桌面小组件（今日饮食热量 / 分析 / 快捷入口）
+    final List<DiaryItem> foods = _repo.foodOf(day);
+    final List<DiaryItem> sports = _repo.sportOf(day);
+    final double water = _repo.waterOf(day);
+
+    double sumCal(List<DiaryItem> l) =>
+        l.fold<double>(0, (double p, DiaryItem e) => p + e.calorie);
+    double sumBy(List<DiaryItem> l, double Function(DiaryItem) f) =>
+        l.fold<double>(0, (double p, DiaryItem e) => p + f(e));
+
+    final double budget = _profile.caloriePlan <= 0 ? 1650 : _profile.caloriePlan;
+    final double intake = sumCal(foods);
+    final double burn = sumCal(sports);
+    final double waterPlan =
+        _profile.waterPlan <= 0 ? 2000 : _profile.waterPlan;
+
+    // 营养目标：按热量占比换算克数
+    final double carbPlan =
+        budget * _profile.carbPercent / Constant.kcalPerGramCarb;
+    final double proteinPlan =
+        budget * _profile.proteinPercent / Constant.kcalPerGramProtein;
+    final double fatPlan = budget * _profile.fatPercent / Constant.kcalPerGramFat;
+
+    _data = HomeData(
+      calorie: budget,
+      calorieIn: intake,
+      calorieOut: burn,
+      calorieGap: budget + burn - intake,
+      carbohydrate: sumBy(foods, (DiaryItem e) => e.carbohydrate),
+      protein: sumBy(foods, (DiaryItem e) => e.protein),
+      fat: sumBy(foods, (DiaryItem e) => e.fat),
+      carbohydratePlan: carbPlan,
+      proteinPlan: proteinPlan,
+      fatPlan: fatPlan,
+      water: water,
+      waterIntakePlanDaily: waterPlan,
+      foodList: foods,
+      sportList: sports,
+      fastingState: _repo.fastingState()['state'] as int? ?? 0,
+      weight: _profile.weight,
+      targetWeight: _profile.targetWeight,
+    );
+
+    statusOf = foods.isEmpty && sports.isEmpty
+        ? PageStatus.empty
+        : PageStatus.success;
+
     WidgetSync.updateHome(_data);
     safeNotify();
   }
 
-  Future<ApiResult<Map<String, dynamic>>> addFoodRecord({
+  // ── 写入 ────────────────────────────────────────────────────
+
+  Future<DiaryItem> addFoodRecord({
     required int foodId,
-    required double heft,
+    required String foodName,
+    double heft = 1,
+    String heftUnit = '份',
     required int period,
-    String eatTime = '',
+    double calorie = 0,
+    double carbohydrate = 0,
+    double protein = 0,
+    double fat = 0,
+    double gram = 0,
+    String pic = '',
   }) async {
-    final ApiResult<Map<String, dynamic>> r = await HttpManager.I.post(
-      FitnessApi.AddFoodRecord,
-      body: <String, dynamic>{
-        'foodId': foodId,
-        'heft': heft,
-        'foodPeriodType': period,
-        'date': dateKey,
-        'eatTime': eatTime,
-      },
+    final DiaryItem item = DiaryItem(
+      foodId: foodId,
+      foodName: foodName,
+      foodPic: pic,
+      periodType: period,
+      calorie: calorie,
+      carbohydrate: carbohydrate,
+      protein: protein,
+      fat: fat,
+      heft: heft,
+      heftUnit: heftUnit,
+      gram: gram,
+      eatTime: _stamp(period),
     );
-    if (r.isOk) await load(silent: true);
-    return r;
+    final DiaryItem saved = await _repo.addRecord(item);
+    await load(silent: true);
+    return saved;
   }
 
-  Future<ApiResult<Map<String, dynamic>>> addSportRecord({
+  Future<void> addSportRecord({
     required int sportId,
+    required String sportName,
     required int minutes,
+    double calorie = 0,
   }) async {
-    final ApiResult<Map<String, dynamic>> r = await HttpManager.I.post(
-      FitnessApi.AddSportRecord,
-      body: <String, dynamic>{
-        'sportId': sportId,
-        'sportMinutes': minutes,
-        'date': dateKey,
-      },
-    );
-    if (r.isOk) await load(silent: true);
-    return r;
+    await _repo.addRecord(DiaryItem(
+      sportId: sportId,
+      foodName: sportName,
+      sportMinutes: minutes,
+      calorie: calorie,
+      isSport: true,
+      periodType: Constant.periodSnack,
+      eatTime: _nowHm(),
+    ));
+    await load(silent: true);
   }
 
-  Future<ApiResult<Map<String, dynamic>>> addWater(double ml) async {
-    final ApiResult<Map<String, dynamic>> r = await HttpManager.I.post(
-      FitnessApi.QuickAfterRecord,
-      body: <String, dynamic>{'water': ml, 'date': dateKey},
-    );
-    if (r.isOk) await load(silent: true);
-    return r;
+  Future<void> addWater(double ml) async {
+    await _repo.addWater(day, ml);
+    await load(silent: true);
   }
 
-  Future<ApiResult<Map<String, dynamic>>> deleteRecord(int id) async {
-    final ApiResult<Map<String, dynamic>> r = await HttpManager.I.post(
-      FitnessApi.DeleteRecord,
-      body: <String, dynamic>{'id': id, 'date': dateKey},
-    );
-    if (r.isOk) await load(silent: true);
-    return r;
+  Future<void> deleteRecord(int id) async {
+    await _repo.removeRecord(day, id);
+    await load(silent: true);
   }
 
   void selectPeriod(int p) {
@@ -113,7 +177,20 @@ class HotModel extends BaseViewModel {
     safeNotify();
   }
 
-  @override
-  @protected
-  void log(String message) => super.log(message);
+  /// 记录时间：按餐次给一个合理默认值，之后可编辑
+  String _stamp(int period) {
+    final String hm = switch (period) {
+      Constant.periodBreakfast => '08:00',
+      Constant.periodLunch => '12:00',
+      Constant.periodDinner => '18:30',
+      _ => _nowHm(),
+    };
+    return '$dateKey $hm';
+  }
+
+  String _nowHm() {
+    final DateTime n = DateTime.now();
+    return '${n.hour.toString().padLeft(2, '0')}:'
+        '${n.minute.toString().padLeft(2, '0')}';
+  }
 }

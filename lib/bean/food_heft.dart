@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 
 /// 食物份量 —— `bean/food_heft.dart`。
 ///

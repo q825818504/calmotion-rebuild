@@ -26,15 +26,12 @@ class _AiTabPageState extends State<AiTabPage> {
     '断食期间可以喝什么',
   ];
 
-  static const String _batteryTip =
-      'AI电量是使用CalMotion AI 时消耗的额度。根据任务复杂程度，每次对话消耗的电量可能不同。';
 
   final TextEditingController _input = TextEditingController();
   final ScrollController _scroll = ScrollController();
   final List<_Msg> _msgs = <_Msg>[];
 
   int _seq = 1;
-  int _battery = 3;
   Timer? _timer;
 
   bool get _hasText => _input.text.trim().isNotEmpty;
@@ -76,18 +73,12 @@ class _AiTabPageState extends State<AiTabPage> {
   void _send(String raw) {
     final String text = raw.trim();
     if (text.isEmpty) return;
-    if (_battery <= 0) {
-      _toast('本月 AI 电量已用完，开通 Premium 可继续对话');
-      return;
-    }
 
+    // 本地版：无限次对话，不设额度
     final int pendingId = _seq++;
-    final bool last = _battery - 1 == 0;
     setState(() {
-      _battery -= 1;
       _msgs.add(_Msg(_seq++, _Kind.user, text: text));
       _msgs.add(_Msg(pendingId, _Kind.thinking));
-      if (last) _msgs.add(_Msg(_seq++, _Kind.notice));
     });
     _input.clear();
     _scrollToEnd();
@@ -129,30 +120,27 @@ class _AiTabPageState extends State<AiTabPage> {
         const SizedBox(width: 6),
         const PillTag(text: 'beta', color: AppColors.info),
         const Spacer(),
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _toast(_batteryTip),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-                color: AppColors.vipCream,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: AppColors.vipGold.withValues(alpha: 0.4))),
-            child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-              Text(l.aiBattery,
-                  style: AppTextStyle.caption.copyWith(fontSize: 11, color: AppColors.textSecondary)),
-              const SizedBox(width: 3),
-              const Icon(Icons.bolt_rounded, size: 13, color: AppColors.vipGold),
-              Text('$_battery',
-                  style: AppTextStyle.numberSmall.copyWith(fontSize: 13, color: AppColors.textPrimary)),
-            ]),
-          ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+              color: AppColors.primaryWash,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: AppColors.primaryPale)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+            const Icon(Icons.all_inclusive, size: 13, color: AppColors.primaryDeep),
+            const SizedBox(width: 3),
+            Text('无限次',
+                style: AppTextStyle.caption.copyWith(
+                    fontSize: 11,
+                    color: AppColors.primaryDeep,
+                    fontWeight: FontWeight.w600)),
+          ]),
         ),
       ]),
     );
   }
 
-  Widget _messageList(AppLocalizations l) {
+  Widget _messageList() {
     return ListView.builder(
       controller: _scroll,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
@@ -161,9 +149,6 @@ class _AiTabPageState extends State<AiTabPage> {
         final _Msg m = _msgs[i];
         if (m.kind == _Kind.user) return _Bubble(text: m.text, fromUser: true);
         if (m.kind == _Kind.thinking) return const _Bubble(fromUser: false, child: _TypingDots());
-        if (m.kind == _Kind.notice) {
-          return _QuotaNotice(text: l.aiBatteryLow, onTap: () => _toast('会员中心正在开发中，敬请期待'));
-        }
         return _Bubble(text: m.text, fromUser: false);
       },
     );
@@ -273,7 +258,7 @@ class _AiTabPageState extends State<AiTabPage> {
       child: Column(children: <Widget>[
         _header(l),
         const Divider(height: 0.5, thickness: 0.5, color: AppColors.divider),
-        Expanded(child: _messageList(l)),
+        Expanded(child: _messageList()),
         _suggestionBar(),
         const SizedBox(height: 8),
         _inputBar(l),
@@ -282,7 +267,7 @@ class _AiTabPageState extends State<AiTabPage> {
   }
 }
 
-enum _Kind { user, ai, thinking, notice }
+enum _Kind { user, ai, thinking }
 
 class _Msg {
   const _Msg(this.id, this.kind, {this.text = ''});
@@ -406,42 +391,6 @@ class _TypingDotsState extends State<_TypingDots>
           );
         }),
       ),
-    );
-  }
-}
-
-/// 额度不足提示 — 只在本地电量被扣到 0 的那一次插入一条
-class _QuotaNotice extends StatelessWidget {
-  const _QuotaNotice({required this.text, required this.onTap});
-
-  final String text;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-          color: AppColors.vipCream,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.vipGold.withValues(alpha: 0.35))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        Row(children: <Widget>[
-          const Icon(Icons.bolt_rounded, size: 15, color: AppColors.vipGold),
-          const SizedBox(width: 4),
-          Text('AI 电量提醒', style: AppTextStyle.titleSmall.copyWith(fontSize: 13)),
-          const Spacer(),
-          GestureDetector(
-            onTap: onTap,
-            child: Text('开通 Premium',
-                style: AppTextStyle.label
-                    .copyWith(color: AppColors.vipGold, fontWeight: FontWeight.w700)),
-          ),
-        ]),
-        const SizedBox(height: 8),
-        Text(text, style: AppTextStyle.bodySmall.copyWith(color: AppColors.textSecondary, height: 1.55)),
-      ]),
     );
   }
 }

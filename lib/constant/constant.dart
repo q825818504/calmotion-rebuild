@@ -48,6 +48,7 @@ class Constant {
   static const String kUserInfo = 'userInfo';
   static const String kThemeMode = 'themeMode';
   static const String kLocale = 'locale';
+  static const String kRegion = 'region';
   static const String kFirstLaunch = 'firstLaunch';
   static const String kGuideDone = 'guideDone';
   static const String kConfigVersion = 'configVersion';

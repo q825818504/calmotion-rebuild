@@ -56,8 +56,14 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
   Future<void> _add() async {
     await context.read<HotModel>().addFoodRecord(
           foodId: widget.food.foodId,
+          foodName: widget.food.foodName,
           heft: _factor,
+          heftUnit: widget.food.unit.isEmpty ? '份' : widget.food.unit,
           period: widget.period,
+          calorie: widget.food.calorie,
+          carbohydrate: widget.food.carbohydrate,
+          protein: widget.food.protein,
+          fat: widget.food.fat,
         );
     if (!mounted) return;
     ScaffoldMessenger.of(context)

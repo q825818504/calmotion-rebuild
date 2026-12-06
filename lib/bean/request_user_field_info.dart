@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 
 /// 动态用户字段 —— `bean/request_user_field_info.dart`。
 ///

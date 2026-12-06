@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 
 /// 饮食 / 运动记录条目 — 对应原工程 `package:fitness/bean/Diary.dart`。
 ///

@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 
 /// 动态内容 —— `bean/MeDynamicContent.dart`。
 ///

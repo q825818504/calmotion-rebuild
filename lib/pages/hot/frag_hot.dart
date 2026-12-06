@@ -7,7 +7,6 @@ import '../../constant/app_colors.dart';
 import '../../constant/constant.dart';
 import '../../constant/text_style.dart';
 import '../../view_model/hot_model.dart';
-import '../../view_model/user_model.dart';
 import '../../widget/app_card.dart';
 import '../../widget/calorie_ring.dart';
 import '../food/page_food_list.dart';
@@ -46,7 +45,6 @@ class _HotFragmentState extends State<HotFragment>
   Widget build(BuildContext context) {
     super.build(context);
     final HotModel model = context.watch<HotModel>();
-    final UserModel user = context.watch<UserModel>();
     final HomeData d = model.data;
 
     return SafeArea(
@@ -59,7 +57,7 @@ class _HotFragmentState extends State<HotFragment>
             parent: BouncingScrollPhysics(),
           ),
           slivers: <Widget>[
-            SliverToBoxAdapter(child: _Header(model: model, user: user)),
+            SliverToBoxAdapter(child: _Header(model: model)),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
               sliver: SliverToBoxAdapter(
@@ -100,10 +98,9 @@ class _HotFragmentState extends State<HotFragment>
 
 /// 顶部日期 + 快捷入口
 class _Header extends StatelessWidget {
-  const _Header({required this.model, required this.user});
+  const _Header({required this.model});
 
   final HotModel model;
-  final UserModel user;
 
   @override
   Widget build(BuildContext context) {

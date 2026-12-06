@@ -13,8 +13,15 @@ import '../constant/text_style.dart';
 class ThemeModel extends ChangeNotifier {
   ThemeModel(this._mode);
 
-  final ThemeMode _mode;
+  ThemeMode _mode;
   ThemeMode get mode => _mode;
+
+  /// 切换外观（本地版不联网，直接内存生效；持久化由调用方写入）
+  void setMode(ThemeMode next) {
+    if (_mode == next) return;
+    _mode = next;
+    notifyListeners();
+  }
 
   static const List<ThemeMode> supported = <ThemeMode>[
     ThemeMode.system,

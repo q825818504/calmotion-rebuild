@@ -42,11 +42,11 @@ class LanguageModel extends ChangeNotifier {
         orElse: () => regions.first,
       );
 
-  static LanguageModel fromCode(int code) {
+  static LanguageModel fromCode(int code, {String region = 'CN'}) {
     if (code < 0 || code >= supported.length) {
-      return LanguageModel();
+      return LanguageModel(region: region);
     }
-    return LanguageModel(locale: supported[code]);
+    return LanguageModel(locale: supported[code], region: region);
   }
 
   static int codeOf(Locale l) => supported.indexWhere(

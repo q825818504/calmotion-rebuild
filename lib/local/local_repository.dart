@@ -1,0 +1,265 @@
+import 'package:flutter/foundation.dart';
+
+import '../bean/Diary.dart';
+import '../bean/Profile.dart';
+import '../bean/body_data.dart';
+import 'json_safe.dart';
+import 'local_store.dart';
+
+/// 本地数据仓库 —— 本地无限制版的核心。
+///
+/// 取代原工程向后端 `fitnessApi/*` 拉取的全部读写：
+/// 饮食、运动、饮水、断食、体重体成分、档案，全部落在设备本地。
+class LocalRepository {
+  LocalRepository._();
+
+  static final LocalRepository I = LocalRepository._();
+
+  LocalStore get _s => LocalStore.I;
+
+  // ── 命名空间 ────────────────────────────────────────────────
+  static const String _diary = 'diary'; // _diary.<yyyy-MM-dd>
+  static const String _water = 'water'; // _water.<yyyy-MM-dd>
+  static const String _fasting = 'fasting';
+  static const String _profile = 'profile';
+  static const String _body = 'body';
+  static const String _meta = 'meta';
+
+  static String dateKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  // ── 档案 ────────────────────────────────────────────────────
+
+  Profile loadProfile() {
+    final Map<String, dynamic> j = _s.readMap(_profile);
+    if (j.isEmpty) {
+      final Profile p = Profile(createdAt: DateTime.now().millisecondsSinceEpoch);
+      saveProfile(p);
+      return p;
+    }
+    return Profile.fromJson(j);
+  }
+
+  Future<void> saveProfile(Profile p) => _s.writeMap(_profile, p.toJson());
+
+  // ── 饮食 / 运动记录 ─────────────────────────────────────────
+
+  List<DiaryItem> recordsOf(DateTime day) => _s
+      .readList(_diary, dateKey(day))
+      .map(DiaryItem.fromJson)
+      .toList()
+    ..sort((DiaryItem a, DiaryItem b) => a.eatTime.compareTo(b.eatTime));
+
+  List<DiaryItem> foodOf(DateTime day) =>
+      recordsOf(day).where((DiaryItem e) => !e.isSport).toList();
+
+  List<DiaryItem> sportOf(DateTime day) =>
+      recordsOf(day).where((DiaryItem e) => e.isSport).toList();
+
+  Future<DiaryItem> addRecord(DiaryItem item) async {
+    final String key = dateKey(
+      DateTime.tryParse(item.eatTime.length > 10 ? item.eatTime.substring(0, 10) : '') ??
+          DateTime.now(),
+    );
+    // 统一以「记录所属日期」为准，避免跨日错位
+    final DateTime day = _dayOfItem(item);
+    final String dk = dateKey(day);
+    final List<Map<String, dynamic>> list = _s.readList(_diary, dk);
+    final int id = item.id != 0
+        ? item.id
+        : DateTime.now().microsecondsSinceEpoch.remainder(1 << 31);
+    final DiaryItem saved = DiaryItem(
+      id: id,
+      diaryId: item.diaryId,
+      foodId: item.foodId,
+      foodName: item.foodName,
+      foodPic: item.foodPic,
+      brand: item.brand,
+      periodType: item.periodType,
+      calorie: item.calorie,
+      carbohydrate: item.carbohydrate,
+      protein: item.protein,
+      fat: item.fat,
+      fiber: item.fiber,
+      sodium: item.sodium,
+      heft: item.heft,
+      heftUnit: item.heftUnit,
+      gram: item.gram,
+      eatTime: item.eatTime.isEmpty ? _nowHm() : item.eatTime,
+      sportId: item.sportId,
+      sportMinutes: item.sportMinutes,
+      isSport: item.isSport,
+      isCustom: item.isCustom,
+    );
+    list.add(saved.toJson());
+    await _s.writeList(_diary, list, dk);
+    // 触摸日期索引，便于"有记录的日子"查询
+    await _touchDate(dk);
+    // ignore: unused_local_variable
+    final String _ = key;
+    return saved;
+  }
+
+  Future<void> removeRecord(DateTime day, int id) async {
+    final String dk = dateKey(day);
+    final List<Map<String, dynamic>> list = _s.readList(_diary, dk)
+      ..removeWhere((Map<String, dynamic> e) => e.intOf('id') == id);
+    await _s.writeList(_diary, list, dk);
+  }
+
+  Future<void> updateRecord(DateTime day, DiaryItem item) async {
+    final String dk = dateKey(day);
+    final List<Map<String, dynamic>> list = _s.readList(_diary, dk);
+    for (int i = 0; i < list.length; i++) {
+      if (list[i].intOf('id') == item.id) {
+        list[i] = item.toJson();
+        break;
+      }
+    }
+    await _s.writeList(_diary, list, dk);
+  }
+
+  DateTime _dayOfItem(DiaryItem item) {
+    if (item.eatTime.length >= 10) {
+      final DateTime? d = DateTime.tryParse(item.eatTime.substring(0, 10));
+      if (d != null) return d;
+    }
+    return DateTime.now();
+  }
+
+  String _nowHm() {
+    final DateTime n = DateTime.now();
+    return '${n.hour.toString().padLeft(2, '0')}:'
+        '${n.minute.toString().padLeft(2, '0')}';
+  }
+
+  /// 有记录的全部日期（倒序）
+  List<String> recordedDates() {
+    final List<String> dates = _s.readList(_meta, 'dates')
+        .map((Map<String, dynamic> e) => (e['d'] ?? '').toString())
+        .where((String s) => s.isNotEmpty)
+        .toList();
+    dates.sort((String a, String b) => b.compareTo(a));
+    return dates;
+  }
+
+  Future<void> _touchDate(String dk) async {
+    final List<Map<String, dynamic>> list = _s.readList(_meta, 'dates');
+    if (list.any((Map<String, dynamic> e) => e['d'] == dk)) return;
+    list.add(<String, dynamic>{'d': dk});
+    await _s.writeList(_meta, list, 'dates');
+  }
+
+  /// 连续记录天数（含今天或昨天起算）
+  int streakDays() {
+    final Set<String> set = recordedDates().toSet();
+    int streak = 0;
+    DateTime cursor = DateTime.now();
+    if (!set.contains(dateKey(cursor))) {
+      cursor = cursor.subtract(const Duration(days: 1));
+      if (!set.contains(dateKey(cursor))) return 0;
+    }
+    while (set.contains(dateKey(cursor))) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    return streak;
+  }
+
+  // ── 饮水 ────────────────────────────────────────────────────
+
+  double waterOf(DateTime day) {
+    final Map<String, dynamic> j = _s.readMap(_water, dateKey(day));
+    final dynamic v = j['ml'];
+    return v is num ? v.toDouble() : 0;
+  }
+
+  Future<double> addWater(DateTime day, double ml) async {
+    final double next = (waterOf(day) + ml).clamp(0, 20000).toDouble();
+    await _s.writeMap(_water, <String, dynamic>{'ml': next}, dateKey(day));
+    return next;
+  }
+
+  Future<void> setWater(DateTime day, double ml) =>
+      _s.writeMap(_water, <String, dynamic>{'ml': ml}, dateKey(day));
+
+  // ── 断食 ────────────────────────────────────────────────────
+
+  /// {state: 0/1/2, startAt: millis, planHours: int}
+  Map<String, dynamic> fastingState() {
+    final Map<String, dynamic> j = _s.readMap(_fasting, 'state');
+    if (j.isEmpty) {
+      return <String, dynamic>{'state': 0, 'startAt': 0, 'planHours': 16};
+    }
+    return j;
+  }
+
+  Future<void> saveFasting({
+    required int state,
+    DateTime? startAt,
+    required int planHours,
+    double lastHours = 0,
+  }) async {
+    await _s.writeMap(_fasting, <String, dynamic>{
+      'state': state,
+      'startAt': startAt?.millisecondsSinceEpoch ?? 0,
+      'planHours': planHours,
+      'updatedAt': DateTime.now().millisecondsSinceEpoch,
+    }, 'state');
+    if (lastHours > 0) {
+      final DateTime today = DateTime.now();
+      await _s.writeMap(
+        _fasting,
+        <String, dynamic>{'hours': lastHours},
+        dateKey(today),
+      );
+    }
+  }
+
+  double fastingHoursOf(DateTime day) {
+    final Map<String, dynamic> j = _s.readMap(_fasting, dateKey(day));
+    final dynamic v = j['hours'];
+    return v is num ? v.toDouble() : 0;
+  }
+
+  /// 本周每日断食小时
+  List<double> fastingWeek() {
+    final DateTime now = DateTime.now();
+    final DateTime monday = now.subtract(Duration(days: now.weekday - 1));
+    return List<double>.generate(7, (int i) {
+      return fastingHoursOf(monday.add(Duration(days: i)));
+    });
+  }
+
+  // ── 身体数据 ────────────────────────────────────────────────
+
+  List<BodyData> bodyRecords() => _s
+      .readList(_body, 'records')
+      .map(BodyData.fromJson)
+      .toList()
+    ..sort((BodyData a, BodyData b) => a.recordDate.compareTo(b.recordDate));
+
+  Future<void> addBodyRecord(BodyData d) async {
+    final List<Map<String, dynamic>> list = _s.readList(_body, 'records');
+    // 同一天只保留一条
+    list.removeWhere((Map<String, dynamic> e) => e['recordDate'] == d.recordDate);
+    list.add(d.toJson());
+    await _s.writeList(_body, list, 'records');
+  }
+
+  BodyData? latestBody() {
+    final List<BodyData> l = bodyRecords();
+    return l.isEmpty ? null : l.last;
+  }
+
+  // ── 维护 ────────────────────────────────────────────────────
+
+  /// 清除全部本地数据
+  Future<void> wipeAll() => _s.clearAll();
+
+  /// 数据规模（调试用）
+  @protected
+  int get storageKeys => _s.keyCount;
+}

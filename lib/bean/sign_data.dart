@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 
 /// 签到 —— `bean/sign_data.dart`。
 ///

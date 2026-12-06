@@ -1,4 +1,4 @@
-import '../network/result.dart';
+import '../local/json_safe.dart';
 
 /// 断食状态 —— `bean/Fasting.dart`。
 ///

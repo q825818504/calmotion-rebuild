@@ -2,14 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 
 import '../constant/app_colors.dart';
 import '../constant/text_style.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/app_localizations_zh.dart';
 import '../small_widget/record_widget_channel.dart';
-import '../view_model/user_model.dart';
 import 'abrosia/frag_fasting.dart';
 import 'ai/AITab.dart';
 import 'hot/frag_hot.dart';
@@ -166,7 +164,6 @@ class _BottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final UserModel user = context.watch<UserModel>();
     final double bottom = MediaQuery.of(context).padding.bottom;
 
     return Container(
@@ -256,22 +253,6 @@ class _BottomNavBar extends StatelessWidget {
                       fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
-                  // 未登录时在"我的"上打点提示
-                  if (i == 4 && !user.isLogin)
-                    Positioned.fill(
-                      child: Align(
-                        alignment: Alignment.topRight,
-                        child: Container(
-                          margin: const EdgeInsets.only(right: 26, top: 2),
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: AppColors.error,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
