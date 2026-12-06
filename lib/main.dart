@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +12,7 @@ import 'l10n/app_localizations.dart';
 import 'network/http_manager.dart';
 import 'network/interceptors/response_interceptor.dart';
 import 'pages/page_splash.dart';
+import 'small_widget/record_widget_channel.dart';
 import 'view_model/config_model.dart';
 import 'view_model/hot_model.dart';
 import 'view_model/language_model.dart';
@@ -45,6 +46,9 @@ Future<void> main() async {
   HttpManager.I.setToken(user.token);
   HttpManager.I.locale = language.locale.languageCode;
   ResponseInterceptor.onTokenExpired = user.onTokenExpired;
+
+  // 桌面小组件通道（对应原工程 small_widget/record_widget_channel.dart）
+  RecordWidgetChannel.init();
 
   runApp(CalMotionApp(
     prefs: prefs,

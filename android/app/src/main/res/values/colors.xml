@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  品牌色板（与 Dart 侧 lib/constant/app_colors.dart 一致）
+  来源：APK 内 images/svg/*.svg 的 fill 属性交叉验证
+-->
+<resources>
+    <color name="brand_primary">#5CB370</color>
+    <color name="brand_deep">#36AE52</color>
+    <color name="brand_light">#A1E6B1</color>
+    <color name="brand_wash">#E6FBEB</color>
+    <color name="brand_pale">#CCF2D5</color>
+
+    <color name="text_primary">#4F4F4F</color>
+    <color name="text_secondary">#797979</color>
+    <color name="text_hint">#A0A0A0</color>
+
+    <color name="surface_white">#FFFFFF</color>
+    <color name="divider_light">#EEEEEE</color>
+
+    <color name="macro_carb">#F2C14E</color>
+    <color name="macro_protein">#6CAAF2</color>
+    <color name="macro_fat">#F2966C</color>
+    <color name="water_blue">#49A6D7</color>
+
+    <!-- 热力图 6 级阶梯 -->
+    <color name="heat_0">#EBEDF0</color>
+    <color name="heat_1">#D4F1D7</color>
+    <color name="heat_2">#B1E4B4</color>
+    <color name="heat_3">#86CE97</color>
+    <color name="heat_4">#5CB370</color>
+    <color name="heat_5">#36AE52</color>
+</resources>

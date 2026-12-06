@@ -4,6 +4,7 @@ import '../bean/HomeData.dart';
 import '../constant/api_path.dart';
 import '../network/http_manager.dart';
 import '../network/result.dart';
+import '../small_widget/widget_sync.dart';
 import 'base_view_model.dart';
 import 'page_state.dart';
 
@@ -48,6 +49,8 @@ class HotModel extends BaseViewModel {
       }
       statusOf = PageStatus.success;
     }
+    // 同步桌面小组件（今日饮食热量 / 分析 / 快捷入口）
+    WidgetSync.updateHome(_data);
     safeNotify();
   }
 

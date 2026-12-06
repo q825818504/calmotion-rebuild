@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 水滴图标 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/water_blue"
+        android:pathData="M12,2.4C12,2.4 5,10.2 5,15.1A7,7 0 0,0 19,15.1C19,10.2 12,2.4 12,2.4z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.45"
+        android:pathData="M9.4,14.6c0,-1.6 1.2,-3.4 2.6,-4.9c-0.6,2.1 -0.6,3.9 0.4,5.4c0.6,0.9 0.2,2 -0.8,2.2C10.4,17.5 9.4,16.3 9.4,14.6z" />
+</vector>

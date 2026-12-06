@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../bean/vip_item.dart';
 import '../constant/api_path.dart';
 import '../constant/constant.dart';
 import '../network/http_manager.dart';
@@ -97,43 +98,4 @@ class ConfigModel extends ChangeNotifier {
 
   @override
   String toString() => 'ConfigModel(v$_version)';
-}
-
-/// 会员套餐项 — 对应 `package:fitness/bean/vip_item.dart`
-class VipItem {
-  const VipItem({
-    this.id = 0,
-    this.name = '',
-    this.price = 0,
-    this.originPrice = 0,
-    this.days = 0,
-    this.desc = '',
-    this.tag = '',
-    this.productId = '',
-  });
-
-  final int id;
-  final String name;
-  final double price;
-  final double originPrice;
-  final int days;
-  final String desc;
-  final String tag;
-  final String productId;
-
-  bool get hasDiscount => originPrice > price;
-
-  int get discountPercent =>
-      originPrice <= 0 ? 0 : ((price / originPrice) * 100).round();
-
-  factory VipItem.fromJson(Map<String, dynamic> j) => VipItem(
-        id: j.intOf('id'),
-        name: j.strOf('name'),
-        price: j.doubleOf('price'),
-        originPrice: j.doubleOf('originPrice', j.doubleOf('price')),
-        days: j.intOf('days'),
-        desc: j.strOf('desc'),
-        tag: j.strOf('tag'),
-        productId: j.strOf('productId'),
-      );
 }

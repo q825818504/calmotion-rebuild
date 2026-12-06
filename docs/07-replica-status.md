@@ -8,16 +8,17 @@
 
 | 维度 | 原工程 | 已复刻 | 覆盖率 |
 |---|---|---|---|
-| Dart 业务文件 | 540 | 24 | 结构骨架 + 一级页面 |
+| Dart 业务文件 | 540 | 63 | 结构骨架 + 一级页面 + 数据层 |
 | 一级页签 | 5 | 5 | 100% |
 | 二级页面 | ≈ 180 | 5 | 入口页 |
 | 后端接口常量 | 154 | 154 | **100%** |
 | 设计 Token（颜色） | 42 | 42 | **100%** |
 | 字体 | 5 字重 | 5 字重 | **100%** |
 | 静态资源 | 376 | 376 | **100%**（原样复用） |
-| 数据模型 | 55 | 4 | 核心 4 个 |
+| 数据模型 | 55 | 24 | 核心模型全覆盖 |
 | 多语言 | 4 | 4 | 骨架 + 核心词条 |
-| 原生小组件 | 7 + 2 | 0 | ⬜ |
+| **原生小组件** | **7 + 2** | **7 + 2** | **100%**（含布局/图标/集合视图） |
+| 原生 Kotlin 类 | 25 | 11 | Flutter 壳 + 全部小组件 |
 
 ---
 
@@ -39,7 +40,7 @@
 | 页面 | 文件 | 说明 |
 |---|---|---|
 | 启动 | `pages/page_splash.dart` | Logo 缩放动效 + 登录态分流 |
-| 主容器 | `pages/page_home.dart` | IndexedStack + 5 页签 + 中间抬起 AI + 双击退出 |
+| 主容器 | `pages/page_home.dart` | IndexedStack + 5 页签 + 中间抬起 AI + 双击退出 + 小组件路由 |
 | 首页 | `pages/hot/frag_hot.dart` | 日期条 / 热量表盘 / 三宏 / 三餐记录 / 运动 / 饮水 |
 | 记录弹窗 | `pages/hot/food_sport/food_record/add_recod_dialog.dart` | 搜索 + 三 tab + 列表 + 加号落库 |
 | 营养分析 | `pages/hot/page_nutrition_analyse.dart` | 环 + 三宏 + 4 条营养条 + 建议 + 免责 |
@@ -49,6 +50,37 @@
 | 断食 | `pages/abrosia/frag_fasting.dart` | 圆环计时 + 7 档计划 + 周记录 + 重置确认 |
 | 我的 | `pages/me/frag_me.dart` | 用户卡 / VIP / 12 宫格 / 退出 |
 | 登录 | `pages/me/page_phone_login.dart` | 手机号 + 验证码 + 三方入口 + 地区语言 |
+
+### 2.3 原生层（Android）
+
+| 组件 | 文件 | 说明 |
+|---|---|---|
+| `MainActivity` | `MainActivity.kt` | FlutterFragmentActivity + 两条通道（widget / calmotion://） |
+| 小组件基类 | `widget/BaseWidgetProvider.kt` | 统一 onUpdate、点击 PendingIntent、全局刷新 |
+| 数据仓库 | `widget/WidgetData.kt` | 读 `flutter.widget.data` JSON，提供格式化/百分比/断食计时 |
+| 今日饮食热量 | `widget/TodayWidgetSmallProvider.kt` | 剩余 kcal + 进度 + 三宏 |
+| 今日饮食分析 | `widget/TodayWidgetMediumProvider.kt` | 大数字 + 进度 + 四餐 + 三宏 |
+| 快捷饮食记录 | `widget/AddCalorieProvider.kt` | 2×2 快捷入口 |
+| 快捷喝水记录 | `widget/AddWaterProvider.kt` | 2×2 快捷入口 |
+| 断食器 | `widget/FastingWidgetSmallProvider.kt` | AlarmManager 60s 驱动计时重绘 |
+| 热量热力图 | `widget/CalorieMapProvider.kt` + `CalorieMapService` | GridView 集合视图 |
+| 运动热力图 | `widget/SportMapProvider.kt` + `SportMapService` | GridView 集合视图 |
+| 热力图工厂 | `widget/MapServices.kt` | `RemoteViewsFactory` + 6 级色阶 |
+
+配套资源：`res/layout/widget_*.xml`（6 个）、`res/xml/widget_info_*.xml`（7 个）、
+`res/drawable/widget_*.xml`（背景/进度条/图标）、`res/values/{colors,strings_widget}.xml`。
+
+Dart 侧桥：`lib/small_widget/` —— `record_widget_channel.dart`（双通道）、
+`WidgetCalorie.dart`、`WidgetFatsing.dart`（保留原工程拼写）、`WidgetHotMap.dart`、`widget_sync.dart`。
+
+### 2.4 数据模型（`lib/bean/`，24 个）
+
+`User` `Diary` `HomeData` `food` `food_heft` `sport` `Fasting` `fasting_record`
+`body_data` `body_plan` `vip_item` `shop_item` `IntegralHistory` `my_address`
+`sign_data` `InviteRecord` `AINum` `AiNutrition` `AiReportOverview`
+`nutrition_analysis` `ConfigVersion` `qi_niu_token` `request_user_field_info` `MeDynamicContent`
+
+字段名全部取自 `libapp.so` 的 JSON key 取证，解析统一走 `JsonSafe` 兜底（int/double/String 三态兼容）。
 
 ---
 
@@ -70,10 +102,7 @@
 
 ### P2 — 平台能力
 
-9. 7 个 Android 桌面小组件（Kotlin `AppWidgetProvider` + `RemoteViewsService`）
-   - 参考原 Manifest：`TodayWidgetSmall/Medium`、`AddCalorie`、`CalorieMap(+Service)`、
-     `SportMap(+Service)`、`FastingWidgetSmall`、`AddWater`
-   - Dart↔原生通道：`small_widget/record_widget_channel.dart`
+9. ~~7 个 Android 桌面小组件~~ ✅ **已完成**（7 Provider + 2 RemoteViewsService + 6 布局 + 7 ProviderInfo + Dart 双通道桥）
 10. BLE 智能体脂秤（`getBindDeviceList` / `bindDevice` / `getSmartScaleData`）
 11. 端侧模型（`onnxruntime` 食物识别 + `sherpa-onnx` 语音），模型需自行训练或授权
 12. 三方登录支付（`wechat_kit` / `tencent_kit` / `alipay_kit`，需自有商户号）

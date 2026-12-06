@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 小组件名称：与原 APK AndroidManifest 中 android:label 完全一致 -->
+    <string name="widget_today_small_label">今日饮食热量</string>
+    <string name="widget_today_medium_label">今日饮食分析</string>
+    <string name="widget_add_calorie_label">快捷饮食记录</string>
+    <string name="widget_add_water_label">快捷喝水记录</string>
+    <string name="widget_fasting_label">断食器</string>
+    <string name="widget_calorie_map_label">热量热力图</string>
+    <string name="widget_sport_map_label">运动热力图</string>
+
+    <string name="widget_desc_today_small">查看今日剩余可摄入热量</string>
+    <string name="widget_desc_today_medium">今日三餐与营养摄入分析</string>
+    <string name="widget_desc_add_calorie">一键记录饮食</string>
+    <string name="widget_desc_add_water">一键记录喝水</string>
+    <string name="widget_desc_fasting">断食计时与进度</string>
+    <string name="widget_desc_calorie_map">近 30 天热量达标热力图</string>
+    <string name="widget_desc_sport_map">近 30 天运动热力图</string>
+
+    <string name="widget_empty_text">暂无数据</string>
+</resources>

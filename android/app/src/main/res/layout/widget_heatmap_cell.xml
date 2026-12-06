@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 热力图单元格：圆角色块，颜色由 HeatmapFactory 运行时 setBackgroundColor -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="26dp"
+    android:padding="1dp">
+
+    <TextView
+        android:id="@+id/heat_cell"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/heat_0" />
+</FrameLayout>

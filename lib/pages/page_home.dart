@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +8,7 @@ import '../constant/app_colors.dart';
 import '../constant/text_style.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/app_localizations_zh.dart';
+import '../small_widget/record_widget_channel.dart';
 import '../view_model/user_model.dart';
 import 'abrosia/frag_fasting.dart';
 import 'ai/AITab.dart';
@@ -34,6 +37,42 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late int _index = widget.initialIndex;
   DateTime? _lastBack;
+
+  StreamSubscription<String>? _routeSub;
+
+  /// 桌面小组件点击 -> 页签
+  static const Map<String, int> _widgetRoutes = <String, int>{
+    'home': 0,
+    'add_calorie': 0,
+    'add_water': 0,
+    'hotmap': 0,
+    'recipe': 1,
+    'ai': 2,
+    'fasting': 3,
+    'me': 4,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    // 小组件点击路由（对应 small_widget/record_widget_channel.dart）
+    _routeSub = RecordWidgetChannel.routes.listen(_handleRoute);
+    RecordWidgetChannel.consumeInitialRoute().then((String? r) {
+      if (r != null && mounted) _handleRoute(r);
+    });
+  }
+
+  void _handleRoute(String route) {
+    final int? target = _widgetRoutes[route];
+    if (target == null || !mounted) return;
+    setState(() => _index = target);
+  }
+
+  @override
+  void dispose() {
+    _routeSub?.cancel();
+    super.dispose();
+  }
 
   static const List<_TabSpec> _tabs = <_TabSpec>[
     _TabSpec('tabHome', Icons.spa_outlined, Icons.spa),

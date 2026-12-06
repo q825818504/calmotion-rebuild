@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../constant/app_colors.dart';
 import '../../constant/text_style.dart';
 import '../../l10n/app_localizations.dart';
+import '../../small_widget/widget_sync.dart';
 import '../../widget/app_card.dart';
 
 /// 断食 — 对应原工程 `lib/pages/abrosia/frag_fasting.dart`（底部第 4 个 tab）。
@@ -91,6 +92,12 @@ class _FastingFragmentState extends State<FastingFragment> {
       _startAt = DateTime.now();
       _elapsed = Duration.zero;
     });
+    // 同步「断食器」桌面小组件
+    WidgetSync.updateFasting(
+      state: 1,
+      startAt: _startAt,
+      planHours: _targetHours.toInt(),
+    );
     _toast('断食已开始，建议坚持到 $_plan 目标时长');
   }
 
@@ -101,6 +108,10 @@ class _FastingFragmentState extends State<FastingFragment> {
       _startAt = null;
       _elapsed = Duration.zero;
     });
+    WidgetSync.updateFasting(
+      state: 2,
+      planHours: _targetHours.toInt(),
+    );
     _toast('本次断食已完成，已记入断食记录');
   }
 
@@ -110,6 +121,10 @@ class _FastingFragmentState extends State<FastingFragment> {
       _startAt = null;
       _elapsed = Duration.zero;
     });
+    WidgetSync.updateFasting(
+      state: 0,
+      planHours: _targetHours.toInt(),
+    );
     _toast('已放弃本次断食，本次时长不计入记录');
   }
 
