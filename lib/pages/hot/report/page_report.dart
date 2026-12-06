@@ -23,14 +23,21 @@ class ReportPage extends StatefulWidget {
 class _ReportPageState extends State<ReportPage> {
   static const List<String> _tabs = <String>['周报', '月报'];
   static const List<String> _weekLabels = <String>[
-    '一', '二', '三', '四', '五', '六', '日',
+    '一',
+    '二',
+    '三',
+    '四',
+    '五',
+    '六',
+    '日',
   ];
   static const List<MapEntry<String, String>> _badges =
       <MapEntry<String, String>>[
     MapEntry<String, String>('健康新芽', 'assets/images/3.0x/badge/DIET_3.png'),
     MapEntry<String, String>('饮食达人', 'assets/images/3.0x/badge/DIET_7.png'),
     MapEntry<String, String>('运动新芽', 'assets/images/3.0x/badge/SPORT_3.png'),
-    MapEntry<String, String>('轻盈进阶', 'assets/images/3.0x/badge/WEIGHT_LOSS_1.png'),
+    MapEntry<String, String>(
+        '轻盈进阶', 'assets/images/3.0x/badge/WEIGHT_LOSS_1.png'),
   ];
   static const String _weekSummary =
       '这一周你在健身与饮食管理上都迈出了坚实的步伐！每一次运动的坚持、每一餐健康的饮食选择，'
@@ -50,13 +57,13 @@ class _ReportPageState extends State<ReportPage> {
   }
 
   List<double> get _weekValues => _repo.weekCalories();
+
   /// 月报改为「近 30 天」，避免每月 1 号打开时几乎全空
   List<double> get _monthValues => _repo.dailyCalories(days: 30);
 
   List<double> get _values => _scale == 0 ? _weekValues : _monthValues;
 
-  List<String> get _labels =>
-      _scale == 0 ? _weekLabels : _recentDateLabels();
+  List<String> get _labels => _scale == 0 ? _weekLabels : _recentDateLabels();
 
   /// 近 30 天的 MM-DD 标签
   List<String> _recentDateLabels() {
@@ -68,8 +75,9 @@ class _ReportPageState extends State<ReportPage> {
     });
   }
 
-  List<double> get _burns =>
-      _scale == 0 ? _repo.weekBurns() : _repo.dailyBurns(days: _monthValues.length);
+  List<double> get _burns => _scale == 0
+      ? _repo.weekBurns()
+      : _repo.dailyBurns(days: _monthValues.length);
 
   String get _summary =>
       _scale == 0 ? _weekSummary : _weekSummary.replaceFirst('这一周', '这一个月');
@@ -149,10 +157,13 @@ class _ReportPageState extends State<ReportPage> {
                     color: _scale == i ? AppColors.primary : Colors.transparent,
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: Text(_tabs[i], style: AppTextStyle.label.copyWith(
-                    color: _scale == i ? AppColors.textOnPrimary : AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  )),
+                  child: Text(_tabs[i],
+                      style: AppTextStyle.label.copyWith(
+                        color: _scale == i
+                            ? AppColors.textOnPrimary
+                            : AppColors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      )),
                 ),
               ),
             ),
@@ -247,8 +258,8 @@ class _ReportPageState extends State<ReportPage> {
     );
   }
 
-  Widget _metric(String label, String value, String unit, Color color,
-      IconData icon) {
+  Widget _metric(
+      String label, String value, String unit, Color color, IconData icon) {
     return AppCard(
       padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
       child: Column(
@@ -257,8 +268,13 @@ class _ReportPageState extends State<ReportPage> {
           const SizedBox(height: 6),
           Text.rich(
             TextSpan(children: <InlineSpan>[
-              TextSpan(text: value, style: AppTextStyle.numberSmall.copyWith(fontSize: 17, color: color)),
-              TextSpan(text: ' $unit', style: AppTextStyle.caption.copyWith(fontSize: 9)),
+              TextSpan(
+                  text: value,
+                  style: AppTextStyle.numberSmall
+                      .copyWith(fontSize: 17, color: color)),
+              TextSpan(
+                  text: ' $unit',
+                  style: AppTextStyle.caption.copyWith(fontSize: 9)),
             ]),
             maxLines: 1,
           ),
@@ -283,9 +299,12 @@ class _ReportPageState extends State<ReportPage> {
                   width: 20, height: 20, fit: BoxFit.contain),
               const SizedBox(width: 6),
               Text(_scale == 0 ? '本周总结' : '本月总结',
-                  style: AppTextStyle.titleSmall.copyWith(color: AppColors.primaryDeep)),
+                  style: AppTextStyle.titleSmall
+                      .copyWith(color: AppColors.primaryDeep)),
               const Spacer(),
-              PillTag(text: _scale == 0 ? '7 天' : '30 天', color: AppColors.primaryDeep),
+              PillTag(
+                  text: _scale == 0 ? '7 天' : '30 天',
+                  color: AppColors.primaryDeep),
             ],
           ),
           const SizedBox(height: 8),
@@ -306,7 +325,10 @@ class _ReportPageState extends State<ReportPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const SectionTitle(title: '徽章墙', icon: Icons.military_tech_outlined, action: '共 4 枚'),
+          const SectionTitle(
+              title: '徽章墙',
+              icon: Icons.military_tech_outlined,
+              action: '共 4 枚'),
           const SizedBox(height: 10),
           Row(
             children: <Widget>[
@@ -327,15 +349,18 @@ class _ReportPageState extends State<ReportPage> {
                           width: 42,
                           height: 42,
                           fit: BoxFit.contain,
-                          errorBuilder: (BuildContext _, Object __, StackTrace? ___) =>
-                              const Icon(Icons.workspace_premium_rounded, size: 34, color: AppColors.warning),
+                          errorBuilder:
+                              (BuildContext _, Object __, StackTrace? ___) =>
+                                  const Icon(Icons.workspace_premium_rounded,
+                                      size: 34, color: AppColors.warning),
                         ),
                       ),
                       const SizedBox(height: 5),
                       Text(badge.key,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyle.caption.copyWith(fontSize: 10, color: AppColors.textSecondary)),
+                          style: AppTextStyle.caption.copyWith(
+                              fontSize: 10, color: AppColors.textSecondary)),
                     ],
                   ),
                 ),
@@ -362,8 +387,8 @@ class _ReportPageState extends State<ReportPage> {
           const SizedBox(width: 6),
           Expanded(
             child: Text('当前为示例报告，请持续保持记录以生成统计',
-                style:
-                    AppTextStyle.caption.copyWith(color: AppColors.primaryDeep)),
+                style: AppTextStyle.caption
+                    .copyWith(color: AppColors.primaryDeep)),
           ),
         ],
       ),
@@ -423,35 +448,50 @@ class _BarChartPainter extends CustomPainter {
 
       canvas.drawRRect(
         RRect.fromLTRBAndCorners(
-          left, top, left + barWidth, top + height,
+          left,
+          top,
+          left + barWidth,
+          top + height,
           topLeft: Radius.circular(radius),
           topRight: Radius.circular(radius),
           bottomLeft: const Radius.circular(2),
           bottomRight: const Radius.circular(2),
         ),
-        Paint()..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: over
-              ? <Color>[AppColors.error, AppColors.error.withValues(alpha: 0.6)]
-              : <Color>[AppColors.primaryLight, AppColors.primary],
-        ).createShader(Rect.fromLTWH(left, top, barWidth, height)),
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: over
+                ? <Color>[
+                    AppColors.error,
+                    AppColors.error.withValues(alpha: 0.6)
+                  ]
+                : <Color>[AppColors.primaryLight, AppColors.primary],
+          ).createShader(Rect.fromLTWH(left, top, barWidth, height)),
       );
 
       if (!_showLabel(i)) continue;
       painter
         ..text = TextSpan(
           text: labels.length > i ? labels[i] : '',
-          style: TextStyle(fontFamily: AppTextStyle.fontPrimary, fontSize: values.length > 10 ? 8 : 9, height: 1.1, color: AppColors.textHint),
+          style: TextStyle(
+              fontFamily: AppTextStyle.fontPrimary,
+              fontSize: values.length > 10 ? 8 : 9,
+              height: 1.1,
+              color: AppColors.textHint),
         )
         ..layout(maxWidth: 44);
-      painter.paint(canvas, Offset(slot * i + (slot - painter.width) / 2, baseline + 5));
+      painter.paint(
+          canvas, Offset(slot * i + (slot - painter.width) / 2, baseline + 5));
     }
   }
 
   /// 周报全部显示；月报只显示 1 号、每 5 天与最后一天，避免重叠。
   bool _showLabel(int index) =>
-      values.length <= 10 || index == 0 || (index + 1) % 5 == 0 || index == values.length - 1;
+      values.length <= 10 ||
+      index == 0 ||
+      (index + 1) % 5 == 0 ||
+      index == values.length - 1;
 
   void _drawDashedLine(Canvas canvas, Offset from, Offset to) {
     final Paint paint = Paint()
@@ -459,7 +499,8 @@ class _BarChartPainter extends CustomPainter {
       ..strokeWidth = 1;
     double x = from.dx;
     while (x < to.dx) {
-      canvas.drawLine(Offset(x, from.dy), Offset(math.min(x + 4, to.dx), from.dy), paint);
+      canvas.drawLine(
+          Offset(x, from.dy), Offset(math.min(x + 4, to.dx), from.dy), paint);
       x += 8;
     }
   }

@@ -46,8 +46,7 @@ abstract class BaseViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  String get dateKey =>
-      '${day.year.toString().padLeft(4, '0')}-'
+  String get dateKey => '${day.year.toString().padLeft(4, '0')}-'
       '${day.month.toString().padLeft(2, '0')}-'
       '${day.day.toString().padLeft(2, '0')}';
 

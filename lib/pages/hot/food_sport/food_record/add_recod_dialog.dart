@@ -136,12 +136,14 @@ class _FoodRecordSheetState extends State<_FoodRecordSheet> {
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content: Text(text, style: AppTextStyle.bodyMedium.copyWith(color: Colors.white)),
+          content: Text(text,
+              style: AppTextStyle.bodyMedium.copyWith(color: Colors.white)),
           backgroundColor: AppColors.primaryDeep,
           behavior: SnackBarBehavior.floating,
           duration: Duration(milliseconds: ms),
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
   }
@@ -174,8 +176,10 @@ class _FoodRecordSheetState extends State<_FoodRecordSheet> {
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                     itemCount: list.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.divider),
-                    itemBuilder: (BuildContext _, int index) => _FoodRow(food: list[index], onAdd: _submit),
+                    separatorBuilder: (_, __) =>
+                        const Divider(height: 1, color: AppColors.divider),
+                    itemBuilder: (BuildContext _, int index) =>
+                        _FoodRow(food: list[index], onAdd: _submit),
                   ),
           ),
           const Divider(height: 1, color: AppColors.divider),
@@ -234,8 +238,7 @@ class _FoodRecordSheetState extends State<_FoodRecordSheet> {
             Expanded(
               child: TextField(
                 controller: _search,
-                onChanged: (String value) =>
-                    setState(() => _keyword = value),
+                onChanged: (String value) => setState(() => _keyword = value),
                 textInputAction: TextInputAction.search,
                 style: AppTextStyle.bodyMedium,
                 cursorColor: AppColors.primary,
@@ -285,7 +288,9 @@ class _FoodRecordSheetState extends State<_FoodRecordSheet> {
                   filled: _tab == i,
                   icon: i == 0
                       ? Icons.history
-                      : (i == 1 ? Icons.star_border_rounded : Icons.edit_outlined),
+                      : (i == 1
+                          ? Icons.star_border_rounded
+                          : Icons.edit_outlined),
                 ),
               ),
             ),
@@ -326,8 +331,7 @@ class _FoodRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String initial =
-        food.name.isEmpty ? '?' : food.name.substring(0, 1);
+    final String initial = food.name.isEmpty ? '?' : food.name.substring(0, 1);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),

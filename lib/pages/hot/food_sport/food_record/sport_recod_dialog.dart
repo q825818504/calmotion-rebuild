@@ -72,8 +72,7 @@ class _SportSheetState extends State<_SportSheet> {
   int _minutes = 30;
   bool _saving = false;
 
-  double _kcal(double weightKg) =>
-      _selected.met * weightKg * (_minutes / 60.0);
+  double _kcal(double weightKg) => _selected.met * weightKg * (_minutes / 60.0);
 
   Future<void> _submit(double weightKg) async {
     if (_saving) return;
@@ -159,7 +158,8 @@ class _SportSheetState extends State<_SportSheet> {
                   onTap: () => setState(() => _selected = s),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: active ? AppColors.primaryWash : AppColors.background,
+                      color:
+                          active ? AppColors.primaryWash : AppColors.background,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: active ? AppColors.primary : AppColors.divider,

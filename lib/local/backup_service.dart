@@ -213,8 +213,9 @@ class BackupService {
       } else {
         merged = map.values.toList()
           ..sort((Map<String, dynamic> x, Map<String, dynamic> y) =>
-              (x['eatTime'] ?? '').toString().compareTo(
-                  (y['eatTime'] ?? '').toString()));
+              (x['eatTime'] ?? '')
+                  .toString()
+                  .compareTo((y['eatTime'] ?? '').toString()));
       }
       await _s.setByKey(key, jsonEncode(merged));
       return 1;

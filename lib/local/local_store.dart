@@ -42,7 +42,8 @@ class LocalStore {
 
   // ── 原始读写 ────────────────────────────────────────────────
 
-  String? raw(String scope, [String? sub]) => _prefs.getString(_key(scope, sub));
+  String? raw(String scope, [String? sub]) =>
+      _prefs.getString(_key(scope, sub));
 
   /// 按「去掉前缀的完整键」读（合并导入时需要动态键）
   String? rawByKey(String keyWithoutPrefix) =>
@@ -173,5 +174,6 @@ class LocalStore {
   }
 
   /// 已占用键数量（调试用）
-  int get keyCount => _prefs.getKeys().where((String k) => k.startsWith(_prefix)).length;
+  int get keyCount =>
+      _prefs.getKeys().where((String k) => k.startsWith(_prefix)).length;
 }

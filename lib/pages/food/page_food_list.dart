@@ -95,7 +95,8 @@ class _FoodListPageState extends State<FoodListPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text('已添加到$_periodName：${f.foodName}（1${f.unit.isEmpty ? '份' : f.unit} ≈ ${FoodDb.unitGramOf(f).toStringAsFixed(0)}g）'),
+        content: Text(
+            '已添加到$_periodName：${f.foodName}（1${f.unit.isEmpty ? '份' : f.unit} ≈ ${FoodDb.unitGramOf(f).toStringAsFixed(0)}g）'),
         duration: const Duration(seconds: 2),
       ));
     Navigator.of(context).pop(true);
@@ -192,9 +193,8 @@ class _FoodListPageState extends State<FoodListPage> {
                             cat,
                             style: AppTextStyle.caption.copyWith(
                               fontSize: 11.5,
-                              color: active
-                                  ? Colors.white
-                                  : AppColors.primaryDeep,
+                              color:
+                                  active ? Colors.white : AppColors.primaryDeep,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

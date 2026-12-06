@@ -149,7 +149,11 @@ class _RingPainter extends CustomPainter {
         endAngle: _startAngle + _sweepTotal,
         colors: over
             ? <Color>[AppColors.fat, AppColors.error]
-            : <Color>[AppColors.primaryLight, AppColors.primary, AppColors.primaryDeep],
+            : <Color>[
+                AppColors.primaryLight,
+                AppColors.primary,
+                AppColors.primaryDeep
+              ],
         transform: GradientRotation(_startAngle),
       ).createShader(rect);
 

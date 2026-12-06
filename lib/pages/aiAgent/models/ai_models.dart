@@ -173,12 +173,9 @@ class AiMessage {
   bool pending;
 
   /// 纯文本拼接（用于复制 / 分享）
-  String get plainText => parts
-      .whereType<AiTextPart>()
-      .map((AiTextPart p) => p.text)
-      .join('\n');
+  String get plainText =>
+      parts.whereType<AiTextPart>().map((AiTextPart p) => p.text).join('\n');
 }
-
 
 // ── 序列化（本地会话持久化） ─────────────────────────────────
 //
@@ -189,7 +186,10 @@ extension AiPartCodec on AiPart {
   Map<String, dynamic> toJson() {
     switch (type) {
       case AiPartType.text:
-        return <String, dynamic>{'t': 'text', 'text': (this as AiTextPart).text};
+        return <String, dynamic>{
+          't': 'text',
+          'text': (this as AiTextPart).text
+        };
       case AiPartType.thought:
         final AiThoughtPart p = this as AiThoughtPart;
         return <String, dynamic>{

@@ -30,7 +30,8 @@ class NutritionAnalysis {
 
   static const NutritionAnalysis empty = NutritionAnalysis();
 
-  factory NutritionAnalysis.fromJson(Map<String, dynamic> j) => NutritionAnalysis(
+  factory NutritionAnalysis.fromJson(Map<String, dynamic> j) =>
+      NutritionAnalysis(
         nutritionOk: j.boolOf('nutritionOk'),
         nutritionOverWarning: j.strOf('nutritionOverWarning'),
         nutritionPicList: j.strOf('nutritionPicList'),

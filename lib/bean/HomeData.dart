@@ -77,22 +77,23 @@ class HomeData {
   double get caloriePercent =>
       calorie <= 0 ? 0 : (calorieIn / calorie).clamp(0.0, 1.0);
 
-  double get carbPercent =>
-      carbohydratePlan <= 0 ? 0 : (carbohydrate / carbohydratePlan).clamp(0.0, 1.0);
+  double get carbPercent => carbohydratePlan <= 0
+      ? 0
+      : (carbohydrate / carbohydratePlan).clamp(0.0, 1.0);
   double get proteinPercent =>
       proteinPlan <= 0 ? 0 : (protein / proteinPlan).clamp(0.0, 1.0);
-  double get fatPercent =>
-      fatPlan <= 0 ? 0 : (fat / fatPlan).clamp(0.0, 1.0);
+  double get fatPercent => fatPlan <= 0 ? 0 : (fat / fatPlan).clamp(0.0, 1.0);
 
   /// 早餐 / 午餐 / 晚餐 / 加餐 分组
   List<DiaryItem> byPeriod(int period) =>
       foodList.where((DiaryItem e) => e.periodType == period).toList();
 
-  double sumPeriod(int period) =>
-      byPeriod(period).fold<double>(0, (double p, DiaryItem e) => p + e.calorie);
+  double sumPeriod(int period) => byPeriod(period)
+      .fold<double>(0, (double p, DiaryItem e) => p + e.calorie);
 
   factory HomeData.fromJson(Map<String, dynamic> j) {
-    final List<DiaryItem> foods = j.listOf<DiaryItem>('foods', DiaryItem.fromJson);
+    final List<DiaryItem> foods =
+        j.listOf<DiaryItem>('foods', DiaryItem.fromJson);
     final List<DiaryItem> sports =
         j.listOf<DiaryItem>('sport', DiaryItem.fromJson);
     return HomeData(

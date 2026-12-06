@@ -39,10 +39,11 @@ class AiPartRegistry {
           msg.fromUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: <Widget>[
         for (final AiPart p in msg.parts) build(context, p),
-        if (msg.pending) const Padding(
-          padding: EdgeInsets.only(top: 4),
-          child: AiTypingDots(),
-        ),
+        if (msg.pending)
+          const Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: AiTypingDots(),
+          ),
       ],
     );
   }
@@ -109,7 +110,9 @@ class _ThoughtViewState extends State<_ThoughtView> {
                 ),
                 const SizedBox(width: 5),
                 Text(
-                  p.running ? '思考中…' : '已思考 ${(p.elapsedMs / 1000).toStringAsFixed(1)}s',
+                  p.running
+                      ? '思考中…'
+                      : '已思考 ${(p.elapsedMs / 1000).toStringAsFixed(1)}s',
                   style: AppTextStyle.caption.copyWith(
                     fontSize: 11,
                     color: AppColors.primaryDeep,
@@ -132,7 +135,8 @@ class _ThoughtViewState extends State<_ThoughtView> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text('· ', style: AppTextStyle.caption.copyWith(fontSize: 11)),
+                    Text('· ',
+                        style: AppTextStyle.caption.copyWith(fontSize: 11)),
                     Expanded(
                       child: Text(
                         step,

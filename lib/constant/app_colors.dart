@@ -77,8 +77,7 @@ class AppColors {
     Color(0xFF36AE52),
   ];
 
-  static Color heat(int level) =>
-      heatmap[level.clamp(0, heatmap.length - 1)];
+  static Color heat(int level) => heatmap[level.clamp(0, heatmap.length - 1)];
 
   /// 浅色卡片辅助背景
   static Color tint(Color base, [double alpha = 0.10]) =>

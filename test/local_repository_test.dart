@@ -170,8 +170,7 @@ void main() {
     test('连续两天（含今天）计为 2', () async {
       final DateTime now = DateTime.now();
       final DateTime yesterday = now.subtract(const Duration(days: 1));
-      String stamp(DateTime d) =>
-          '${LocalRepository.dateKey(d)} 12:00';
+      String stamp(DateTime d) => '${LocalRepository.dateKey(d)} 12:00';
 
       await repo.addRecord(DiaryItem(
         foodName: 'A',
@@ -187,7 +186,6 @@ void main() {
       expect(repo.streakDays(), 2);
     });
   });
-
 
   group('HotModel 编辑记录', () {
     test('修改时刻只改时间，不改日期与热量', () async {
@@ -230,7 +228,6 @@ void main() {
       expect(after.eatTime.split(' ').first, item.eatTime.split(' ').first);
       m.dispose();
     });
-
 
     test('微量元素随记录落库并聚合到 HomeData', () async {
       final HotModel m = HotModel();
@@ -290,7 +287,8 @@ void main() {
     });
   });
 
-  group('报告聚合', () {    test('weekCalories 长度 7 且能统计到当天', () async {
+  group('报告聚合', () {
+    test('weekCalories 长度 7 且能统计到当天', () async {
       final DateTime now = DateTime.now();
       await repo.addRecord(DiaryItem(
         foodName: 'C',

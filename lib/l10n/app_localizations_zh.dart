@@ -1,4 +1,4 @@
-﻿import 'app_localizations.dart';
+import 'app_localizations.dart';
 
 /// 简体中文 — 文案来自 `libapp.so` 提取结果（`analysis/cjk_clean.txt`）。
 class AppLocalizationsZh extends AppLocalizations {
@@ -226,8 +226,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '本食谱及达成效果仅为可能性预测，饮食内容不构成医学建议，实际效果因个人体质、生活习惯等差异而不同。'
       '如在使用过程中出现任何不适，请立即停止并咨询专业医生，食卡卡不对任何健康风险或结果承担责任。';
   @override
-  String get disclaimerBmi =>
-      '根据《中国肥胖预防和控制蓝皮书》的体质指数判定标准，BMI <18.5为体重过低（消瘦）；'
+  String get disclaimerBmi => '根据《中国肥胖预防和控制蓝皮书》的体质指数判定标准，BMI <18.5为体重过低（消瘦）；'
       'BMI在18.5~23.9为正常体重；BMI在24.0~27.9为超重，BMI ≥28为肥胖。';
   @override
   String get disclaimerAiLink =>

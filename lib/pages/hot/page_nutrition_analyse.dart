@@ -102,8 +102,7 @@ class _NutritionAnalysePageState extends State<NutritionAnalysePage> {
           '距上限 2000mg 还有空间，注意别靠加工食品补。');
     }
 
-    final double proteinPlan =
-        _d.proteinPlan <= 0 ? 1 : _d.proteinPlan;
+    final double proteinPlan = _d.proteinPlan <= 0 ? 1 : _d.proteinPlan;
     if (_d.protein > 0 && _d.protein >= proteinPlan * 0.9) {
       out.add('蛋白质 ${_d.protein.toStringAsFixed(0)}g，'
           '已接近目标，晚餐继续保持优质蛋白即可。');

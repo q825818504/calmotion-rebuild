@@ -124,7 +124,8 @@ class _HomePageState extends State<HomePage> {
 
   static const List<_TabSpec> _tabs = <_TabSpec>[
     _TabSpec('tabHome', Icons.spa_outlined, Icons.spa),
-    _TabSpec('tabRecipe', Icons.restaurant_menu_outlined, Icons.restaurant_menu),
+    _TabSpec(
+        'tabRecipe', Icons.restaurant_menu_outlined, Icons.restaurant_menu),
     _TabSpec('tabAi', Icons.auto_awesome_outlined, Icons.auto_awesome),
     _TabSpec('tabFasting', Icons.timelapse_outlined, Icons.timelapse),
     _TabSpec('tabMe', Icons.person_outline, Icons.person),
@@ -258,12 +259,15 @@ class _BottomNavBar extends StatelessWidget {
                               offset: const Offset(0, 4),
                             ),
                           ],
-                          border: Border.all(color: AppColors.surface, width: 2.5),
+                          border:
+                              Border.all(color: AppColors.surface, width: 2.5),
                         ),
                         child: Icon(
                           spec.activeIcon,
                           size: 24,
-                          color: active ? AppColors.textOnPrimary : AppColors.surface,
+                          color: active
+                              ? AppColors.textOnPrimary
+                              : AppColors.surface,
                         ),
                       ),
                     ),
@@ -272,8 +276,10 @@ class _BottomNavBar extends StatelessWidget {
                       child: Text(
                         labels[i],
                         style: AppTextStyle.tab.copyWith(
-                          color: active ? AppColors.primary : AppColors.textHint,
-                          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                          color:
+                              active ? AppColors.primary : AppColors.textHint,
+                          fontWeight:
+                              active ? FontWeight.w700 : FontWeight.w500,
                         ),
                       ),
                     ),

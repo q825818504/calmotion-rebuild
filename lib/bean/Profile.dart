@@ -76,10 +76,8 @@ class Profile {
     required int sex,
     required double targetWeight,
   }) {
-    final double bmr = 10 * weightKg +
-        6.25 * heightCm -
-        5 * age +
-        (sex == 2 ? -161 : 5);
+    final double bmr =
+        10 * weightKg + 6.25 * heightCm - 5 * age + (sex == 2 ? -161 : 5);
     final double tdee = bmr * 1.375;
     final double delta = targetWeight - weightKg;
     double plan;

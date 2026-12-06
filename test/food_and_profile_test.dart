@@ -44,8 +44,7 @@ void main() {
     });
 
     test('最大值为 5 级，其余按比例递增', () {
-      final List<int> l =
-          WidgetHotMap.levels(<double>[0, 100, 200, 500]);
+      final List<int> l = WidgetHotMap.levels(<double>[0, 100, 200, 500]);
       expect(l.length, 4);
       expect(l.first, 0);
       expect(l.last, 5);

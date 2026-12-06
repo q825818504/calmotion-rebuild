@@ -93,17 +93,17 @@ class _RegionLanguageSettingPageState extends State<RegionLanguageSettingPage> {
               children: <Widget>[
                 const SectionTitle(title: '地区', icon: Icons.place_outlined),
                 const SizedBox(height: 2),
-                for (int i = 0; i < LanguageModel.regions.length; i++)
-                  ...<Widget>[
-                    if (i > 0)
-                      const Divider(height: 1, color: AppColors.divider),
-                    _ChoiceRow(
-                      label: LanguageModel.regions[i].name,
-                      tail: LanguageModel.regions[i].code,
-                      selected: lang.region == LanguageModel.regions[i].code,
-                      onTap: () => _onRegion(LanguageModel.regions[i]),
-                    ),
-                  ],
+                for (int i = 0;
+                    i < LanguageModel.regions.length;
+                    i++) ...<Widget>[
+                  if (i > 0) const Divider(height: 1, color: AppColors.divider),
+                  _ChoiceRow(
+                    label: LanguageModel.regions[i].name,
+                    tail: LanguageModel.regions[i].code,
+                    selected: lang.region == LanguageModel.regions[i].code,
+                    onTap: () => _onRegion(LanguageModel.regions[i]),
+                  ),
+                ],
               ],
             ),
           ),
@@ -123,7 +123,8 @@ class _RegionLanguageSettingPageState extends State<RegionLanguageSettingPage> {
                   if (i > 0) const Divider(height: 1, color: AppColors.divider),
                   _ChoiceRow(
                     label: AppLanguage.all[i].nativeLabel,
-                    tail: AppLanguage.all[i].label == AppLanguage.all[i].nativeLabel
+                    tail: AppLanguage.all[i].label ==
+                            AppLanguage.all[i].nativeLabel
                         ? null
                         : AppLanguage.all[i].label,
                     selected: languageCode == AppLanguage.all[i].code,

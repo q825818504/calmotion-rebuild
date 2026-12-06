@@ -31,8 +31,7 @@ class AppTextStyle {
       );
 
   /// 数据大数字（热量环中央、体重等）
-  static TextStyle get numberHuge =>
-      _base(44, FontWeight.w700, height: 1.05);
+  static TextStyle get numberHuge => _base(44, FontWeight.w700, height: 1.05);
   static TextStyle get numberBig => _base(34, FontWeight.w700, height: 1.1);
   static TextStyle get numberMedium => _base(24, FontWeight.w700, height: 1.15);
   static TextStyle get numberSmall => _base(18, FontWeight.w700, height: 1.2);

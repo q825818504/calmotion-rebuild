@@ -30,7 +30,8 @@ class FoodDb {
   Future<void> load() async {
     if (_loaded) return;
     try {
-      final String raw = await rootBundle.loadString('assets/data/food_db.json');
+      final String raw =
+          await rootBundle.loadString('assets/data/food_db.json');
       final dynamic decoded = jsonDecode(raw);
       if (decoded is List) {
         for (final dynamic e in decoded) {
@@ -61,8 +62,20 @@ class FoodDb {
 
   int _categoryIndex(String c) {
     const List<String> known = <String>[
-      '主食', '肉类', '水产', '蛋奶', '豆制品',
-      '蔬菜', '水果', '坚果', '油脂', '饮料', '菜品', '快餐', '零食', '加工',
+      '主食',
+      '肉类',
+      '水产',
+      '蛋奶',
+      '豆制品',
+      '蔬菜',
+      '水果',
+      '坚果',
+      '油脂',
+      '饮料',
+      '菜品',
+      '快餐',
+      '零食',
+      '加工',
     ];
     final int i = known.indexOf(c);
     return i < 0 ? 0 : i;
@@ -70,8 +83,20 @@ class FoodDb {
 
   String categoryOf(Food f) {
     const List<String> known = <String>[
-      '主食', '肉类', '水产', '蛋奶', '豆制品',
-      '蔬菜', '水果', '坚果', '油脂', '饮料', '菜品', '快餐', '零食', '加工',
+      '主食',
+      '肉类',
+      '水产',
+      '蛋奶',
+      '豆制品',
+      '蔬菜',
+      '水果',
+      '坚果',
+      '油脂',
+      '饮料',
+      '菜品',
+      '快餐',
+      '零食',
+      '加工',
     ];
     if (f.foodType >= 0 && f.foodType < known.length) return known[f.foodType];
     return '其他';
@@ -101,15 +126,13 @@ class FoodDb {
   }
 
   /// 一个单位的克重（缺省 100g）
-  static double unitGramOf(Food f) =>
-      f.unitGram > 0 ? f.unitGram : 100;
+  static double unitGramOf(Food f) => f.unitGram > 0 ? f.unitGram : 100;
 
   /// 一份（1 个 unit）的热量
   static double unitCalorie(Food f) => f.calorie * unitGramOf(f) / 100.0;
 
   /// [heft] 份的热量
-  static double calorieOf(Food f, double heft) =>
-      unitCalorie(f) * heft;
+  static double calorieOf(Food f, double heft) => unitCalorie(f) * heft;
 
   /// 按 id 取
   Food? byId(int id) {

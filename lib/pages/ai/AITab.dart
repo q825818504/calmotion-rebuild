@@ -105,8 +105,7 @@ class _AiTabPageState extends State<AiTabPage> {
           ),
           TextButton(
             onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('清空',
-                style: TextStyle(color: AppColors.error)),
+            child: const Text('清空', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -136,8 +135,7 @@ class _AiTabPageState extends State<AiTabPage> {
         content: Text(msg),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ));
   }
 
@@ -192,13 +190,12 @@ class _AiTabPageState extends State<AiTabPage> {
     final Profile p = context.read<ProfileModel>().profile;
     final DateTime today = DateTime.now();
 
-    final double intake = repo
-        .foodOf(today)
-        .fold<double>(0, (double a, b) => a + b.calorie);
-    final double protein = repo
-        .foodOf(today)
-        .fold<double>(0, (double a, b) => a + b.protein);
-    final double remain = (p.caloriePlan - intake).clamp(-9999, 9999).toDouble();
+    final double intake =
+        repo.foodOf(today).fold<double>(0, (double a, b) => a + b.calorie);
+    final double protein =
+        repo.foodOf(today).fold<double>(0, (double a, b) => a + b.protein);
+    final double remain =
+        (p.caloriePlan - intake).clamp(-9999, 9999).toDouble();
     final int streak = repo.streakDays();
     final Map<String, dynamic> fasting = repo.fastingState();
 
@@ -271,8 +268,7 @@ class _AiTabPageState extends State<AiTabPage> {
             ),
             AiCardRow(
               label: '建议目标',
-              value: (p.caloriePlan * p.proteinPercent / 4)
-                  .toStringAsFixed(0),
+              value: (p.caloriePlan * p.proteinPercent / 4).toStringAsFixed(0),
               unit: 'g',
             ),
             AiCardRow(
@@ -449,8 +445,7 @@ class _AiTabPageState extends State<AiTabPage> {
             alignment: Alignment.centerRight,
             child: Container(
               margin: const EdgeInsets.symmetric(vertical: 5),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
               constraints: BoxConstraints(
                 maxWidth: MediaQuery.of(context).size.width * 0.74,
               ),
@@ -596,8 +591,8 @@ class _AiTabPageState extends State<AiTabPage> {
                 ),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.arrow_upward,
-                  size: 19, color: Colors.white),
+              child:
+                  const Icon(Icons.arrow_upward, size: 19, color: Colors.white),
             ),
           ),
         ],

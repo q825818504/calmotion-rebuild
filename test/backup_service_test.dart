@@ -89,8 +89,7 @@ void main() {
     test('清空后恢复，数据与导出时一致', () async {
       await seed();
       final String json = BackupService.buildJson();
-      final int before =
-          repo.recordsOf(DateTime(2026, 6, 1)).length;
+      final int before = repo.recordsOf(DateTime(2026, 6, 1)).length;
 
       await repo.wipeAll();
       expect(repo.recordsOf(DateTime(2026, 6, 1)).isEmpty, isTrue);

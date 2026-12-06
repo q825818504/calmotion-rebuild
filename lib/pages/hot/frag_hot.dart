@@ -139,7 +139,8 @@ class _Header extends StatelessWidget {
                     onTap: today ? null : () => model.shiftDay(1),
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 6, top: 4, bottom: 4),
+                      padding:
+                          const EdgeInsets.only(left: 6, top: 4, bottom: 4),
                       child: Icon(
                         Icons.chevron_right,
                         size: 20,
@@ -242,7 +243,8 @@ class _CalorieCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  const Icon(Icons.cloud_off, size: 12, color: AppColors.textHint),
+                  const Icon(Icons.cloud_off,
+                      size: 12, color: AppColors.textHint),
                   const SizedBox(width: 4),
                   Text('离线演示数据', style: AppTextStyle.caption),
                 ],
@@ -302,7 +304,8 @@ class _Metric extends StatelessWidget {
         children: <Widget>[
           Text(
             value,
-            style: AppTextStyle.numberSmall.copyWith(color: color, fontSize: 17),
+            style:
+                AppTextStyle.numberSmall.copyWith(color: color, fontSize: 17),
           ),
           const SizedBox(height: 2),
           Text(label, style: AppTextStyle.caption.copyWith(fontSize: 10)),
@@ -381,9 +384,12 @@ class _MealSection extends StatelessWidget {
   final HotModel model;
 
   static const List<_PeriodSpec> _periods = <_PeriodSpec>[
-    _PeriodSpec(Constant.periodBreakfast, '早餐', 'eat_breakfast.svg', AppColors.carb),
-    _PeriodSpec(Constant.periodLunch, '午餐', 'eat_launch.svg', AppColors.primary),
-    _PeriodSpec(Constant.periodDinner, '晚餐', 'eat_dinner.svg', AppColors.protein),
+    _PeriodSpec(
+        Constant.periodBreakfast, '早餐', 'eat_breakfast.svg', AppColors.carb),
+    _PeriodSpec(
+        Constant.periodLunch, '午餐', 'eat_launch.svg', AppColors.primary),
+    _PeriodSpec(
+        Constant.periodDinner, '晚餐', 'eat_dinner.svg', AppColors.protein),
     _PeriodSpec(Constant.periodSnack, '加餐', 'eat_snack.svg', AppColors.fat),
   ];
 
@@ -535,7 +541,8 @@ class _MealRow extends StatelessWidget {
 }
 
 class _FoodTile extends StatelessWidget {
-  const _FoodTile({required this.item, this.onDelete, this.onEdit, this.onEditTime});
+  const _FoodTile(
+      {required this.item, this.onDelete, this.onEdit, this.onEditTime});
 
   final DiaryItem item;
   final VoidCallback? onDelete;
@@ -597,8 +604,7 @@ class _FoodTile extends StatelessWidget {
               leading: const Icon(Icons.schedule,
                   size: 18, color: AppColors.primary),
               title: Text('修改时间', style: AppTextStyle.bodyMedium),
-              subtitle: Text(
-                  item.timeText.isEmpty ? '未记录时刻' : item.timeText,
+              subtitle: Text(item.timeText.isEmpty ? '未记录时刻' : item.timeText,
                   style: AppTextStyle.caption.copyWith(fontSize: 10)),
               onTap: () => Navigator.of(c).pop('time'),
             ),
@@ -607,8 +613,8 @@ class _FoodTile extends StatelessWidget {
               leading: const Icon(Icons.delete_outline,
                   size: 18, color: AppColors.error),
               title: Text('删除这条记录',
-                  style: AppTextStyle.bodyMedium
-                      .copyWith(color: AppColors.error)),
+                  style:
+                      AppTextStyle.bodyMedium.copyWith(color: AppColors.error)),
               onTap: () => Navigator.of(c).pop('delete'),
             ),
             const SizedBox(height: 8),
@@ -704,8 +710,7 @@ class _FoodTile extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('删除',
-                style: TextStyle(color: AppColors.error)),
+            child: const Text('删除', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -719,61 +724,61 @@ class _FoodTile extends StatelessWidget {
       onLongPress: () => _showActions(context),
       behavior: HitTestBehavior.opaque,
       child: Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: <Widget>[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: item.foodPic.isEmpty
-                ? Image.asset(
-                    'assets/images/food_default.png',
-                    width: 34,
-                    height: 34,
-                    fit: BoxFit.cover,
-                  )
-                : Image.network(
-                    item.foodPic,
-                    width: 34,
-                    height: 34,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Image.asset(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(
+          children: <Widget>[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: item.foodPic.isEmpty
+                  ? Image.asset(
                       'assets/images/food_default.png',
                       width: 34,
                       height: 34,
                       fit: BoxFit.cover,
+                    )
+                  : Image.network(
+                      item.foodPic,
+                      width: 34,
+                      height: 34,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Image.asset(
+                        'assets/images/food_default.png',
+                        width: 34,
+                        height: 34,
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  item.displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.bodyMedium,
-                ),
-                Text(
-                  <String>[
-                    item.amountText,
-                    if (item.timeText.isNotEmpty) item.timeText,
-                    if (item.isBackfill) item.dateText,
-                  ].join(' · '),
-                  style: AppTextStyle.caption,
-                ),
-              ],
             ),
-          ),
-          Text(
-            '${item.calorie.toStringAsFixed(0)}',
-            style: AppTextStyle.numberSmall.copyWith(fontSize: 14),
-          ),
-          const SizedBox(width: 2),
-          Text('kcal', style: AppTextStyle.caption.copyWith(fontSize: 9)),
-        ],
-      ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    item.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyle.bodyMedium,
+                  ),
+                  Text(
+                    <String>[
+                      item.amountText,
+                      if (item.timeText.isNotEmpty) item.timeText,
+                      if (item.isBackfill) item.dateText,
+                    ].join(' · '),
+                    style: AppTextStyle.caption,
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              '${item.calorie.toStringAsFixed(0)}',
+              style: AppTextStyle.numberSmall.copyWith(fontSize: 14),
+            ),
+            const SizedBox(width: 2),
+            Text('kcal', style: AppTextStyle.caption.copyWith(fontSize: 9)),
+          ],
+        ),
       ),
     );
   }
@@ -799,8 +804,7 @@ class _SportSection extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('删除',
-                style: TextStyle(color: AppColors.error)),
+            child: const Text('删除', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -834,22 +838,22 @@ class _SportSection extends StatelessWidget {
                 onLongPress: () => _confirm(context, e),
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  children: <Widget>[
-                    const Icon(Icons.sports_gymnastics,
-                        size: 15, color: AppColors.info),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(e.displayName,
-                          style: AppTextStyle.bodyMedium),
-                    ),
-                    Text(
-                      '${e.calorie.toStringAsFixed(0)} kcal',
-                      style: AppTextStyle.caption,
-                    ),
-                  ],
-                ),
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: <Widget>[
+                      const Icon(Icons.sports_gymnastics,
+                          size: 15, color: AppColors.info),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child:
+                            Text(e.displayName, style: AppTextStyle.bodyMedium),
+                      ),
+                      Text(
+                        '${e.calorie.toStringAsFixed(0)} kcal',
+                        style: AppTextStyle.caption,
+                      ),
+                    ],
+                  ),
                 ),
               ),
         ],
@@ -867,9 +871,8 @@ class _WaterSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double plan = data.waterIntakePlanDaily <= 0
-        ? 2000
-        : data.waterIntakePlanDaily;
+    final double plan =
+        data.waterIntakePlanDaily <= 0 ? 2000 : data.waterIntakePlanDaily;
     final double p = (data.water / plan).clamp(0.0, 1.0);
     return AppCard(
       child: Column(
@@ -895,7 +898,8 @@ class _WaterSection extends StatelessWidget {
                       TextSpan(children: <InlineSpan>[
                         TextSpan(
                           text: data.water.toStringAsFixed(0),
-                          style: AppTextStyle.numberSmall.copyWith(fontSize: 18),
+                          style:
+                              AppTextStyle.numberSmall.copyWith(fontSize: 18),
                         ),
                         TextSpan(
                           text: ' / ${plan.toStringAsFixed(0)} ml',
@@ -909,9 +913,10 @@ class _WaterSection extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: p,
                         minHeight: 6,
-                        backgroundColor: AppColors.water.withValues(alpha: 0.14),
-                        valueColor:
-                            const AlwaysStoppedAnimation<Color>(AppColors.water),
+                        backgroundColor:
+                            AppColors.water.withValues(alpha: 0.14),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.water),
                       ),
                     ),
                   ],
@@ -950,8 +955,7 @@ class _WaterSection extends StatelessWidget {
                         style: AppTextStyle.caption.copyWith(
                           fontSize: 8.5,
                           color: today ? AppColors.water : AppColors.textHint,
-                          fontWeight:
-                              today ? FontWeight.w700 : FontWeight.w400,
+                          fontWeight: today ? FontWeight.w700 : FontWeight.w400,
                         ),
                       ),
                     ],

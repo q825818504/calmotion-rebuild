@@ -36,7 +36,9 @@ class ThemeModel extends ChangeNotifier {
       };
 
   static ThemeModel fromCode(int code) => ThemeModel(
-        code >= 0 && code < supported.length ? supported[code] : ThemeMode.system,
+        code >= 0 && code < supported.length
+            ? supported[code]
+            : ThemeMode.system,
       );
 
   static int codeOf(ThemeMode m) => supported.indexOf(m);
@@ -54,8 +56,10 @@ class ThemeModel extends ChangeNotifier {
       error: AppColors.error,
     );
 
-    final Color textColor = isDark ? const Color(0xFFEDEDED) : AppColors.textPrimary;
-    final Color secondary = isDark ? const Color(0xFFA6A6A6) : AppColors.textSecondary;
+    final Color textColor =
+        isDark ? const Color(0xFFEDEDED) : AppColors.textPrimary;
+    final Color secondary =
+        isDark ? const Color(0xFFA6A6A6) : AppColors.textSecondary;
     final Color bg = isDark ? const Color(0xFF0F1113) : AppColors.background;
 
     final TextTheme textTheme = TextTheme(
@@ -112,9 +116,11 @@ class ThemeModel extends ChangeNotifier {
           elevation: 0,
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.textOnPrimary,
-          disabledBackgroundColor: AppColors.primaryLight.withValues(alpha: 0.5),
+          disabledBackgroundColor:
+              AppColors.primaryLight.withValues(alpha: 0.5),
           minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           textStyle: AppTextStyle.button,
         ),
       ),
@@ -123,7 +129,8 @@ class ThemeModel extends ChangeNotifier {
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.textOnPrimary,
           minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           textStyle: AppTextStyle.button,
         ),
       ),
@@ -138,7 +145,8 @@ class ThemeModel extends ChangeNotifier {
           foregroundColor: AppColors.primary,
           side: const BorderSide(color: AppColors.primary, width: 1),
           minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           textStyle: AppTextStyle.button.copyWith(color: AppColors.primary),
         ),
       ),
@@ -146,7 +154,8 @@ class ThemeModel extends ChangeNotifier {
         filled: true,
         fillColor: isDark ? const Color(0xFF1B1F21) : const Color(0xFFF4F6F5),
         hintStyle: AppTextStyle.bodyMedium.copyWith(color: AppColors.textHint),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -204,8 +213,8 @@ class ThemeModel extends ChangeNotifier {
         labelColor: AppColors.primary,
         unselectedLabelColor: AppColors.textSecondary,
         labelStyle: AppTextStyle.titleSmall,
-        unselectedLabelStyle: AppTextStyle.titleSmall
-            .copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w400),
+        unselectedLabelStyle: AppTextStyle.titleSmall.copyWith(
+            color: AppColors.textSecondary, fontWeight: FontWeight.w400),
         indicatorColor: AppColors.primary,
         indicatorSize: TabBarIndicatorSize.label,
         dividerColor: Colors.transparent,

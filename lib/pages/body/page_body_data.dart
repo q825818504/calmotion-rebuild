@@ -41,8 +41,8 @@ class _BodyDataPageState extends State<BodyDataPage> {
     final Profile p = context.read<ProfileModel>().profile;
     final TextEditingController weight =
         TextEditingController(text: p.weight.toStringAsFixed(1));
-    final TextEditingController fat =
-        TextEditingController(text: p.bmi > 0 ? (p.bmi * 0.6).toStringAsFixed(1) : '');
+    final TextEditingController fat = TextEditingController(
+        text: p.bmi > 0 ? (p.bmi * 0.6).toStringAsFixed(1) : '');
 
     final bool? ok = await showModalBottomSheet<bool>(
       context: context,
@@ -120,11 +120,14 @@ class _BodyDataPageState extends State<BodyDataPage> {
       bmi: double.parse(bmi.toStringAsFixed(1)),
       fatRate: f,
       fatMass: bmi <= 0 ? 0 : double.parse((w * f / 100).toStringAsFixed(1)),
-      fatFreeMass: bmi <= 0 ? 0 : double.parse((w * (1 - f / 100)).toStringAsFixed(1)),
+      fatFreeMass:
+          bmi <= 0 ? 0 : double.parse((w * (1 - f / 100)).toStringAsFixed(1)),
     ));
     if (!mounted) return;
     // 同步档案体重，首页与小组件立即反映
-    await context.read<ProfileModel>().patch((Profile cur) => cur.copyWith(weight: w));
+    await context
+        .read<ProfileModel>()
+        .patch((Profile cur) => cur.copyWith(weight: w));
     if (!mounted) return;
     _load();
     ScaffoldMessenger.of(context)
@@ -145,8 +148,7 @@ class _BodyDataPageState extends State<BodyDataPage> {
           ),
           TextButton(
             onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('删除',
-                style: TextStyle(color: AppColors.error)),
+            child: const Text('删除', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -177,9 +179,8 @@ class _BodyDataPageState extends State<BodyDataPage> {
     final double bmi = latest?.bmi ?? p.bmi;
     final List<double> series = _series;
 
-    final double delta = _records.length < 2
-        ? 0
-        : _records.last.weight - _records.first.weight;
+    final double delta =
+        _records.length < 2 ? 0 : _records.last.weight - _records.first.weight;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -231,7 +232,8 @@ class _BodyDataPageState extends State<BodyDataPage> {
                 Row(
                   children: <Widget>[
                     _small('目标体重', '${p.targetWeight.toStringAsFixed(1)} kg'),
-                    _small('距目标', '${(p.targetWeight - weight).abs().toStringAsFixed(1)} kg'),
+                    _small('距目标',
+                        '${(p.targetWeight - weight).abs().toStringAsFixed(1)} kg'),
                     _small('理想体重', '${p.idealWeight.toStringAsFixed(1)} kg'),
                   ],
                 ),
@@ -343,37 +345,40 @@ class _BodyDataPageState extends State<BodyDataPage> {
                       onLongPress: () => _confirmDelete(r),
                       behavior: HitTestBehavior.opaque,
                       child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 7),
-                      child: Row(
-                        children: <Widget>[
-                          SizedBox(
-                            width: 84,
-                            child: Text(
-                              r.recordDate,
-                              style: AppTextStyle.caption.copyWith(fontSize: 11),
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              '${r.weight.toStringAsFixed(1)} kg',
-                              style: AppTextStyle.bodyMedium.copyWith(
-                                fontWeight: FontWeight.w600,
+                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        child: Row(
+                          children: <Widget>[
+                            SizedBox(
+                              width: 84,
+                              child: Text(
+                                r.recordDate,
+                                style:
+                                    AppTextStyle.caption.copyWith(fontSize: 11),
                               ),
                             ),
-                          ),
-                          Text(
-                            'BMI ${r.bmi.toStringAsFixed(1)}',
-                            style: AppTextStyle.caption.copyWith(fontSize: 10.5),
-                          ),
-                          if (r.fatRate > 0) ...<Widget>[
-                            const SizedBox(width: 10),
-                            Text(
-                              '${r.fatRate.toStringAsFixed(1)}%',
-                              style: AppTextStyle.caption.copyWith(fontSize: 10.5),
+                            Expanded(
+                              child: Text(
+                                '${r.weight.toStringAsFixed(1)} kg',
+                                style: AppTextStyle.bodyMedium.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
+                            Text(
+                              'BMI ${r.bmi.toStringAsFixed(1)}',
+                              style:
+                                  AppTextStyle.caption.copyWith(fontSize: 10.5),
+                            ),
+                            if (r.fatRate > 0) ...<Widget>[
+                              const SizedBox(width: 10),
+                              Text(
+                                '${r.fatRate.toStringAsFixed(1)}%',
+                                style: AppTextStyle.caption
+                                    .copyWith(fontSize: 10.5),
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
+                        ),
                       ),
                     ),
               ],
@@ -426,8 +431,7 @@ class _BodyDataPageState extends State<BodyDataPage> {
   Widget _small(String label, String value) => Expanded(
         child: Column(
           children: <Widget>[
-            Text(value,
-                style: AppTextStyle.numberSmall.copyWith(fontSize: 14)),
+            Text(value, style: AppTextStyle.numberSmall.copyWith(fontSize: 14)),
             const SizedBox(height: 2),
             Text(label, style: AppTextStyle.caption.copyWith(fontSize: 9.5)),
           ],
@@ -548,7 +552,8 @@ class _WeightChartPainter extends CustomPainter {
         ..strokeWidth = 1;
       double x = padL;
       while (x < padL + w) {
-        canvas.drawLine(Offset(x, y), Offset(math.min(x + 5, padL + w), y), dash);
+        canvas.drawLine(
+            Offset(x, y), Offset(math.min(x + 5, padL + w), y), dash);
         x += 9;
       }
     }
@@ -626,12 +631,14 @@ class _WeightChartPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(canvas, at - Offset(tp.width * (align == Alignment.topLeft ? 0 : 1), 0));
+      tp.paint(canvas,
+          at - Offset(tp.width * (align == Alignment.topLeft ? 0 : 1), 0));
     }
 
-    label(series.first.toStringAsFixed(1), pt(0, series.first), Alignment.topLeft);
-    label(series.last.toStringAsFixed(1),
-        pt(series.length - 1, series.last), Alignment.topRight);
+    label(series.first.toStringAsFixed(1), pt(0, series.first),
+        Alignment.topLeft);
+    label(series.last.toStringAsFixed(1), pt(series.length - 1, series.last),
+        Alignment.topRight);
   }
 
   @override

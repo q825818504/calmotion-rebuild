@@ -1,4 +1,4 @@
-﻿import 'app_localizations_zh.dart';
+import 'app_localizations_zh.dart';
 
 /// 日本語 — 参考 `libapp.so` 中的日文串（BMI 判定、カロリー補記の説明など）。
 class AppLocalizationsJa extends AppLocalizationsZh {
@@ -74,7 +74,6 @@ class AppLocalizationsJa extends AppLocalizationsZh {
   String get disclaimerBmi =>
       'BMI <18.5は低体重、BMI 18.5~23.9は正常体重、BMI 24.0~27.9は過体重、BMI ≥28は肥満と判定されます。';
   @override
-  String get disclaimerRecipe =>
-      '本レシピおよび達成効果は可能性の予測であり、医学的助言ではありません。'
+  String get disclaimerRecipe => '本レシピおよび達成効果は可能性の予測であり、医学的助言ではありません。'
       '体調に異変を感じた場合は直ちに中止し、専門医にご相談ください。';
 }

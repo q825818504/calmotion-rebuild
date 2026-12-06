@@ -29,9 +29,8 @@ class WidgetHotMap {
     final double maxV = raw.reduce(math.max);
     if (maxV <= 0) return List<int>.filled(raw.length, 0);
     return raw
-        .map((double v) => v <= 0
-            ? 0
-            : (v / maxV * buckets).ceil().clamp(1, buckets))
+        .map((double v) =>
+            v <= 0 ? 0 : (v / maxV * buckets).ceil().clamp(1, buckets))
         .toList();
   }
 

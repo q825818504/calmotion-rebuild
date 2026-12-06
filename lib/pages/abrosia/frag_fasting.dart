@@ -33,8 +33,8 @@ class _FastingFragmentState extends State<FastingFragment> {
 
   static const List<String> _week = <String>['一', '二', '三', '四', '五', '六', '日'];
 
-  DateTime? _startAt =
-      DateTime.now().subtract(const Duration(hours: 12, minutes: 34, seconds: 56));
+  DateTime? _startAt = DateTime.now()
+      .subtract(const Duration(hours: 12, minutes: 34, seconds: 56));
   Duration _elapsed = const Duration(hours: 12, minutes: 34, seconds: 56);
   bool _running = true;
   String _plan = '16:8';
@@ -46,14 +46,17 @@ class _FastingFragmentState extends State<FastingFragment> {
 
   double get _targetHours => double.tryParse(_plan.split(':').first) ?? 16;
 
-  double get _progress => (_elapsed.inSeconds / (_targetHours * 3600)).clamp(0.0, 1.0);
+  double get _progress =>
+      (_elapsed.inSeconds / (_targetHours * 3600)).clamp(0.0, 1.0);
 
   bool get _goalReached => _progress >= 1;
 
   String get _clock {
     final String h = _elapsed.inHours.toString().padLeft(2, '0');
-    final String m = _elapsed.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final String s = _elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final String m =
+        _elapsed.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final String s =
+        _elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
     return '$h:$m:$s';
   }
 
@@ -101,7 +104,8 @@ class _FastingFragmentState extends State<FastingFragment> {
     super.dispose();
   }
 
-  void _loadWeek({bool notify = true}) {    final List<double> w = _repo.fastingWeek();
+  void _loadWeek({bool notify = true}) {
+    final List<double> w = _repo.fastingWeek();
     if (!notify) {
       _weekHours = w;
       return;
@@ -126,10 +130,13 @@ class _FastingFragmentState extends State<FastingFragment> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text(msg, style: AppTextStyle.bodyMedium.copyWith(color: Colors.white)),
-        backgroundColor: AppColors.textPrimary,
-        behavior: SnackBarBehavior.floating, margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
+          content: Text(msg,
+              style: AppTextStyle.bodyMedium.copyWith(color: Colors.white)),
+          backgroundColor: AppColors.textPrimary,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
   }
 
   void _start() {
@@ -200,16 +207,20 @@ class _FastingFragmentState extends State<FastingFragment> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('重置断食', style: AppTextStyle.titleMedium),
         content: Text('重置后，您过往的断食记录将被彻底清空，数据无法恢复，造成的风险和损失由您个人承担。',
-            style: AppTextStyle.bodyMedium.copyWith(color: AppColors.textSecondary, height: 1.6)),
+            style: AppTextStyle.bodyMedium
+                .copyWith(color: AppColors.textSecondary, height: 1.6)),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('取消', style: AppTextStyle.label.copyWith(color: AppColors.textSecondary)),
+            child: Text('取消',
+                style: AppTextStyle.label
+                    .copyWith(color: AppColors.textSecondary)),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text('确认重置',
-                style: AppTextStyle.label.copyWith(color: AppColors.error, fontWeight: FontWeight.w700)),
+                style: AppTextStyle.label.copyWith(
+                    color: AppColors.error, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -242,7 +253,8 @@ class _FastingFragmentState extends State<FastingFragment> {
               borderRadius: BorderRadius.circular(999),
               border: Border.all(color: AppColors.divider)),
           child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-            const Icon(Icons.history_rounded, size: 15, color: AppColors.textSecondary),
+            const Icon(Icons.history_rounded,
+                size: 15, color: AppColors.textSecondary),
             const SizedBox(width: 4),
             Text('历史', style: AppTextStyle.caption.copyWith(fontSize: 12)),
           ]),
@@ -259,24 +271,29 @@ class _FastingFragmentState extends State<FastingFragment> {
           width: 216,
           height: 216,
           child: CustomPaint(
-            painter: _FastingRingPainter(progress: _progress, running: _running),
+            painter:
+                _FastingRingPainter(progress: _progress, running: _running),
             child: Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
                 Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
                   Icon(Icons.timelapse_rounded,
-                      size: 13, color: _running ? AppColors.primary : AppColors.textHint),
+                      size: 13,
+                      color: _running ? AppColors.primary : AppColors.textHint),
                   const SizedBox(width: 4),
-                  Text(_running ? l.fastingElapsed : '准备中', style: AppTextStyle.caption),
+                  Text(_running ? l.fastingElapsed : '准备中',
+                      style: AppTextStyle.caption),
                 ]),
                 const SizedBox(height: 2),
                 Text(_clock,
                     style: AppTextStyle.numberBig.copyWith(
                         fontSize: 30,
-                        color: _running ? AppColors.textPrimary : AppColors.textDisabled)),
+                        color: _running
+                            ? AppColors.textPrimary
+                            : AppColors.textDisabled)),
                 const SizedBox(height: 2),
                 Text('目标 $_plan',
-                    style: AppTextStyle.bodySmall
-                        .copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                    style: AppTextStyle.bodySmall.copyWith(
+                        color: AppColors.primary, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 3),
                 Text(_running ? _remain : '点击下方按钮开始断食',
                     style: AppTextStyle.caption.copyWith(fontSize: 10)),
@@ -293,7 +310,8 @@ class _FastingFragmentState extends State<FastingFragment> {
           ),
           if (_goalReached) ...<Widget>[
             const SizedBox(width: 6),
-            Image.asset('assets/images/3.0x/jk_fasting_gou.png', width: 16, height: 16),
+            Image.asset('assets/images/3.0x/jk_fasting_gou.png',
+                width: 16, height: 16),
           ],
         ]),
       ]),
@@ -317,7 +335,8 @@ class _FastingFragmentState extends State<FastingFragment> {
                 borderRadius: BorderRadius.circular(23),
                 border: Border.all(color: AppColors.dividerDark)),
             child: Text('放弃',
-                style: AppTextStyle.button.copyWith(color: AppColors.textSecondary)),
+                style: AppTextStyle.button
+                    .copyWith(color: AppColors.textSecondary)),
           ),
         ),
       ),
@@ -351,7 +370,8 @@ class _FastingFragmentState extends State<FastingFragment> {
               decoration: BoxDecoration(
                   color: active ? AppColors.primary : AppColors.surface,
                   borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: active ? AppColors.primary : AppColors.divider)),
+                  border: Border.all(
+                      color: active ? AppColors.primary : AppColors.divider)),
               child: Text(_plans[i],
                   style: AppTextStyle.label.copyWith(
                       color: active ? Colors.white : AppColors.textSecondary,
@@ -371,93 +391,109 @@ class _FastingFragmentState extends State<FastingFragment> {
     final double avg = recorded == 0 ? 0 : total / recorded;
 
     return AppCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        SectionTitle(
-            title: l.fastingRecord,
-            icon: Icons.calendar_month,
-            action: '本周 $done/$recorded'),
-        const SizedBox(height: 12),
-        Row(children: List<Widget>.generate(7, (int i) {
-          final double h = hours.length > i ? hours[i] : 0;
-          final bool on = h >= _targetHours && _targetHours > 0;
-          final bool partial = h > 0 && !on;
-          final bool today = i == DateTime.now().weekday - 1;
-          return Expanded(
-            child: Column(children: <Widget>[
-              Container(
-                height: 34,
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: on
-                      ? AppColors.primary
-                      : (partial ? AppColors.primaryLight : AppColors.divider),
-                  borderRadius: BorderRadius.circular(8),
-                  border: today
-                      ? Border.all(
-                          color: on ? AppColors.primaryDeep : AppColors.primary,
-                          width: 1.2)
-                      : null,
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SectionTitle(
+                title: l.fastingRecord,
+                icon: Icons.calendar_month,
+                action: '本周 $done/$recorded'),
+            const SizedBox(height: 12),
+            Row(
+                children: List<Widget>.generate(7, (int i) {
+              final double h = hours.length > i ? hours[i] : 0;
+              final bool on = h >= _targetHours && _targetHours > 0;
+              final bool partial = h > 0 && !on;
+              final bool today = i == DateTime.now().weekday - 1;
+              return Expanded(
+                child: Column(children: <Widget>[
+                  Container(
+                    height: 34,
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: on
+                          ? AppColors.primary
+                          : (partial
+                              ? AppColors.primaryLight
+                              : AppColors.divider),
+                      borderRadius: BorderRadius.circular(8),
+                      border: today
+                          ? Border.all(
+                              color: on
+                                  ? AppColors.primaryDeep
+                                  : AppColors.primary,
+                              width: 1.2)
+                          : null,
+                    ),
+                    child: h > 0
+                        ? Text(
+                            h.toStringAsFixed(h % 1 == 0 ? 0 : 1),
+                            style: AppTextStyle.caption.copyWith(
+                              fontSize: 10.5,
+                              color: on ? Colors.white : AppColors.primaryDeep,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          )
+                        : null,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(_week[i],
+                      style: AppTextStyle.caption.copyWith(
+                          color: today ? AppColors.primary : AppColors.textHint,
+                          fontWeight:
+                              today ? FontWeight.w700 : FontWeight.w400)),
+                ]),
+              );
+            })),
+            const SizedBox(height: 12),
+            Row(children: <Widget>[
+              Image.asset('assets/images/3.0x/jk_fasting_gou.png',
+                  width: 14,
+                  height: 14,
+                  errorBuilder: (_, __, ___) => const Icon(Icons.check_circle,
+                      size: 14, color: AppColors.primary)),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  recorded == 0
+                      ? '本周还没有断食记录'
+                      : '本周已完成 $done 次达标 · 平均 ${avg.toStringAsFixed(1)} 小时',
+                  style: AppTextStyle.caption,
                 ),
-                child: h > 0
-                    ? Text(
-                        h.toStringAsFixed(h % 1 == 0 ? 0 : 1),
-                        style: AppTextStyle.caption.copyWith(
-                          fontSize: 10.5,
-                          color: on ? Colors.white : AppColors.primaryDeep,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      )
-                    : null,
               ),
-              const SizedBox(height: 4),
-              Text(_week[i],
-                  style: AppTextStyle.caption.copyWith(
-                      color: today ? AppColors.primary : AppColors.textHint,
-                      fontWeight: today ? FontWeight.w700 : FontWeight.w400)),
             ]),
-          );
-        })),
-        const SizedBox(height: 12),
-        Row(children: <Widget>[
-          Image.asset('assets/images/3.0x/jk_fasting_gou.png',
-              width: 14, height: 14,
-              errorBuilder: (_, __, ___) => const Icon(Icons.check_circle,
-                  size: 14, color: AppColors.primary)),
-          const SizedBox(width: 5),
-          Expanded(
-            child: Text(
-              recorded == 0
-                  ? '本周还没有断食记录'
-                  : '本周已完成 $done 次达标 · 平均 ${avg.toStringAsFixed(1)} 小时',
-              style: AppTextStyle.caption,
-            ),
-          ),
-        ]),
-      ]),
+          ]),
     );
   }
 
   Widget _scienceCard() {
     return AppCard(
       color: AppColors.primaryWash,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        Row(children: <Widget>[
-          const Icon(Icons.lightbulb_outline, size: 16, color: AppColors.primaryDeep),
-          const SizedBox(width: 5),
-          Text('什么是 16:8 断食', style: AppTextStyle.titleSmall),
-          const Spacer(),
-          const PillTag(text: '轻断食', color: AppColors.primaryDeep),
-        ]),
-        const SizedBox(height: 8),
-        Text('16:8 断食指把每天进食集中在 8 小时窗口内（例如 12:00—20:00），其余 16 小时只喝水、'
-            '黑咖啡或无糖茶，进食窗口内正常吃，不必刻意节食。',
-            style: AppTextStyle.bodySmall.copyWith(color: AppColors.textSecondary, height: 1.6)),
-        const SizedBox(height: 6),
-        Text('长时间空腹会让胰岛素水平回落，身体更倾向动用脂肪供能，也有助于稳定餐后血糖。'
-            '刚开始建议先从 12:12 过渡，出现头晕、心慌、出冷汗时请立即结束断食。',
-            style: AppTextStyle.bodySmall.copyWith(color: AppColors.textSecondary, height: 1.6)),
-      ]),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(children: <Widget>[
+              const Icon(Icons.lightbulb_outline,
+                  size: 16, color: AppColors.primaryDeep),
+              const SizedBox(width: 5),
+              Text('什么是 16:8 断食', style: AppTextStyle.titleSmall),
+              const Spacer(),
+              const PillTag(text: '轻断食', color: AppColors.primaryDeep),
+            ]),
+            const SizedBox(height: 8),
+            Text(
+                '16:8 断食指把每天进食集中在 8 小时窗口内（例如 12:00—20:00），其余 16 小时只喝水、'
+                '黑咖啡或无糖茶，进食窗口内正常吃，不必刻意节食。',
+                style: AppTextStyle.bodySmall
+                    .copyWith(color: AppColors.textSecondary, height: 1.6)),
+            const SizedBox(height: 6),
+            Text(
+                '长时间空腹会让胰岛素水平回落，身体更倾向动用脂肪供能，也有助于稳定餐后血糖。'
+                '刚开始建议先从 12:12 过渡，出现头晕、心慌、出冷汗时请立即结束断食。',
+                style: AppTextStyle.bodySmall
+                    .copyWith(color: AppColors.textSecondary, height: 1.6)),
+          ]),
     );
   }
 
@@ -486,7 +522,8 @@ class _FastingFragmentState extends State<FastingFragment> {
           Center(
             child: TextButton.icon(
               onPressed: _reset,
-              icon: const Icon(Icons.restart_alt_rounded, size: 16, color: AppColors.error),
+              icon: const Icon(Icons.restart_alt_rounded,
+                  size: 16, color: AppColors.error),
               label: Text(l.fastingReset,
                   style: AppTextStyle.label.copyWith(color: AppColors.error)),
               style: TextButton.styleFrom(foregroundColor: AppColors.error),
@@ -514,7 +551,11 @@ class _FastingRingPainter extends CustomPainter {
       radius: (size.width - _stroke) / 2,
     );
 
-    canvas.drawArc(rect, 0, math.pi * 2, false,
+    canvas.drawArc(
+        rect,
+        0,
+        math.pi * 2,
+        false,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _stroke
@@ -530,7 +571,11 @@ class _FastingRingPainter extends CustomPainter {
         startAngle: -math.pi / 2,
         endAngle: math.pi * 1.5,
         colors: running
-            ? const <Color>[AppColors.primaryLight, AppColors.primary, AppColors.primaryDeep]
+            ? const <Color>[
+                AppColors.primaryLight,
+                AppColors.primary,
+                AppColors.primaryDeep
+              ]
             : const <Color>[AppColors.primaryPale, AppColors.primary],
       ).createShader(rect);
 

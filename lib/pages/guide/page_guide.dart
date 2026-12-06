@@ -245,7 +245,8 @@ class _GuidePageState extends State<GuidePage> {
           const SizedBox(height: 8),
           Row(
             children: <Widget>[
-              for (final (int v, String t, IconData ic) in <(int, String, IconData)>[
+              for (final (int v, String t, IconData ic)
+                  in <(int, String, IconData)>[
                 (1, '男', Icons.male),
                 (2, '女', Icons.female),
               ])
@@ -261,9 +262,8 @@ class _GuidePageState extends State<GuidePage> {
                             : AppColors.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: _sex == v
-                              ? AppColors.primary
-                              : AppColors.divider,
+                          color:
+                              _sex == v ? AppColors.primary : AppColors.divider,
                           width: _sex == v ? 1.4 : 0.8,
                         ),
                       ),
@@ -279,9 +279,8 @@ class _GuidePageState extends State<GuidePage> {
                           Text(
                             t,
                             style: AppTextStyle.bodyMedium.copyWith(
-                              fontWeight: _sex == v
-                                  ? FontWeight.w700
-                                  : FontWeight.w400,
+                              fontWeight:
+                                  _sex == v ? FontWeight.w700 : FontWeight.w400,
                               color: _sex == v
                                   ? AppColors.primaryDeep
                                   : AppColors.textSecondary,
@@ -386,14 +385,10 @@ class _GuidePageState extends State<GuidePage> {
                     margin: EdgeInsets.only(right: i == 2 ? 0 : 8),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: active
-                          ? AppColors.primary
-                          : AppColors.surface,
+                      color: active ? AppColors.primary : AppColors.surface,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: active
-                            ? AppColors.primary
-                            : AppColors.divider,
+                        color: active ? AppColors.primary : AppColors.divider,
                       ),
                     ),
                     child: Column(
@@ -411,9 +406,7 @@ class _GuidePageState extends State<GuidePage> {
                           '约 ${_speedKcal[i].toStringAsFixed(0)} kcal/天缺口',
                           style: AppTextStyle.caption.copyWith(
                             fontSize: 8.5,
-                            color: active
-                                ? Colors.white70
-                                : AppColors.textHint,
+                            color: active ? Colors.white70 : AppColors.textHint,
                           ),
                         ),
                       ],

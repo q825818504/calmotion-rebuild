@@ -43,8 +43,7 @@ class _MeFragmentState extends State<MeFragment>
   Future<void> _editProfile() async {
     final ProfileModel model = context.read<ProfileModel>();
     final Profile p = model.profile;
-    final TextEditingController name =
-        TextEditingController(text: p.name);
+    final TextEditingController name = TextEditingController(text: p.name);
     final TextEditingController height =
         TextEditingController(text: p.height.toStringAsFixed(0));
     final TextEditingController weight =
@@ -135,8 +134,8 @@ class _MeFragmentState extends State<MeFragment>
                 label: '体重',
                 controller: weight,
                 hint: 'kg',
-                keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 suffix: 'kg',
               ),
               const SizedBox(height: 10),
@@ -144,8 +143,8 @@ class _MeFragmentState extends State<MeFragment>
                 label: '目标体重',
                 controller: target,
                 hint: 'kg',
-                keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 suffix: 'kg',
               ),
               const SizedBox(height: 18),
@@ -195,10 +194,11 @@ class _MeFragmentState extends State<MeFragment>
             for (final ThemeMode m in ThemeModel.supported)
               ListTile(
                 dense: true,
-                title: Text(ThemeModel.labelOf(m),
-                    style: AppTextStyle.bodyMedium),
+                title:
+                    Text(ThemeModel.labelOf(m), style: AppTextStyle.bodyMedium),
                 trailing: t.mode == m
-                    ? const Icon(Icons.check, size: 16, color: AppColors.primary)
+                    ? const Icon(Icons.check,
+                        size: 16, color: AppColors.primary)
                     : null,
                 onTap: () => Navigator.of(c).pop(m),
               ),
@@ -321,8 +321,7 @@ class _MeFragmentState extends State<MeFragment>
                   physics: const NeverScrollableScrollPhysics(),
                   padding: EdgeInsets.zero,
                   itemCount: entries.length,
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 4,
                     mainAxisSpacing: 4,
                     childAspectRatio: 0.82,
@@ -682,13 +681,16 @@ class _SettingRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
         child: Row(
           children: <Widget>[
-            Icon(icon, size: 17, color: danger ? AppColors.error : AppColors.primary),
+            Icon(icon,
+                size: 17, color: danger ? AppColors.error : AppColors.primary),
             const SizedBox(width: 10),
-            Expanded(child: Text(title, style: AppTextStyle.bodyMedium.copyWith(color: color))),
-            if (value.isNotEmpty)
-              Text(value, style: AppTextStyle.caption),
+            Expanded(
+                child: Text(title,
+                    style: AppTextStyle.bodyMedium.copyWith(color: color))),
+            if (value.isNotEmpty) Text(value, style: AppTextStyle.caption),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right, size: 16, color: AppColors.textHint),
+            const Icon(Icons.chevron_right,
+                size: 16, color: AppColors.textHint),
           ],
         ),
       ),

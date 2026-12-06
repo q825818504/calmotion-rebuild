@@ -25,8 +25,7 @@ class LocalRepository {
   static const String _profile = 'profile';
   static const String _body = 'body';
 
-  static String dateKey(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-'
+  static String dateKey(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 
@@ -35,7 +34,8 @@ class LocalRepository {
   Profile loadProfile() {
     final Map<String, dynamic> j = _s.readMap(_profile);
     if (j.isEmpty) {
-      final Profile p = Profile(createdAt: DateTime.now().millisecondsSinceEpoch);
+      final Profile p =
+          Profile(createdAt: DateTime.now().millisecondsSinceEpoch);
       saveProfile(p);
       return p;
     }
@@ -46,11 +46,9 @@ class LocalRepository {
 
   // ── 饮食 / 运动记录 ─────────────────────────────────────────
 
-  List<DiaryItem> recordsOf(DateTime day) => _s
-      .readList(_diary, dateKey(day))
-      .map(DiaryItem.fromJson)
-      .toList()
-    ..sort((DiaryItem a, DiaryItem b) => a.eatTime.compareTo(b.eatTime));
+  List<DiaryItem> recordsOf(DateTime day) =>
+      _s.readList(_diary, dateKey(day)).map(DiaryItem.fromJson).toList()
+        ..sort((DiaryItem a, DiaryItem b) => a.eatTime.compareTo(b.eatTime));
 
   List<DiaryItem> foodOf(DateTime day) =>
       recordsOf(day).where((DiaryItem e) => !e.isSport).toList();
@@ -60,7 +58,8 @@ class LocalRepository {
 
   Future<DiaryItem> addRecord(DiaryItem item) async {
     final String key = dateKey(
-      DateTime.tryParse(item.eatTime.length > 10 ? item.eatTime.substring(0, 10) : '') ??
+      DateTime.tryParse(
+              item.eatTime.length > 10 ? item.eatTime.substring(0, 10) : '') ??
           DateTime.now(),
     );
     // 统一以「记录所属日期」为准，避免跨日错位
@@ -157,7 +156,6 @@ class LocalRepository {
     return dates;
   }
 
-
   /// 连续记录天数（含今天或昨天起算）
   int streakDays() {
     final Set<String> set = recordedDates().toSet();
@@ -208,12 +206,15 @@ class LocalRepository {
     required int planHours,
     double lastHours = 0,
   }) async {
-    await _s.writeMap(_fasting, <String, dynamic>{
-      'state': state,
-      'startAt': startAt?.millisecondsSinceEpoch ?? 0,
-      'planHours': planHours,
-      'updatedAt': DateTime.now().millisecondsSinceEpoch,
-    }, 'state');
+    await _s.writeMap(
+        _fasting,
+        <String, dynamic>{
+          'state': state,
+          'startAt': startAt?.millisecondsSinceEpoch ?? 0,
+          'planHours': planHours,
+          'updatedAt': DateTime.now().millisecondsSinceEpoch,
+        },
+        'state');
     if (lastHours > 0) {
       // 同一天多次断食要累加，不能覆盖（原先第二次会把第一次顶掉）
       final DateTime today = DateTime.now();
@@ -246,8 +247,7 @@ class LocalRepository {
       final DateTime dayEnd =
           DateTime(cursor.year, cursor.month, cursor.day + 1);
       final Duration tillDayEnd = dayEnd.difference(cursor);
-      final Duration slice =
-          remain < tillDayEnd ? remain : tillDayEnd;
+      final Duration slice = remain < tillDayEnd ? remain : tillDayEnd;
       final double hours = slice.inSeconds / 3600.0;
       if (hours > 0.001) {
         final double prev = fastingHoursOf(cursor);
@@ -293,7 +293,8 @@ class LocalRepository {
   Future<void> addBodyRecord(BodyData d) async {
     final List<Map<String, dynamic>> list = _s.readList(_body, 'records');
     // 同一天只保留一条
-    list.removeWhere((Map<String, dynamic> e) => e['recordDate'] == d.recordDate);
+    list.removeWhere(
+        (Map<String, dynamic> e) => e['recordDate'] == d.recordDate);
     list.add(d.toJson());
     await _s.writeList(_body, list, 'records');
   }
@@ -301,8 +302,7 @@ class LocalRepository {
   /// 删除某一天的体重记录
   Future<void> removeBodyRecord(String recordDate) async {
     final List<Map<String, dynamic>> list = _s.readList(_body, 'records')
-      ..removeWhere(
-          (Map<String, dynamic> e) => e['recordDate'] == recordDate);
+      ..removeWhere((Map<String, dynamic> e) => e['recordDate'] == recordDate);
     if (list.isEmpty) {
       await _s.remove(_body, 'records');
       return;
@@ -322,7 +322,8 @@ class LocalRepository {
     final DateTime e = end ?? DateTime.now();
     return List<double>.generate(days, (int i) {
       final DateTime d = e.subtract(Duration(days: days - 1 - i));
-      return foodOf(d).fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
+      return foodOf(d)
+          .fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
     });
   }
 
@@ -331,7 +332,8 @@ class LocalRepository {
     final DateTime e = end ?? DateTime.now();
     return List<double>.generate(days, (int i) {
       final DateTime d = e.subtract(Duration(days: days - 1 - i));
-      return sportOf(d).fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
+      return sportOf(d)
+          .fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
     });
   }
 
@@ -341,7 +343,8 @@ class LocalRepository {
     final DateTime monday = now.subtract(Duration(days: now.weekday - 1));
     return List<double>.generate(7, (int i) {
       final DateTime d = DateTime(monday.year, monday.month, monday.day + i);
-      return foodOf(d).fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
+      return foodOf(d)
+          .fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
     });
   }
 
@@ -351,7 +354,8 @@ class LocalRepository {
     final DateTime monday = now.subtract(Duration(days: now.weekday - 1));
     return List<double>.generate(7, (int i) {
       final DateTime d = DateTime(monday.year, monday.month, monday.day + i);
-      return sportOf(d).fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
+      return sportOf(d)
+          .fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
     });
   }
 
@@ -361,7 +365,8 @@ class LocalRepository {
     final int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
     return List<double>.generate(daysInMonth, (int i) {
       final DateTime d = DateTime(now.year, now.month, i + 1);
-      return foodOf(d).fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
+      return foodOf(d)
+          .fold<double>(0, (double p, DiaryItem x) => p + x.calorie);
     });
   }
 
@@ -397,11 +402,9 @@ class LocalRepository {
 
   static const String _recipe = 'recipe';
 
-  List<Recipe> recipes() => _s
-      .readList(_recipe, 'list')
-      .map(Recipe.fromJson)
-      .toList()
-    ..sort((Recipe a, Recipe b) => b.createdAt.compareTo(a.createdAt));
+  List<Recipe> recipes() =>
+      _s.readList(_recipe, 'list').map(Recipe.fromJson).toList()
+        ..sort((Recipe a, Recipe b) => b.createdAt.compareTo(a.createdAt));
 
   Future<Recipe> saveRecipe(Recipe r) async {
     final List<Map<String, dynamic>> list = _s.readList(_recipe, 'list');
@@ -415,7 +418,9 @@ class LocalRepository {
       coverAsset: r.coverAsset,
       days: r.days,
       items: r.items,
-      createdAt: r.createdAt == 0 ? DateTime.now().millisecondsSinceEpoch : r.createdAt,
+      createdAt: r.createdAt == 0
+          ? DateTime.now().millisecondsSinceEpoch
+          : r.createdAt,
     );
     list.removeWhere((Map<String, dynamic> e) => e.intOf('id') == id);
     list.add(saved.toJson());

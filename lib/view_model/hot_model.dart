@@ -83,7 +83,8 @@ class HotModel extends BaseViewModel {
     double sumBy(List<DiaryItem> l, double Function(DiaryItem) f) =>
         l.fold<double>(0, (double p, DiaryItem e) => p + f(e));
 
-    final double budget = _profile.caloriePlan <= 0 ? 1650 : _profile.caloriePlan;
+    final double budget =
+        _profile.caloriePlan <= 0 ? 1650 : _profile.caloriePlan;
     final double intake = sumCal(foods);
     final double burn = sumCal(sports);
     final double waterPlan =
@@ -94,7 +95,8 @@ class HotModel extends BaseViewModel {
         budget * _profile.carbPercent / Constant.kcalPerGramCarb;
     final double proteinPlan =
         budget * _profile.proteinPercent / Constant.kcalPerGramProtein;
-    final double fatPlan = budget * _profile.fatPercent / Constant.kcalPerGramFat;
+    final double fatPlan =
+        budget * _profile.fatPercent / Constant.kcalPerGramFat;
 
     _data = HomeData(
       calorie: budget,
@@ -121,9 +123,8 @@ class HotModel extends BaseViewModel {
       targetWeight: _profile.targetWeight,
     );
 
-    statusOf = foods.isEmpty && sports.isEmpty
-        ? PageStatus.empty
-        : PageStatus.success;
+    statusOf =
+        foods.isEmpty && sports.isEmpty ? PageStatus.empty : PageStatus.success;
 
     WidgetSync.updateHome(_data);
     safeNotify();

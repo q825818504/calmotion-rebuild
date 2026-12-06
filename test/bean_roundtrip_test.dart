@@ -76,11 +76,11 @@ void main() {
       eatTime: '2026-06-01 19:00',
     );
 
-    roundTrip<DiaryItem>('饮食项往返（isSport 必须保持 false）',
-        food, (DiaryItem e) => e.toJson(), DiaryItem.fromJson);
+    roundTrip<DiaryItem>('饮食项往返（isSport 必须保持 false）', food,
+        (DiaryItem e) => e.toJson(), DiaryItem.fromJson);
 
-    roundTrip<DiaryItem>('运动项往返（isSport 必须保持 true）',
-        sport, (DiaryItem e) => e.toJson(), DiaryItem.fromJson);
+    roundTrip<DiaryItem>('运动项往返（isSport 必须保持 true）', sport,
+        (DiaryItem e) => e.toJson(), DiaryItem.fromJson);
 
     test('饮食项读回后 foodOf 能取到（回归：曾被误判为运动）', () {
       final DiaryItem back = DiaryItem.fromJson(food.toJson());
@@ -112,14 +112,17 @@ void main() {
       expect(DiaryItem.fromJson(legacySport).isSport, isTrue);
     });
 
-    roundTrip<Diary>('日记往返',
+    roundTrip<Diary>(
+        '日记往返',
         const Diary(
           diaryId: 1,
           diaryDate: '2026-06-01',
           diaryText: '备注',
           diaryImage: 'i.png',
           calorie: 500,
-        ), (Diary d) => d.toJson(), Diary.fromJson);
+        ),
+        (Diary d) => d.toJson(),
+        Diary.fromJson);
   });
 
   group('食物 / 份量 / 运动', () {

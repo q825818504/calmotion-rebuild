@@ -1,4 +1,4 @@
-﻿import 'app_localizations_zh.dart';
+import 'app_localizations_zh.dart';
 
 /// English — 关键文案取自 `libapp.so` 中的英文串
 /// （"AI estimate only. May be inaccurate—adjust as needed" 等）。
@@ -109,5 +109,4 @@ class AppLocalizationsEn extends AppLocalizationsZh {
   String get smsCode => 'Verification code';
   @override
   String get getSmsCode => 'Get code';
-
 }

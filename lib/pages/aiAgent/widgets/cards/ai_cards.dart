@@ -152,9 +152,7 @@ class _MetricCard extends StatelessWidget {
                               : AppTextStyle.bodySmall)
                           .copyWith(
                         fontSize: row.emphasized ? 15 : 12,
-                        color: row.emphasized
-                            ? accent
-                            : AppColors.textPrimary,
+                        color: row.emphasized ? accent : AppColors.textPrimary,
                         fontWeight:
                             row.emphasized ? FontWeight.w700 : FontWeight.w400,
                       ),

@@ -9,7 +9,8 @@ enum PageStatus {
 }
 
 extension PageStatusX on PageStatus {
-  bool get isLoading => this == PageStatus.loading || this == PageStatus.refreshing;
+  bool get isLoading =>
+      this == PageStatus.loading || this == PageStatus.refreshing;
   bool get isSuccess => this == PageStatus.success;
   bool get isError => this == PageStatus.error;
   bool get isEmpty => this == PageStatus.empty;
