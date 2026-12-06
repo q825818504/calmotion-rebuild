@@ -420,6 +420,41 @@ class LocalRepository {
   int recordedDays(List<double> values) =>
       values.where((double v) => v > 0).length;
 
+  // ── 食物收藏 ────────────────────────────────────────────────
+
+  static const String _collect = 'food';
+
+  /// 收藏的食物 id（按收藏时间倒序，最新的在前）
+  List<int> collectedFoodIds() => _s
+      .readList(_collect, 'collect')
+      .map((Map<String, dynamic> e) => e.intOf('id'))
+      .where((int id) => id > 0)
+      .toList();
+
+  bool isFoodCollected(int foodId) => collectedFoodIds().contains(foodId);
+
+  /// 切换收藏，返回切换后的状态
+  Future<bool> toggleFoodCollect(int foodId) async {
+    if (foodId <= 0) return false;
+    final List<Map<String, dynamic>> list = _s.readList(_collect, 'collect');
+    final int before = list.length;
+    list.removeWhere((Map<String, dynamic> e) => e.intOf('id') == foodId);
+    final bool removed = list.length != before;
+    if (!removed) {
+      // 新收藏放到最前
+      list.insert(0, <String, dynamic>{
+        'id': foodId,
+        'at': DateTime.now().millisecondsSinceEpoch,
+      });
+    }
+    if (list.isEmpty) {
+      await _s.remove(_collect, 'collect');
+    } else {
+      await _s.writeList(_collect, list, 'collect');
+    }
+    return !removed;
+  }
+
   // ── 食谱 ────────────────────────────────────────────────────
 
   static const String _recipe = 'recipe';

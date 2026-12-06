@@ -10,6 +10,7 @@ import '../../view_model/profile_model.dart';
 import '../../view_model/theme_model.dart';
 import '../../widget/app_card.dart';
 import '../body/page_body_data.dart';
+import '../food/page_food_list.dart';
 import 'page_backup.dart';
 import 'page_region_language_setting.dart';
 import 'page_unit_setting.dart';
@@ -402,6 +403,14 @@ class _MeFragmentState extends State<MeFragment>
     if (label == '身体数据') {
       Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const BodyDataPage()),
+      );
+      return;
+    }
+    if (label == '收藏') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const FoodListPage(onlyCollected: true),
+        ),
       );
       return;
     }

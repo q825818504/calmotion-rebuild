@@ -303,6 +303,32 @@ void main() {
     });
   });
 
+
+  group('食物收藏', () {
+    test('切换收藏并持久化', () async {
+      expect(repo.isFoodCollected(1), isFalse);
+      expect(await repo.toggleFoodCollect(1), isTrue);
+      expect(repo.isFoodCollected(1), isTrue);
+      expect(repo.collectedFoodIds(), contains(1));
+
+      expect(await repo.toggleFoodCollect(1), isFalse);
+      expect(repo.isFoodCollected(1), isFalse);
+      expect(repo.collectedFoodIds(), isEmpty);
+    });
+
+    test('最新收藏排在最前', () async {
+      await repo.toggleFoodCollect(1);
+      await repo.toggleFoodCollect(2);
+      await repo.toggleFoodCollect(3);
+      expect(repo.collectedFoodIds().take(3).toList(), <int>[3, 2, 1]);
+    });
+
+    test('非法 id 不写入', () async {
+      expect(await repo.toggleFoodCollect(0), isFalse);
+      expect(repo.collectedFoodIds(), isEmpty);
+    });
+  });
+
   group('报告聚合', () {
     test('weekCalories 长度 7 且能统计到当天', () async {
       final DateTime now = DateTime.now();

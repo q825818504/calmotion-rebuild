@@ -8,6 +8,7 @@ import '../../local/food_db.dart';
 import '../../view_model/hot_model.dart';
 import '../../widget/app_card.dart';
 import 'page_food_deatil.dart';
+import '../../local/local_repository.dart';
 
 /// 食物搜索 / 列表 —— 对应原工程 `lib/pages/food/page_food_list.dart`
 /// + `food_search_pop.dart` + `page_food_rank.dart`。
@@ -17,10 +18,13 @@ import 'page_food_deatil.dart';
 ///
 /// 注：原工程把「详情」拼作 `page_food_deatil.dart`（deatil），此处保留原拼写。
 class FoodListPage extends StatefulWidget {
-  const FoodListPage({super.key, this.period = 1});
+  const FoodListPage({super.key, this.period = 1, this.onlyCollected = false});
 
   /// 记录到哪个时段：1 早餐 / 2 午餐 / 3 晚餐 / 4 加餐
   final int period;
+
+  /// 只显示收藏（从「我的 - 收藏」进入）
+  final bool onlyCollected;
 
   @override
   State<FoodListPage> createState() => _FoodListPageState();
@@ -48,7 +52,8 @@ class _FoodListPageState extends State<FoodListPage> {
     if (!mounted) return;
     setState(() {
       _ready = true;
-      _categories = <String>['全部', ...FoodDb.I.categories];
+      _categories = <String>['全部', '收藏', ...FoodDb.I.categories];
+      if (widget.onlyCollected) _category = '收藏';
     });
   }
 
@@ -59,7 +64,15 @@ class _FoodListPageState extends State<FoodListPage> {
     super.dispose();
   }
 
-  List<Food> get _list =>
+  List<Food> get _list {
+    if (_category == '收藏') {
+      final List<int> ids = LocalRepository.I.collectedFoodIds();
+      return ids.map(FoodDb.I.byId).whereType<Food>().toList();
+    }
+    return _searchResult;
+  }
+
+  List<Food> get _searchResult =>
       FoodDb.I.search(_query, category: _category, limit: 120);
 
   String get _periodName => switch (widget.period) {
@@ -227,6 +240,21 @@ class _FoodListPageState extends State<FoodListPage> {
                         itemCount: list.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
                         itemBuilder: (BuildContext c, int i) => _FoodRow(
+                          collected:
+                              LocalRepository.I.isFoodCollected(list[i].foodId),
+                          onToggleCollect: () async {
+                            final bool now = await LocalRepository.I
+                                .toggleFoodCollect(list[i].foodId);
+                            if (!mounted) return;
+                            setState(() {});
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(SnackBar(
+                                content: Text(
+                                    now ? '已收藏「${list[i].foodName}」' : '已取消收藏'),
+                                duration: const Duration(seconds: 1),
+                              ));
+                          },
                           food: list[i],
                           category: FoodDb.I.categoryOf(list[i]),
                           onAdd: () => _quickAdd(list[i]),
@@ -249,6 +277,8 @@ class _FoodListPageState extends State<FoodListPage> {
 
 class _FoodRow extends StatelessWidget {
   const _FoodRow({
+    required this.collected,
+    required this.onToggleCollect,
     required this.food,
     required this.category,
     required this.onAdd,
@@ -259,6 +289,8 @@ class _FoodRow extends StatelessWidget {
   final String category;
   final VoidCallback onAdd;
   final VoidCallback onTap;
+  final bool collected;
+  final VoidCallback onToggleCollect;
 
   @override
   Widget build(BuildContext context) {
@@ -321,6 +353,18 @@ class _FoodRow extends StatelessWidget {
                   ],
                 ),
               ],
+            ),
+          ),
+          GestureDetector(
+            onTap: onToggleCollect,
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 6, top: 4, bottom: 4),
+              child: Icon(
+                collected ? Icons.star_rounded : Icons.star_outline_rounded,
+                size: 20,
+                color: collected ? AppColors.vipGold : AppColors.textHint,
+              ),
             ),
           ),
           GestureDetector(
