@@ -2,15 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../constant/app_colors.dart';
 import '../constant/text_style.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/app_localizations_zh.dart';
 import '../small_widget/record_widget_channel.dart';
+import '../view_model/hot_model.dart';
 import 'abrosia/frag_fasting.dart';
 import 'ai/AITab.dart';
+import 'food/page_food_list.dart';
 import 'hot/frag_hot.dart';
+import 'hot/report/page_report.dart';
 import 'me/frag_me.dart';
 import 'recipe/FragRecipe.dart';
 
@@ -64,6 +68,52 @@ class _HomePageState extends State<HomePage> {
     final int? target = _widgetRoutes[route];
     if (target == null || !mounted) return;
     setState(() => _index = target);
+    // 切完页签再执行二次动作（打开弹窗 / 记一笔水 / 打开报告）
+    WidgetsBinding.instance.addPostFrameCallback((_) => _afterRoute(route));
+  }
+
+  /// 小组件点击的"直达"行为
+  ///
+  /// 桌面小组件存在的意义就是少点两下，所以不能只切页签：
+  /// - `add_calorie` → 直接打开食物列表（按当前时段预选餐次）
+  /// - `add_water`   → 直接记 250ml
+  /// - `hotmap`      → 直接打开数据报告
+  Future<void> _afterRoute(String route) async {
+    if (!mounted) return;
+    switch (route) {
+      case 'add_calorie':
+        final DateTime now = DateTime.now();
+        final int period = now.hour < 10
+            ? 1
+            : now.hour < 14
+                ? 2
+                : now.hour < 20
+                    ? 3
+                    : 4;
+        final bool? changed = await Navigator.of(context).push<bool>(
+          MaterialPageRoute<bool>(
+            builder: (_) => FoodListPage(period: period),
+          ),
+        );
+        if (changed == true && mounted) {
+          await context.read<HotModel>().load(silent: true);
+        }
+      case 'add_water':
+        await context.read<HotModel>().addWater(250);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(
+            content: Text('已记录 250ml 饮水'),
+            duration: Duration(seconds: 2),
+          ));
+      case 'hotmap':
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(builder: (_) => const ReportPage()),
+        );
+      default:
+        break;
+    }
   }
 
   @override
