@@ -60,10 +60,11 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
           heft: _factor,
           heftUnit: widget.food.unit.isEmpty ? '份' : widget.food.unit,
           period: widget.period,
-          calorie: widget.food.calorie,
-          carbohydrate: widget.food.carbohydrate,
-          protein: widget.food.protein,
-          fat: widget.food.fat,
+          calorie: widget.food.calorie * _factor,
+          carbohydrate: widget.food.carbohydrate * _factor,
+          protein: widget.food.protein * _factor,
+          fat: widget.food.fat * _factor,
+          gram: _gram,
         );
     if (!mounted) return;
     ScaffoldMessenger.of(context)

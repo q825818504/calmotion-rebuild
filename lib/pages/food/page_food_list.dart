@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../bean/food.dart';
 import '../../constant/app_colors.dart';
 import '../../constant/text_style.dart';
+import '../../local/food_db.dart';
 import '../../view_model/hot_model.dart';
 import '../../widget/app_card.dart';
 import 'page_food_deatil.dart';
@@ -11,8 +12,8 @@ import 'page_food_deatil.dart';
 /// 食物搜索 / 列表 —— 对应原工程 `lib/pages/food/page_food_list.dart`
 /// + `food_search_pop.dart` + `page_food_rank.dart`。
 ///
-/// 接口：`searchFood` / `searchFoodFast` / `getRecentlyFoodList` /
-///      `getCollectFoodList` / `getCusFoodList` / `getFoodListByTag`
+/// 本地无限制版：数据来自内置 `assets/data/food_db.json`（154 条常见食物），
+/// 不再调用 `searchFood` / `getRecentlyFoodList` 等接口。
 ///
 /// 注：原工程把「详情」拼作 `page_food_deatil.dart`（deatil），此处保留原拼写。
 class FoodListPage extends StatefulWidget {
@@ -29,29 +30,26 @@ class _FoodListPageState extends State<FoodListPage> {
   final TextEditingController _search = TextEditingController();
   final FocusNode _focus = FocusNode();
 
-  int _tab = 0;
   String _query = '';
+  String _category = '全部';
+  bool _ready = false;
 
-  static const List<String> _tabs = <String>['最近', '收藏', '自定义'];
-
-  /// 占位数据（真实场景由 searchFood 返回）
-  static const List<Food> _mock = <Food>[
-    Food(foodId: 1, foodName: '燕麦牛奶', calorie: 210, carbohydrate: 32, protein: 9, fat: 6, unit: '碗'),
-    Food(foodId: 2, foodName: '鸡胸肉沙拉', calorie: 285, carbohydrate: 12, protein: 34, fat: 11, unit: '份'),
-    Food(foodId: 3, foodName: '杂粮饭', calorie: 232, carbohydrate: 48, protein: 6, fat: 2, unit: '碗'),
-    Food(foodId: 4, foodName: '水煮蛋', calorie: 78, carbohydrate: 1, protein: 6, fat: 5, unit: '个'),
-    Food(foodId: 5, foodName: '全麦面包', calorie: 138, carbohydrate: 25, protein: 5, fat: 2, unit: '片'),
-    Food(foodId: 6, foodName: '无糖酸奶', calorie: 96, carbohydrate: 8, protein: 5, fat: 4, unit: '杯'),
-    Food(foodId: 7, foodName: '清蒸鲈鱼', calorie: 176, carbohydrate: 0, protein: 30, fat: 6, unit: '份'),
-    Food(foodId: 8, foodName: '西兰花', calorie: 42, carbohydrate: 7, protein: 3, fat: 0.4, unit: '份'),
-    Food(foodId: 9, foodName: '拿铁咖啡', calorie: 132, carbohydrate: 11, protein: 6, fat: 7, unit: '杯'),
-    Food(foodId: 10, foodName: '牛油果', calorie: 160, carbohydrate: 8, protein: 2, fat: 15, unit: '个'),
-  ];
+  List<String> _categories = const <String>['全部'];
 
   @override
   void initState() {
     super.initState();
+    _load();
     WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
+  }
+
+  Future<void> _load() async {
+    await FoodDb.I.load();
+    if (!mounted) return;
+    setState(() {
+      _ready = true;
+      _categories = <String>['全部', ...FoodDb.I.categories];
+    });
   }
 
   @override
@@ -61,15 +59,8 @@ class _FoodListPageState extends State<FoodListPage> {
     super.dispose();
   }
 
-  List<Food> get _filtered {
-    if (_query.trim().isEmpty) return _mock;
-    final String q = _query.trim().toLowerCase();
-    return _mock
-        .where((Food f) =>
-            f.foodName.toLowerCase().contains(q) ||
-            f.brand.toLowerCase().contains(q))
-        .toList();
-  }
+  List<Food> get _list =>
+      FoodDb.I.search(_query, category: _category, limit: 120);
 
   String get _periodName => switch (widget.period) {
         1 => '早餐',
@@ -78,7 +69,8 @@ class _FoodListPageState extends State<FoodListPage> {
         _ => '加餐',
       };
 
-  Future<void> _add(Food f) async {
+  /// 快速添加：按 100g 一份记入
+  Future<void> _quickAdd(Food f) async {
     await context.read<HotModel>().addFoodRecord(
           foodId: f.foodId,
           foodName: f.foodName,
@@ -89,12 +81,13 @@ class _FoodListPageState extends State<FoodListPage> {
           carbohydrate: f.carbohydrate,
           protein: f.protein,
           fat: f.fat,
+          gram: 100,
         );
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text('已添加到$_periodName：${f.foodName}'),
+        content: Text('已添加到$_periodName：${f.foodName}（100g）'),
         duration: const Duration(seconds: 2),
       ));
     Navigator.of(context).pop(true);
@@ -102,7 +95,7 @@ class _FoodListPageState extends State<FoodListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final List<Food> list = _filtered;
+    final List<Food> list = _ready ? _list : const <Food>[];
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -122,10 +115,9 @@ class _FoodListPageState extends State<FoodListPage> {
       ),
       body: Column(
         children: <Widget>[
-          // 搜索 + 三 tab
           Container(
             color: AppColors.surface,
-            padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
             child: Column(
               children: <Widget>[
                 Container(
@@ -148,7 +140,7 @@ class _FoodListPageState extends State<FoodListPage> {
                           decoration: InputDecoration(
                             isDense: true,
                             border: InputBorder.none,
-                            hintText: '搜索食物名称 / 品牌',
+                            hintText: '搜索食物（共 ${FoodDb.I.count} 条本地数据）',
                             hintStyle: AppTextStyle.bodyMedium
                                 .copyWith(color: AppColors.textHint),
                           ),
@@ -167,18 +159,21 @@ class _FoodListPageState extends State<FoodListPage> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 10),
-                Row(
-                  children: List<Widget>.generate(_tabs.length, (int i) {
-                    final bool active = i == _tab;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: GestureDetector(
-                        onTap: () => setState(() => _tab = i),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 160),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 13, vertical: 6),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 30,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _categories.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 7),
+                    itemBuilder: (BuildContext c, int i) {
+                      final String cat = _categories[i];
+                      final bool active = cat == _category;
+                      return GestureDetector(
+                        onTap: () => setState(() => _category = cat),
+                        child: Container(
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
                             color: active
                                 ? AppColors.primary
@@ -186,8 +181,9 @@ class _FoodListPageState extends State<FoodListPage> {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            _tabs[i],
-                            style: AppTextStyle.label.copyWith(
+                            cat,
+                            style: AppTextStyle.caption.copyWith(
+                              fontSize: 11.5,
                               color: active
                                   ? Colors.white
                                   : AppColors.primaryDeep,
@@ -195,30 +191,47 @@ class _FoodListPageState extends State<FoodListPage> {
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
           ),
-
-          // 列表
           Expanded(
-            child: list.isEmpty
-                ? const EmptyView(
-                    asset: 'assets/images/3.0x/food_empty.png',
-                    text: '没有找到相关食物，换个关键词试试',
-                    height: 260,
+            child: !_ready
+                ? const Center(
+                    child: SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
                   )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
-                    physics: const BouncingScrollPhysics(),
-                    itemCount: list.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (BuildContext c, int i) =>
-                        _FoodRow(food: list[i], onAdd: () => _add(list[i])),
-                  ),
+                : list.isEmpty
+                    ? const EmptyView(
+                        asset: 'assets/images/3.0x/food_empty.png',
+                        text: '没有找到相关食物，换个关键词试试',
+                        height: 260,
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+                        physics: const BouncingScrollPhysics(),
+                        itemCount: list.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (BuildContext c, int i) => _FoodRow(
+                          food: list[i],
+                          category: FoodDb.I.categoryOf(list[i]),
+                          onAdd: () => _quickAdd(list[i]),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => FoodDetailPage(
+                                food: list[i],
+                                period: widget.period,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
           ),
         ],
       ),
@@ -227,20 +240,23 @@ class _FoodListPageState extends State<FoodListPage> {
 }
 
 class _FoodRow extends StatelessWidget {
-  const _FoodRow({required this.food, required this.onAdd});
+  const _FoodRow({
+    required this.food,
+    required this.category,
+    required this.onAdd,
+    required this.onTap,
+  });
 
   final Food food;
+  final String category;
   final VoidCallback onAdd;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
       padding: const EdgeInsets.all(10),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => FoodDetailPage(food: food),
-        ),
-      ),
+      onTap: onTap,
       child: Row(
         children: <Widget>[
           Container(
@@ -264,15 +280,24 @@ class _FoodRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  food.foodName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.bodyLarge,
+                Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        food.foodName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyle.bodyLarge,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    PillTag(text: category, color: AppColors.primary),
+                  ],
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '每 100g · ${food.calorie.toStringAsFixed(0)} kcal',
+                  '每 100g · ${food.calorie.toStringAsFixed(0)} kcal · '
+                  '1${food.unit.isEmpty ? '份' : food.unit}',
                   style: AppTextStyle.caption,
                 ),
                 const SizedBox(height: 3),
@@ -299,8 +324,7 @@ class _FoodRow extends StatelessWidget {
                 color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
-              child:
-                  const Icon(Icons.add, size: 18, color: Colors.white),
+              child: const Icon(Icons.add, size: 18, color: Colors.white),
             ),
           ),
         ],
@@ -333,8 +357,8 @@ class FoodCustomHintPage extends StatelessWidget {
             const AppCard(
               color: AppColors.primaryWash,
               child: Text(
-                '自定义食物只对你自己可见，可以随时编辑或删除。'
-                '删除自定义食物不会影响已添加的饮食记录，但您将无法再查看该食物的详情信息。',
+                '自定义食物只存在本机，可以随时编辑或删除。'
+                '删除自定义食物不会影响已添加的饮食记录。',
                 style: TextStyle(
                   fontFamily: AppTextStyle.fontPrimary,
                   fontSize: 12,
