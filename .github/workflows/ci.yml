@@ -3,8 +3,16 @@ name: CI
 on:
   push:
     branches: [ master, main ]
+    # 纯文档改动不触发完整构建（构建要 8~12 分钟，文档改完等这么久没意义）。
+    # 注意 .github/** 不在忽略列表里，所以改这个文件本身仍会触发。
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   pull_request:
     branches: [ master, main ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
 jobs:
@@ -49,5 +57,8 @@ jobs:
       - name: Build debug APK
         run: flutter build apk --debug
 
+      # release 分包构建耗时最长（三个 ABI 各打一次 so）。
+      # 只在 push 到 master 与手动触发时跑；PR 只要 analyze + test + debug 通过即可。
       - name: Build release APK (unsigned fallback)
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: flutter build apk --release --split-per-abi

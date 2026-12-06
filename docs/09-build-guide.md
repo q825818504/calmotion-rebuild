@@ -167,6 +167,26 @@ gh release create v1.0.0 --title "v1.0.0 本地无限制版" --notes-file CHANGE
 
 ---
 
+## 5.2 CI 的触发规则
+
+```yaml
+on:
+  push:        { branches: [master, main], paths-ignore: ['**.md', 'docs/**'] }
+  pull_request:{ branches: [master, main], paths-ignore: ['**.md', 'docs/**'] }
+  workflow_dispatch:
+```
+
+- **纯文档改动不触发** —— 完整构建要 8~12 分钟（含 release 三个 ABI），
+  只改 Markdown 时不必等这么久。`.github/**` 不在忽略列表里，
+  所以改 workflow 本身仍会触发。
+- **release 分包构建只在 `push` / 手动触发时跑** —— PR 阶段
+  `analyze + test + debug build` 通过即可，release 留到合并后验证。
+- 实测：连续推送会让免费 runner 排队，单个 run 从 3 分钟涨到 12 分钟以上，
+  曾出现两个 run 同时 `in_progress` 超过 30 分钟（最终都 success）。
+  改动攒一起再推，比逐个提交快得多。
+
+---
+
 ## 6. 常见报错
 
 | 报错 | 原因 | 解法 |
