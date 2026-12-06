@@ -7,4 +7,7 @@
     <color name="widget_text_hint">#7A7A7A</color>
     <color name="widget_divider">#2A2E31</color>
     <color name="widget_track">#243028</color>
+
+    <!-- 深色模式下启动屏仍用品牌白底，避免白闪到黑闪 -->
+    <color name="splash_background">#FFFFFF</color>
 </resources>

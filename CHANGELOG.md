@@ -53,6 +53,9 @@
 - 5 个密度 legacy 图标（48~192px）+ 5 个密度自适应前景（108~432px）
 - Android 8+ 自适应图标：`mipmap-anydpi-v26/ic_launcher.xml`，白底 + 品牌前景 + monochrome
 
+- 原生启动屏改为白底 + 居中品牌 logo，与 Flutter `SplashPage` 视觉连续
+  （`drawable-nodpi/launch_logo.png` + `launch_background.xml` + `splash_background` 色）
+
 ### 分发
 
 - Release 签名配置（keystore 不入库，缺失时回退 debug 签名）

@@ -40,4 +40,7 @@
 
     <!-- 自适应图标背景（品牌白底） -->
     <color name="ic_launcher_background">#FFFFFF</color>
+
+    <!-- 原生启动屏背景（与 Flutter SplashPage 一致） -->
+    <color name="splash_background">#FFFFFF</color>
 </resources>
