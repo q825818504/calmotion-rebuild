@@ -34,6 +34,8 @@ lib/arm64-v8a/libylpacker.so / libtobEmbedEncrypt.so  加固 / 加密
 
 5 个 dex 共 **30,973 个类**，其中 `com.jk.fitness` 自有类仅 **25 个**，证明是纯 Flutter 壳。
 
+> 溯源：`tools/decompile/05_dex_classes.py` → `docs/analysis/dex_own_classes.txt`
+
 ```
 Lcom/jk/fitness/App;                          <- android.app.Application
 Lcom/jk/fitness/MainActivity;                 <- io.flutter.embedding.android.FlutterFragmentActivity
@@ -133,6 +135,11 @@ file:///Users/xulinggang/AndroidStudioProjects/self/fitness_cnAndroid/fitness/
 | URL / 域名 | 63 |
 | `fitnessApi/*` 接口 | **154** |
 
+> 溯源：上表每一行分别对应 `tools/decompile/` 下的脚本 ——
+> `03_strings_and_urls.py`（ASCII 串）、`08_dart_packages.py`（library URI 与包名）、
+> `10_cjk_strings.py`（中文）、`04_api_endpoints.py`（接口）。
+> 原始输出在 `docs/analysis/`，对照表见 `docs/analysis/README.md`。
+
 中文提取难点：Dart 快照里 two-byte string **无分隔符紧密排列**，直接扫描会跨边界粘连。解决办法是**用 `AlibabaHealthFont2.0CN` 的 cmap 字符集做白名单**（该字体只含应用实际用到的 7,713 字），把命中率从随机噪声级的 33% 降到可用水平。
 
 ### 3.5 域名与端点
@@ -152,7 +159,7 @@ CDN(七牛)  https://https7ny.calheal.com/
 
 ### 3.6 依赖体系
 
-`libapp.so` 中出现的 Dart 包共 **125 个**，核心直接依赖：
+`libapp.so` 中出现的 Dart 包共 **125 个**（溯源：`tools/decompile/08_dart_packages.py`），核心直接依赖：
 
 ```
 provider           状态管理
@@ -180,7 +187,7 @@ phone_one_click_login                          号码一键登录
 
 ## 4. 后端接口命名空间
 
-业务接口统一走 `fitnessApi/<method>` 网关路由（154 条，完整清单见 `docs/analysis/api_endpoints.txt` 与 `docs/03-api-protocol.md`）。
+业务接口统一走 `fitnessApi/<method>` 网关路由（154 条，完整清单见 `docs/analysis/api_endpoints.txt` 与 `docs/03-api-protocol.md`；溯源：`tools/decompile/04_api_endpoints.py`）。
 
 ---
 
