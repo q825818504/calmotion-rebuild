@@ -68,11 +68,31 @@ class _FastingFragmentState extends State<FastingFragment> {
   @override
   void initState() {
     super.initState();
-    _loadWeek();
+    // 先恢复进行中的断食（App 被杀掉后重启也能接着计时）
+    _restoreState();
+    _loadWeek(notify: false);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || !_running || _startAt == null) return;
       setState(() => _elapsed = DateTime.now().difference(_startAt!));
     });
+  }
+
+  /// 从本地恢复断食状态与计划
+  void _restoreState() {
+    final Map<String, dynamic> st = _repo.fastingState();
+    final int state = (st['state'] as num?)?.toInt() ?? 0;
+    final int startMs = (st['startAt'] as num?)?.toInt() ?? 0;
+    final int planHours = (st['planHours'] as num?)?.toInt() ?? 16;
+    _plan = '$planHours:${24 - planHours}';
+    if (state == 1 && startMs > 0) {
+      _running = true;
+      _startAt = DateTime.fromMillisecondsSinceEpoch(startMs);
+      _elapsed = DateTime.now().difference(_startAt!);
+    } else {
+      _running = false;
+      _startAt = null;
+      _elapsed = Duration.zero;
+    }
   }
 
   @override
@@ -81,10 +101,25 @@ class _FastingFragmentState extends State<FastingFragment> {
     super.dispose();
   }
 
-  void _loadWeek() {
-    final List<double> w = _repo.fastingWeek();
+  void _loadWeek({bool notify = true}) {    final List<double> w = _repo.fastingWeek();
+    if (!notify) {
+      _weekHours = w;
+      return;
+    }
     if (!mounted) return;
     setState(() => _weekHours = w);
+  }
+
+  /// 历史入口：基于本周真实数据给出摘要
+  void _historyToast() {
+    final List<double> w = _weekHours;
+    final double total = w.fold<double>(0, (double a, double b) => a + b);
+    final int n = w.where((double h) => h > 0).length;
+    if (n == 0) {
+      _toast('本周还没有断食记录');
+      return;
+    }
+    _toast('本周 $n 天有断食 · 平均 ${(total / n).toStringAsFixed(1)} 小时');
   }
 
   void _toast(String msg) {
@@ -103,6 +138,12 @@ class _FastingFragmentState extends State<FastingFragment> {
       _startAt = DateTime.now();
       _elapsed = Duration.zero;
     });
+    // 落盘：App 被杀掉后重启仍能恢复计时
+    _repo.saveFasting(
+      state: 1,
+      startAt: _startAt,
+      planHours: _targetHours.toInt(),
+    );
     // 同步「断食器」桌面小组件
     WidgetSync.updateFasting(
       state: 1,
@@ -188,7 +229,7 @@ class _FastingFragmentState extends State<FastingFragment> {
       const Spacer(),
       GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => _toast('本月已完成 8 次断食 · 平均 15 小时 20 分'),
+        onTap: _historyToast,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
@@ -288,7 +329,17 @@ class _FastingFragmentState extends State<FastingFragment> {
         itemBuilder: (BuildContext context, int i) {
           final bool active = _plans[i] == _plan;
           return GestureDetector(
-            onTap: () => setState(() => _plan = _plans[i]),
+            onTap: () {
+              setState(() => _plan = _plans[i]);
+              // 正在断食时切换计划，同步落盘新的目标时长
+              if (_running && _startAt != null) {
+                _repo.saveFasting(
+                  state: 1,
+                  startAt: _startAt,
+                  planHours: _targetHours.toInt(),
+                );
+              }
+            },
             child: Container(
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 16),

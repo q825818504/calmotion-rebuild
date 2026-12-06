@@ -49,7 +49,18 @@ class HotModel extends BaseViewModel {
 
   @override
   void shiftDay(int delta) {
-    super.shiftDay(delta);
+    final DateTime next = day.add(Duration(days: delta));
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    // 不允许翻到未来，也不允许早于应用可用范围的起点
+    final DateTime earliest = DateTime(2020, 1, 1);
+    if (next.isAfter(today)) {
+      day = today;
+    } else if (next.isBefore(earliest)) {
+      day = earliest;
+    } else {
+      day = next;
+    }
     load();
   }
 

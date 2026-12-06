@@ -183,10 +183,29 @@ class _ReportPageState extends State<ReportPage> {
             ),
           SizedBox(
             height: 172,
-            child: CustomPaint(
-              painter: _BarChartPainter(values: _values, labels: _labels, budget: _budget),
-              child: const SizedBox.expand(),
-            ),
+            // 月报 31 根柱在窄屏上会挤成一团，改为横向可滚动
+            child: _scale == 0
+                ? CustomPaint(
+                    painter: _BarChartPainter(
+                        values: _values, labels: _labels, budget: _budget),
+                    child: const SizedBox.expand(),
+                  )
+                : SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    child: SizedBox(
+                      width: math.max(
+                        MediaQuery.of(context).size.width - 56,
+                        _values.length * 17.0,
+                      ),
+                      height: 172,
+                      child: CustomPaint(
+                        painter: _BarChartPainter(
+                            values: _values, labels: _labels, budget: _budget),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ),
           ),
           const SizedBox(height: 8),
           Text('红色柱表示当日摄入超过 ${_budget.toStringAsFixed(0)} kcal 预算',
