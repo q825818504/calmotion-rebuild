@@ -445,7 +445,7 @@ class _PeriodSpec {
   final Color color;
 }
 
-class _MealRow extends StatelessWidget {
+class _MealRow extends StatefulWidget {
   const _MealRow({
     required this.spec,
     required this.items,
@@ -465,7 +465,26 @@ class _MealRow extends StatelessWidget {
   final void Function(DiaryItem, String) onEditTime;
 
   @override
+  State<_MealRow> createState() => _MealRowState();
+}
+
+class _MealRowState extends State<_MealRow> {
+  /// 折叠时每个餐次最多展示几条
+  static const int _collapsedCount = 3;
+
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
+    final _PeriodSpec spec = widget.spec;
+    final List<DiaryItem> items = widget.items;
+    final double total = widget.total;
+
+    final bool needFold = items.length > _collapsedCount;
+    final List<DiaryItem> shown =
+        _expanded || !needFold ? items : items.take(_collapsedCount).toList();
+    final int hidden = items.length - shown.length;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -495,9 +514,17 @@ class _MealRow extends StatelessWidget {
                 '${total.toStringAsFixed(0)} kcal',
                 style: AppTextStyle.caption,
               ),
+            if (items.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: Text(
+                  '${items.length} 项',
+                  style: AppTextStyle.caption.copyWith(fontSize: 9.5),
+                ),
+              ),
             const Spacer(),
             GestureDetector(
-              onTap: onAdd,
+              onTap: widget.onAdd,
               behavior: HitTestBehavior.opaque,
               child: Container(
                 width: 24,
@@ -525,12 +552,37 @@ class _MealRow extends StatelessWidget {
             padding: const EdgeInsets.only(left: 34, top: 8),
             child: Column(
               children: <Widget>[
-                for (final DiaryItem item in items)
+                for (final DiaryItem item in shown)
                   _FoodTile(
                     item: item,
-                    onDelete: () => onDelete(item),
-                    onEdit: (double v) => onEdit(item, v),
-                    onEditTime: (String t) => onEditTime(item, t),
+                    onDelete: () => widget.onDelete(item),
+                    onEdit: (double v) => widget.onEdit(item, v),
+                    onEditTime: (String t) => widget.onEditTime(item, t),
+                  ),
+                if (needFold)
+                  GestureDetector(
+                    onTap: () => setState(() => _expanded = !_expanded),
+                    behavior: HitTestBehavior.opaque,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 2, bottom: 4),
+                      child: Row(
+                        children: <Widget>[
+                          Text(
+                            _expanded ? '收起' : '展开剩余 $hidden 条',
+                            style: AppTextStyle.caption.copyWith(
+                              fontSize: 10.5,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Icon(
+                            _expanded ? Icons.expand_less : Icons.expand_more,
+                            size: 14,
+                            color: AppColors.primary,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
               ],
             ),

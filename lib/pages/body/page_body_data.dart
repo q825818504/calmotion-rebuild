@@ -112,6 +112,39 @@ class _BodyDataPageState extends State<BodyDataPage> {
         '${now.month.toString().padLeft(2, '0')}-'
         '${now.day.toString().padLeft(2, '0')}';
 
+    // 同一天只保留一条：已有记录时明确告知会被覆盖，而不是静默顶掉
+    BodyData? existing;
+    for (final BodyData r in _repo.bodyRecords()) {
+      if (r.recordDate == date) {
+        existing = r;
+        break;
+      }
+    }
+    if (existing != null && mounted) {
+      final BodyData old = existing;
+      final bool? overwrite = await showDialog<bool>(
+        context: context,
+        builder: (BuildContext c) => AlertDialog(
+          title: const Text('覆盖今天的记录'),
+          content: Text(
+            '今天已经记录过 ${old.weight.toStringAsFixed(1)} kg，'
+            '继续保存会覆盖这条记录。',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(c).pop(false),
+              child: const Text('取消'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(c).pop(true),
+              child: const Text('覆盖'),
+            ),
+          ],
+        ),
+      );
+      if (overwrite != true) return;
+    }
+
     await _repo.addBodyRecord(BodyData(
       bodyId: now.millisecondsSinceEpoch.remainder(1 << 31),
       recordDate: date,

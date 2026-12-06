@@ -139,6 +139,22 @@ void main() {
       expect(repo.fastingHoursOf(DateTime(2026, 5, 3)), closeTo(10.0, 0.02));
     });
 
+
+    test('记录每日计划，切换计划不影响历史判定', () async {
+      await repo.addFastingSession(
+        DateTime(2026, 7, 1, 8, 0),
+        DateTime(2026, 7, 1, 22, 0), // 14h
+        planHours: 14,
+      );
+      expect(repo.fastingHoursOf(DateTime(2026, 7, 1)), closeTo(14, 0.02));
+      expect(repo.fastingPlanOf(DateTime(2026, 7, 1)), 14);
+
+      // 换到 16:8 后再看历史，仍应记得当时用的是 14
+      await repo.saveFasting(state: 1, planHours: 16);
+      expect(repo.fastingPlanOf(DateTime(2026, 7, 1)), 14);
+      expect(repo.fastingWeekPlans().length, 7);
+    });
+
     test('结束早于开始时不写入', () async {
       await repo.addFastingSession(
         DateTime(2026, 5, 4, 12, 0),

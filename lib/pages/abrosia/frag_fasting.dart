@@ -176,7 +176,11 @@ class _FastingFragmentState extends State<FastingFragment> {
     );
     // 按自然日拆分归属：22:00→次日14:00 会记成前一天 2h + 当天 14h
     if (startedAt != null) {
-      _repo.addFastingSession(startedAt, endedAt);
+      _repo.addFastingSession(
+        startedAt,
+        endedAt,
+        planHours: _targetHours.toInt(),
+      );
     }
     _loadWeek();
     WidgetSync.updateFasting(
@@ -385,8 +389,15 @@ class _FastingFragmentState extends State<FastingFragment> {
 
   Widget _recordCard(AppLocalizations l) {
     final List<double> hours = _weekHours;
+    final List<int> plans = _repo.fastingWeekPlans();
     final double total = hours.fold<double>(0, (double a, double b) => a + b);
-    final int done = hours.where((double h) => h >= _targetHours).length;
+    // 达标按"当天自己用的计划"判定，而不是当前选中的计划
+    final int done = List<int>.generate(7, (int i) {
+      final double h = hours.length > i ? hours[i] : 0;
+      final int p =
+          plans.length > i && plans[i] > 0 ? plans[i] : _targetHours.toInt();
+      return (h > 0 && h >= p) ? 1 : 0;
+    }).fold<int>(0, (int a, int b) => a + b);
     final int recorded = hours.where((double h) => h > 0).length;
     final double avg = recorded == 0 ? 0 : total / recorded;
 
@@ -402,7 +413,10 @@ class _FastingFragmentState extends State<FastingFragment> {
             Row(
                 children: List<Widget>.generate(7, (int i) {
               final double h = hours.length > i ? hours[i] : 0;
-              final bool on = h >= _targetHours && _targetHours > 0;
+              final int target = plans.length > i && plans[i] > 0
+                  ? plans[i]
+                  : _targetHours.toInt();
+              final bool on = target > 0 && h >= target;
               final bool partial = h > 0 && !on;
               final bool today = i == DateTime.now().weekday - 1;
               return Expanded(

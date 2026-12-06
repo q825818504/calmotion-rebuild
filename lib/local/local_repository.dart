@@ -238,7 +238,11 @@ class LocalRepository {
   /// 例：22:00 → 次日 14:00 的 16 小时断食
   ///     前一天记 2 小时、当天记 14 小时
   /// （若整段落在同一天则直接累加，不做拆分）
-  Future<void> addFastingSession(DateTime start, DateTime end) async {
+  Future<void> addFastingSession(
+    DateTime start,
+    DateTime end, {
+    int planHours = 0,
+  }) async {
     if (!end.isAfter(start)) return;
     Duration remain = end.difference(start);
     DateTime cursor = start;
@@ -251,11 +255,12 @@ class LocalRepository {
       final double hours = slice.inSeconds / 3600.0;
       if (hours > 0.001) {
         final double prev = fastingHoursOf(cursor);
-        await _s.writeMap(
-          _fasting,
-          <String, dynamic>{'hours': prev + hours},
-          dateKey(cursor),
-        );
+        final Map<String, dynamic> entry = <String, dynamic>{
+          'hours': prev + hours,
+        };
+        // 记住当天用的计划，避免以后切换计划把历史判定也改掉
+        if (planHours > 0) entry['plan'] = planHours;
+        await _s.writeMap(_fasting, entry, dateKey(cursor));
       }
       remain -= slice;
       cursor = dayEnd;
@@ -271,6 +276,23 @@ class LocalRepository {
       await _s.remove(_fasting, dateKey(d));
     }
     await _s.remove(_fasting, 'state');
+  }
+
+  /// 某天断食时使用的目标小时数（未记录时返回 0）
+  int fastingPlanOf(DateTime day) {
+    final Map<String, dynamic> j = _s.readMap(_fasting, dateKey(day));
+    final dynamic v = j['plan'];
+    return v is num ? v.toInt() : 0;
+  }
+
+  /// 本周每日的目标小时数（0 表示当天没记录）
+  List<int> fastingWeekPlans() {
+    final DateTime now = DateTime.now();
+    final DateTime monday = now.subtract(Duration(days: now.weekday - 1));
+    return List<int>.generate(7, (int i) {
+      final DateTime d = DateTime(monday.year, monday.month, monday.day + i);
+      return fastingPlanOf(d);
+    });
   }
 
   /// 本周每日断食小时
