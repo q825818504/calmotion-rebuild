@@ -117,7 +117,12 @@ class DiaryItem {
         eatTime: j.strOf('eatTime', j.strOf('recordTime')),
         sportId: j.intOf('sportId'),
         sportMinutes: j.intOf('sportMinutes', j.intOf('sportTime')),
-        isSport: j.boolOf('isSport', j.containsKey('sportId')),
+        // 旧数据没有 isSport 字段：运动记录一定有 sportMinutes，饮食记录没有。
+        // 不能用 containsKey('sportId') 判断 —— toJson 总是写 sportId，
+        // 会导致所有饮食记录读回来被误判成运动。
+        isSport: j.containsKey('isSport')
+            ? j.boolOf('isSport')
+            : j.intOf('sportMinutes') > 0,
         isCustom: j.boolOf('isCustom'),
       );
 
@@ -141,6 +146,7 @@ class DiaryItem {
         'eatTime': eatTime,
         'sportId': sportId,
         'sportMinutes': sportMinutes,
+        'isSport': isSport,
       };
 }
 
