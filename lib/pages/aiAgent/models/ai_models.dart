@@ -178,3 +178,119 @@ class AiMessage {
       .map((AiTextPart p) => p.text)
       .join('\n');
 }
+
+
+// ── 序列化（本地会话持久化） ─────────────────────────────────
+//
+// 本地版把对话历史存在 `local.ai.history`，退出 App 后重新打开仍在。
+// 只持久化"已完成"的消息；pending 状态不落盘（恢复后一律视为完成）。
+
+extension AiPartCodec on AiPart {
+  Map<String, dynamic> toJson() {
+    switch (type) {
+      case AiPartType.text:
+        return <String, dynamic>{'t': 'text', 'text': (this as AiTextPart).text};
+      case AiPartType.thought:
+        final AiThoughtPart p = this as AiThoughtPart;
+        return <String, dynamic>{
+          't': 'thought',
+          'steps': p.steps,
+          'elapsedMs': p.elapsedMs,
+        };
+      case AiPartType.card:
+        return <String, dynamic>{
+          't': 'card',
+          'data': (this as AiCardPart).data.toJson(),
+        };
+      case AiPartType.url:
+        final AiUrlPart p = this as AiUrlPart;
+        return <String, dynamic>{
+          't': 'url',
+          'title': p.title,
+          'url': p.url,
+          'desc': p.desc,
+        };
+      case AiPartType.action:
+        final AiActionPart p = this as AiActionPart;
+        return <String, dynamic>{
+          't': 'action',
+          'label': p.label,
+          'action': p.action,
+        };
+    }
+  }
+}
+
+extension AiCardDataCodec on AiCardData {
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'cardType': kind.name,
+        'title': title,
+        'rows': rows
+            .map((AiCardRow r) => <String, dynamic>{
+                  'label': r.label,
+                  'value': r.value,
+                  'unit': r.unit,
+                  'emphasis': r.emphasized,
+                })
+            .toList(),
+        'footer': footer,
+      };
+}
+
+AiPart? aiPartFromJson(Map<String, dynamic> j) {
+  switch (j['t']) {
+    case 'text':
+      return AiTextPart((j['text'] ?? '').toString());
+    case 'thought':
+      final dynamic steps = j['steps'];
+      return AiThoughtPart(
+        steps: steps is List
+            ? steps.map((dynamic e) => e.toString()).toList()
+            : const <String>[],
+        elapsedMs: (j['elapsedMs'] as num?)?.toInt() ?? 0,
+      );
+    case 'card':
+      final dynamic d = j['data'];
+      if (d is! Map<String, dynamic>) return null;
+      return AiCardPart(AiCardData.fromJson(d));
+    case 'url':
+      return AiUrlPart(
+        title: (j['title'] ?? '').toString(),
+        url: (j['url'] ?? '').toString(),
+        desc: (j['desc'] ?? '').toString(),
+      );
+    case 'action':
+      return AiActionPart(
+        label: (j['label'] ?? '').toString(),
+        action: (j['action'] ?? '').toString(),
+      );
+  }
+  return null;
+}
+
+extension AiMessageCodec on AiMessage {
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'fromUser': fromUser,
+        'parts': parts.map((AiPart p) => p.toJson()).toList(),
+      };
+}
+
+AiMessage? aiMessageFromJson(Map<String, dynamic> j) {
+  final dynamic parts = j['parts'];
+  final List<AiPart> list = <AiPart>[];
+  if (parts is List) {
+    for (final dynamic e in parts) {
+      if (e is Map<String, dynamic>) {
+        final AiPart? p = aiPartFromJson(e);
+        if (p != null) list.add(p);
+      }
+    }
+  }
+  if (list.isEmpty) return null;
+  return AiMessage(
+    id: (j['id'] as num?)?.toInt() ?? 0,
+    fromUser: j['fromUser'] == true,
+    parts: list,
+  );
+}

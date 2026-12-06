@@ -154,18 +154,23 @@ class _FastingFragmentState extends State<FastingFragment> {
   }
 
   void _finish() {
+    final DateTime endedAt = DateTime.now();
+    final DateTime? startedAt = _startAt;
     final double hours = _elapsed.inMinutes / 60.0;
     setState(() {
       _running = false;
       _startAt = null;
       _elapsed = Duration.zero;
     });
-    // 本地持久化：写入当日完成时长
+    // 状态落盘（不在这里记时长，避免与跨天拆分重复计算）
     _repo.saveFasting(
       state: 2,
       planHours: _targetHours.toInt(),
-      lastHours: hours,
     );
+    // 按自然日拆分归属：22:00→次日14:00 会记成前一天 2h + 当天 14h
+    if (startedAt != null) {
+      _repo.addFastingSession(startedAt, endedAt);
+    }
     _loadWeek();
     WidgetSync.updateFasting(
       state: 2,

@@ -228,6 +228,36 @@ class LocalRepository {
     return v is num ? v.toDouble() : 0;
   }
 
+  /// 记录一次完整断食，并按自然日拆分归属
+  ///
+  /// 例：22:00 → 次日 14:00 的 16 小时断食
+  ///     前一天记 2 小时、当天记 14 小时
+  /// （若整段落在同一天则直接累加，不做拆分）
+  Future<void> addFastingSession(DateTime start, DateTime end) async {
+    if (!end.isAfter(start)) return;
+    Duration remain = end.difference(start);
+    DateTime cursor = start;
+    int guard = 0;
+    while (remain > Duration.zero && guard++ < 400) {
+      final DateTime dayEnd =
+          DateTime(cursor.year, cursor.month, cursor.day + 1);
+      final Duration tillDayEnd = dayEnd.difference(cursor);
+      final Duration slice =
+          remain < tillDayEnd ? remain : tillDayEnd;
+      final double hours = slice.inSeconds / 3600.0;
+      if (hours > 0.001) {
+        final double prev = fastingHoursOf(cursor);
+        await _s.writeMap(
+          _fasting,
+          <String, dynamic>{'hours': prev + hours},
+          dateKey(cursor),
+        );
+      }
+      remain -= slice;
+      cursor = dayEnd;
+    }
+  }
+
   /// 清空本周断食记录（含当前状态）
   Future<void> clearFastingWeek() async {
     final DateTime now = DateTime.now();

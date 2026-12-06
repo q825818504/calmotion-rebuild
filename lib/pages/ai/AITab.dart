@@ -8,6 +8,7 @@ import '../../constant/app_colors.dart';
 import '../../constant/text_style.dart';
 import '../../l10n/app_localizations.dart';
 import '../../local/local_repository.dart';
+import '../../local/local_store.dart';
 import '../../view_model/profile_model.dart';
 import '../../widget/app_card.dart';
 import '../aiAgent/models/ai_models.dart';
@@ -45,17 +46,79 @@ class _AiTabPageState extends State<AiTabPage> {
   @override
   void initState() {
     super.initState();
-    _msgs.add(AiMessage(
-      id: _seq++,
-      fromUser: false,
-      parts: <AiPart>[
-        const AiTextPart(
-          '你好，我是食卡卡 AI 健康助理。\n'
-          '本机所有功能不限制次数，我可以帮你复盘饮食、估算热量、规划断食窗口。\n'
-          '你可以直接问我，也可以点下面的快捷提问。',
-        ),
-      ],
-    ));
+    _restore();
+  }
+
+  /// 欢迎语
+  AiMessage _welcome() => AiMessage(
+        id: _seq++,
+        fromUser: false,
+        parts: const <AiPart>[
+          AiTextPart(
+            '你好，我是食卡卡 AI 健康助理。\n'
+            '本机所有功能不限制次数，我可以帮你复盘饮食、估算热量、规划断食窗口。\n'
+            '你可以直接问我，也可以点下面的快捷提问。',
+          ),
+        ],
+      );
+
+  /// 从本地恢复会话（`local.ai.history`）
+  void _restore() {
+    final List<Map<String, dynamic>> raw =
+        LocalStore.I.readList('ai', 'history');
+    final List<AiMessage> list = <AiMessage>[];
+    for (final Map<String, dynamic> e in raw) {
+      final AiMessage? m = aiMessageFromJson(e);
+      if (m != null) list.add(m);
+    }
+    if (list.isEmpty) {
+      _msgs.add(_welcome());
+      return;
+    }
+    int maxId = 0;
+    for (final AiMessage m in list) {
+      if (m.id > maxId) maxId = m.id;
+    }
+    _seq = maxId + 1;
+    _msgs.addAll(list);
+  }
+
+  /// 落盘（跳过 pending）
+  void _persist() {
+    final List<Map<String, dynamic>> data = _msgs
+        .where((AiMessage m) => !m.pending)
+        .map((AiMessage m) => m.toJson())
+        .toList();
+    LocalStore.I.writeList('ai', data, 'history');
+  }
+
+  Future<void> _clearHistory() async {
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: const Text('清空对话'),
+        content: const Text('本机保存的对话记录将被删除，且无法恢复。'),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('清空',
+                style: TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() {
+      _msgs.clear();
+      _seq = 0;
+      _msgs.add(_welcome());
+    });
+    await LocalStore.I.remove('ai', 'history');
+    if (mounted) _toast('对话已清空');
   }
 
   @override
@@ -104,6 +167,7 @@ class _AiTabPageState extends State<AiTabPage> {
     });
     _input.clear();
     _scrollToEnd();
+    _persist();
 
     _timer?.cancel();
     _timer = Timer(const Duration(milliseconds: 1200), () {
@@ -118,6 +182,7 @@ class _AiTabPageState extends State<AiTabPage> {
         );
       });
       _scrollToEnd();
+      _persist();
     });
   }
 
@@ -317,7 +382,7 @@ class _AiTabPageState extends State<AiTabPage> {
 
   Widget _header(AppLocalizations l) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
       child: Row(
         children: <Widget>[
           Image.asset(
@@ -358,6 +423,14 @@ class _AiTabPageState extends State<AiTabPage> {
                 ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: '清空对话',
+            iconSize: 18,
+            visualDensity: VisualDensity.compact,
+            onPressed: _clearHistory,
+            icon: const Icon(Icons.delete_sweep_outlined,
+                color: AppColors.textHint),
           ),
         ],
       ),
