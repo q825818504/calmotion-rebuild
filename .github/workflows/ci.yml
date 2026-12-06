@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  analyze-test-build:
+    name: analyze / test / build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: dart analyze lib test
+
+      - name: Unit tests
+        run: flutter test --reporter expanded
+
+      - name: Verify assets exist
+        run: |
+          test -f assets/data/food_db.json
+          test -f assets/images/3.0x/fitness_logo_round.png
+          test -f assets/assets/fonts/LXGW975YuanSC-400W.ttf
+          echo "assets ok"
+
+      - name: Build debug APK
+        run: flutter build apk --debug

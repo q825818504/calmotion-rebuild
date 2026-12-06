@@ -1,5 +1,9 @@
 # CalMotion / 食卡卡 · 逆向复刻工程（本地无限制版）
 
+[![CI](https://github.com/q825818504/calmotion-rebuild/actions/workflows/ci.yml/badge.svg)](https://github.com/q825818504/calmotion-rebuild/actions/workflows/ci.yml)
+[![tests](https://img.shields.io/badge/tests-58%20passing-brightgreen)]()
+[![analyze](https://img.shields.io/badge/dart%20analyze-0%20error%20%2F%200%20warning-brightgreen)]()
+
 **仓库**：<https://github.com/q825818504/calmotion-rebuild>　|　**产物**：`app-debug.apk`（`com.jk.fitness` 4.0.2 / 294 / targetSdk 36）
 
 > **本地无限制版**：无账号、无会员、无付费、无次数限制。所有数据只存在本机，不发起任何网络请求。

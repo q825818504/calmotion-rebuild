@@ -176,4 +176,13 @@ class Diary {
         calorie: j.doubleOf('calorie'),
         items: j.listOf<DiaryItem>('foods', DiaryItem.fromJson),
       );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'diaryId': diaryId,
+        'diaryDate': diaryDate,
+        'diaryText': diaryText,
+        'diaryImage': diaryImage,
+        'calorie': calorie,
+        'foods': items.map((DiaryItem e) => e.toJson()).toList(),
+      };
 }
