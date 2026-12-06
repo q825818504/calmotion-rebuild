@@ -20,6 +20,8 @@
 | `dex_own_classes.txt` | `apk/classes*.dex` | `tools/decompile/05_dex_classes.py` | 从 30,973 个类里筛出的 **25** 个 `com.jk.fitness` 自有类，含父类 |
 | `flutter_assets_list.json` | `apk/assets/flutter_assets/` | `tools/decompile/06_asset_inventory.py` | **376** 个资源的路径与字节数 |
 | `font_charset.json` | `apk/assets/flutter_assets/assets/fonts/*.ttf` | `tools/decompile/07_font_charset.py` | 两款字体的 cmap 字符集。`AlibabaHealth` 只有 **7,713** 字 —— 这是中文提取白名单的来源 |
+| `fitness_libraries.txt` | `libapp.so` | `tools/decompile/03_strings_and_urls.py` + 按前缀筛选 | **538** 条有效 `package:fitness/**` 路径（字符串表里 540 条，2 条因相邻串粘连带尾字符）。`docs/02` 架构还原的文件级依据 |
+| `svg_color_usage.md` | `images/svg/*.svg` | 本仓库 `03-analysis/80_evidence_files.py` | 56 个 SVG 的色值频次：文件数 / 出现次数 / 具体文件名。`docs/05` 主色结论的原始依据 |
 | `libapp_strings_ascii.sample.txt` | `libapp.so` | `tools/decompile/03_strings_and_urls.py` | 71,671 条 ASCII 串的前 20,000 条（完整表约 4 MB，未入库）。含 `package:fitness/**` 路径、类名、字段名、URL |
 
 ---
