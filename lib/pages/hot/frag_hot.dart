@@ -713,7 +713,14 @@ class _FoodTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyle.bodyMedium,
                 ),
-                Text(item.amountText, style: AppTextStyle.caption),
+                Text(
+                  <String>[
+                    item.amountText,
+                    if (item.timeText.isNotEmpty) item.timeText,
+                    if (item.isBackfill) item.dateText,
+                  ].join(' · '),
+                  style: AppTextStyle.caption,
+                ),
               ],
             ),
           ),

@@ -86,7 +86,16 @@ class CalMotionApp extends StatelessWidget {
         ChangeNotifierProvider<ThemeModel>.value(value: theme),
         ChangeNotifierProvider<LanguageModel>.value(value: language),
         ChangeNotifierProvider<ConfigModel>.value(value: config),
-        ChangeNotifierProvider<HotModel>(create: (_) => HotModel()),
+        // HotModel 跟随档案变化：身高/体重/目标/热量预算改动后，
+        // 首页热量环与三宏目标立即重算，无需重启 App
+        ChangeNotifierProxyProvider<ProfileModel, HotModel>(
+          create: (_) => HotModel(),
+          update: (_, ProfileModel p, HotModel? model) {
+            final HotModel m = model ?? HotModel();
+            m.bindProfile(p.profile);
+            return m;
+          },
+        ),
       ],
       child: Consumer2<ThemeModel, LanguageModel>(
         builder: (BuildContext context, ThemeModel t, LanguageModel l, _) {

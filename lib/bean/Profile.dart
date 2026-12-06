@@ -197,4 +197,48 @@ class Profile {
         'guideDone': guideDone,
         'createdAt': createdAt,
       };
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is Profile &&
+        other.name == name &&
+        other.avatar == avatar &&
+        other.sex == sex &&
+        other.birth == birth &&
+        other.height == height &&
+        other.weight == weight &&
+        other.targetWeight == targetWeight &&
+        other.caloriePlan == caloriePlan &&
+        other.carbPercent == carbPercent &&
+        other.proteinPercent == proteinPercent &&
+        other.fatPercent == fatPercent &&
+        other.waterPlan == waterPlan &&
+        other.unitType == unitType &&
+        other.region == region &&
+        other.language == language &&
+        other.guideDone == guideDone &&
+        other.createdAt == createdAt;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        name,
+        avatar,
+        sex,
+        birth,
+        height,
+        weight,
+        targetWeight,
+        caloriePlan,
+        carbPercent,
+        proteinPercent,
+        fatPercent,
+        waterPlan,
+        unitType,
+        region,
+        language,
+        guideDone,
+        createdAt,
+      );
 }

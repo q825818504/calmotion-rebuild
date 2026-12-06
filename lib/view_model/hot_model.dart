@@ -44,7 +44,10 @@ class HotModel extends BaseViewModel {
   }
 
   void bindProfile(Profile p) {
+    if (_profile == p) return;
     _profile = p;
+    // 档案变化（身高/体重/目标/热量预算）立即重算当日聚合
+    load(silent: true);
   }
 
   @override

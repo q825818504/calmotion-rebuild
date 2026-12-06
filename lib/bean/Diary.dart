@@ -70,6 +70,33 @@ class DiaryItem {
     return '${heft.toStringAsFixed(heft % 1 == 0 ? 0 : 1)}$heftUnit';
   }
 
+  /// 记录时刻（`yyyy-MM-dd HH:mm` 取后半段；仅 `HH:mm` 原样返回）
+  String get timeText {
+    if (eatTime.isEmpty) return '';
+    final List<String> parts = eatTime.split(' ');
+    return parts.length > 1 ? parts.last : eatTime;
+  }
+
+  /// 是否为非当天记录（跨天补记时用来提示日期）
+  bool get isBackfill {
+    final List<String> parts = eatTime.split(' ');
+    if (parts.length < 2) return false;
+    final DateTime? d = DateTime.tryParse(parts.first);
+    if (d == null) return false;
+    final DateTime now = DateTime.now();
+    return d.year != now.year || d.month != now.month || d.day != now.day;
+  }
+
+  /// `MM-DD`（跨天补记时展示）
+  String get dateText {
+    final List<String> parts = eatTime.split(' ');
+    if (parts.length < 2) return '';
+    final DateTime? d = DateTime.tryParse(parts.first);
+    if (d == null) return '';
+    return '${d.month.toString().padLeft(2, '0')}-'
+        '${d.day.toString().padLeft(2, '0')}';
+  }
+
   factory DiaryItem.fromJson(Map<String, dynamic> j) => DiaryItem(
         id: j.intOf('id'),
         diaryId: j.intOf('diaryId'),
