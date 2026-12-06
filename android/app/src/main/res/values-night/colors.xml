@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 深色主题下的小组件配色（系统深色模式自动生效） -->
+<resources>
+    <color name="widget_card_bg">#1B1F21</color>
+    <color name="widget_text_primary">#EDEDED</color>
+    <color name="widget_text_secondary">#A6A6A6</color>
+    <color name="widget_text_hint">#7A7A7A</color>
+    <color name="widget_divider">#2A2E31</color>
+    <color name="widget_track">#243028</color>
+</resources>

@@ -29,4 +29,12 @@
     <color name="heat_3">#86CE97</color>
     <color name="heat_4">#5CB370</color>
     <color name="heat_5">#36AE52</color>
+
+    <!-- 小组件主题色（浅色）：由 values-night/colors.xml 覆盖实现深色跟随 -->
+    <color name="widget_card_bg">#FFFFFF</color>
+    <color name="widget_text_primary">#4F4F4F</color>
+    <color name="widget_text_secondary">#797979</color>
+    <color name="widget_text_hint">#A0A0A0</color>
+    <color name="widget_divider">#EEEEEE</color>
+    <color name="widget_track">#E6FBEB</color>
 </resources>

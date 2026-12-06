@@ -14,7 +14,7 @@
         android:layout_height="wrap_content"
         android:maxLines="1"
         android:text="今日饮食"
-        android:textColor="@color/text_primary"
+        android:textColor="@color/widget_text_primary"
         android:textSize="12sp"
         android:textStyle="bold" />
 
@@ -43,7 +43,7 @@
             android:layout_marginBottom="4dp"
             android:layout_marginStart="4dp"
             android:text="kcal 剩余"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="10sp" />
     </LinearLayout>
 
@@ -63,7 +63,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:maxLines="1"
-        android:textColor="@color/text_hint"
+        android:textColor="@color/widget_text_hint"
         android:textSize="9sp" />
 
     <LinearLayout
@@ -79,7 +79,7 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:text="早餐 0"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="9sp" />
 
         <TextView
@@ -89,7 +89,7 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:text="午餐 0"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="9sp" />
 
         <TextView
@@ -99,7 +99,7 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:text="晚餐 0"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="9sp" />
 
         <TextView
@@ -109,7 +109,7 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:text="加餐 0"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/widget_text_secondary"
             android:textSize="9sp" />
     </LinearLayout>
 
@@ -120,6 +120,6 @@
         android:layout_marginTop="8dp"
         android:maxLines="1"
         android:text="碳水 0g / 蛋白 0g / 脂肪 0g"
-        android:textColor="@color/text_secondary"
+        android:textColor="@color/widget_text_secondary"
         android:textSize="9sp" />
 </LinearLayout>

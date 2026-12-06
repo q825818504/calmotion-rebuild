@@ -26,7 +26,7 @@
         android:layout_marginTop="1dp"
         android:maxLines="1"
         android:text="还可摄入 kcal"
-        android:textColor="@color/text_secondary"
+        android:textColor="@color/widget_text_secondary"
         android:textSize="10sp" />
 
     <ProgressBar
@@ -46,7 +46,7 @@
         android:layout_marginTop="7dp"
         android:maxLines="1"
         android:text="预算 0 · 已摄入 0"
-        android:textColor="@color/text_hint"
+        android:textColor="@color/widget_text_hint"
         android:textSize="9sp" />
 
     <TextView
@@ -56,6 +56,6 @@
         android:layout_marginTop="2dp"
         android:maxLines="1"
         android:text="碳0g  蛋0g  脂0g"
-        android:textColor="@color/text_secondary"
+        android:textColor="@color/widget_text_secondary"
         android:textSize="9sp" />
 </LinearLayout>

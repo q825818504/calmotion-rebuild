@@ -22,7 +22,7 @@
         android:layout_marginTop="5dp"
         android:maxLines="1"
         android:text="记录饮食"
-        android:textColor="@color/text_primary"
+        android:textColor="@color/widget_text_primary"
         android:textSize="12sp"
         android:textStyle="bold" />
 
@@ -32,7 +32,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:maxLines="1"
-        android:textColor="@color/text_hint"
+        android:textColor="@color/widget_text_hint"
         android:textSize="9sp" />
 
     <TextView
