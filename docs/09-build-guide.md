@@ -87,6 +87,65 @@ flutter build apk --debug # 产物 build/app/outputs/flutter-apk/app-debug.apk
 
 ---
 
+## 5.1 Release 构建（可分发包）
+
+已配置好签名、R8 混淆与资源裁剪。**keystore 不入库**：`android/key.properties`
+与 `android/app/*.jks` 都在 `.gitignore` 里；本地没有时构建脚本自动回退 debug 签名，
+因此别人 clone 后也能跑通 `--release`。
+
+生成自己的 keystore：
+
+```bash
+keytool -genkeypair -v -keystore calmotion-release.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias calmotion
+```
+
+`android/key.properties`：
+
+```properties
+storePassword=你的密码
+keyPassword=你的密码
+keyAlias=calmotion
+storeFile=calmotion-release.jks
+```
+
+构建：
+
+```bash
+flutter build apk --release --split-per-abi
+```
+
+实测产物体积：
+
+| 文件 | 体积 |
+|---|---|
+| `app-arm64-v8a-release.apk` | 63.6 MB |
+| `app-armeabi-v7a-release.apk` | 61.5 MB |
+| `app-x86_64-release.apk` | 64.9 MB |
+| `app-debug.apk`（对照） | 227.2 MB |
+
+体积主要来自 53 MB 静态资源（图片/字体/lottie/mp4），代码与 so 已裁到很小。
+
+三个注意点：
+
+1. `--split-per-abi` 会把 versionCode 变成 `1000 × ABI + 294`（arm64 为 2294）。
+   需要保持 294 就加 `-P force-version-code-ignoring-abi=true`，或不分包。
+2. AGP 9 的 `lintVitalAnalyzeRelease` 在本工程依赖组合下会内部崩溃
+   （`LintDriver$Companion.handleDetectorError`，与代码无关），已在
+   `build.gradle.kts` 用 `lint { checkReleaseBuilds = false }` 跳过；
+   静态检查由 `dart analyze` 覆盖。
+3. release 开启 R8 混淆，桌面小组件类（`AppWidgetProvider` /
+   `RemoteViewsService`）由系统按类名反射创建，已在
+   `proguard-rules.pro` 中 `-keep`，**不要在裁剪规则里删掉这些行**。
+
+签名验证：
+
+```bash
+apksigner verify --print-certs build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+```
+
+---
+
 ## 6. 常见报错
 
 | 报错 | 原因 | 解法 |

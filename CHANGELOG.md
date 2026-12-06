@@ -47,6 +47,13 @@
 - 无限次对话（原应用按「AI 电量」计费）
 - 会话本地持久化 + 清空 + 重新生成
 
+### 分发
+
+- Release 签名配置（keystore 不入库，缺失时回退 debug 签名）
+- R8 混淆 + 资源裁剪，`proguard-rules.pro` 保留桌面小组件类
+- `--split-per-abi` 产物：arm64 63.6 MB / armv7 61.5 MB / x86_64 64.9 MB（debug 为 227 MB）
+- AGP 9 的 `lintVitalAnalyzeRelease` 崩溃已绕过（`checkReleaseBuilds = false`）
+
 ### 工程化
 
 - 79 个测试（5 个文件：数据层 349 行 / 序列化往返 416 行 / UI 渲染 170 行 / 备份 145 行 / 公式 130 行）
