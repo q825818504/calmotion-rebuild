@@ -1,16 +1,25 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../bean/Profile.dart';
 import '../../constant/app_colors.dart';
 import '../../constant/text_style.dart';
 import '../../l10n/app_localizations.dart';
+import '../../local/local_repository.dart';
+import '../../view_model/profile_model.dart';
 import '../../widget/app_card.dart';
+import '../aiAgent/models/ai_models.dart';
+import '../aiAgent/widgets/ai_part_registry.dart';
 
-/// AI 健康助理 — 对应原工程 `lib/pages/ai/AITab.dart`（底部第 3 个 tab，中间圆形按钮）。
-/// 顶部 `AI Health Agent` + beta 标签 + AI 电量徽章；中部消息列表（AI 气泡 `primaryWash` 左下
-/// 小圆角 / 用户气泡 `primary` 白字右下小圆角）；底部推荐问题 chips + 相机 / 输入框 / 主色渐变
-/// 发送按钮。发送后本地电量 -1 → 「正在思考…」跳动点 → 1.2s 后替换成回复。
+/// AI 健康助理 —— 底部第 3 个 tab。
+///
+/// 本地无限制版特点：
+/// - **无限次对话**（原应用按「AI 电量」计费，此处已移除）
+/// - 回复由本地规则生成，掺入真实本地数据（今日热量/蛋白质/断食时长）
+/// - 回复按 **分区** 渲染（`thought` / `text` / `card`），
+///   对应原工程 `pages/aiAgent/widgets/ai_part_registry.dart`
 class AiTabPage extends StatefulWidget {
   const AiTabPage({super.key});
 
@@ -19,6 +28,13 @@ class AiTabPage extends StatefulWidget {
 }
 
 class _AiTabPageState extends State<AiTabPage> {
+  final TextEditingController _input = TextEditingController();
+  final ScrollController _scroll = ScrollController();
+
+  final List<AiMessage> _msgs = <AiMessage>[];
+  int _seq = 0;
+  Timer? _timer;
+
   static const List<String> _suggestions = <String>[
     '帮我分析今天的饮食',
     '我这周热量超标了吗',
@@ -26,22 +42,20 @@ class _AiTabPageState extends State<AiTabPage> {
     '断食期间可以喝什么',
   ];
 
-
-  final TextEditingController _input = TextEditingController();
-  final ScrollController _scroll = ScrollController();
-  final List<_Msg> _msgs = <_Msg>[];
-
-  int _seq = 1;
-  Timer? _timer;
-
-  bool get _hasText => _input.text.trim().isNotEmpty;
-
   @override
   void initState() {
     super.initState();
-    _msgs.add(const _Msg(0, _Kind.ai,
-        text: '你好，我是你的 AI 健康助理。\n把吃的东西直接告诉我就行，我会帮你估算热量与营养，'
-            '并给出下一步建议。\n例如：「早上两个鸡蛋、一杯无糖豆浆」。'));
+    _msgs.add(AiMessage(
+      id: _seq++,
+      fromUser: false,
+      parts: <AiPart>[
+        const AiTextPart(
+          '你好，我是食卡卡 AI 健康助理。\n'
+          '本机所有功能不限制次数，我可以帮你复盘饮食、估算热量、规划断食窗口。\n'
+          '你可以直接问我，也可以点下面的快捷提问。',
+        ),
+      ],
+    ));
   }
 
   @override
@@ -56,17 +70,22 @@ class _AiTabPageState extends State<AiTabPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text(msg, style: AppTextStyle.bodyMedium.copyWith(color: Colors.white)),
-        backgroundColor: AppColors.textPrimary,
-        behavior: SnackBarBehavior.floating, margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))));
+        content: Text(msg),
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ));
   }
 
   void _scrollToEnd() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scroll.hasClients) return;
-      _scroll.animateTo(_scroll.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOut,
+      );
     });
   }
 
@@ -74,69 +93,274 @@ class _AiTabPageState extends State<AiTabPage> {
     final String text = raw.trim();
     if (text.isEmpty) return;
 
-    // 本地版：无限次对话，不设额度
-    final int pendingId = _seq++;
+    final int replyId = _seq++;
     setState(() {
-      _msgs.add(_Msg(_seq++, _Kind.user, text: text));
-      _msgs.add(_Msg(pendingId, _Kind.thinking));
+      _msgs.add(AiMessage(
+        id: _seq++,
+        fromUser: true,
+        parts: <AiPart>[AiTextPart(text)],
+      ));
+      _msgs.add(AiMessage(id: replyId, fromUser: false, pending: true));
     });
     _input.clear();
     _scrollToEnd();
+
     _timer?.cancel();
     _timer = Timer(const Duration(milliseconds: 1200), () {
       if (!mounted) return;
-      final int i = _msgs.indexWhere((_Msg m) => m.id == pendingId);
+      final int i = _msgs.indexWhere((AiMessage m) => m.id == replyId);
       if (i < 0) return;
-      setState(() => _msgs[i] = _Msg(pendingId, _Kind.ai, text: _reply(text)));
+      setState(() {
+        _msgs[i] = AiMessage(
+          id: replyId,
+          fromUser: false,
+          parts: _compose(text),
+        );
+      });
       _scrollToEnd();
     });
   }
 
-  String _reply(String q) {
+  /// 本地规则 + 真实数据 -> 分区
+  List<AiPart> _compose(String q) {
+    final LocalRepository repo = LocalRepository.I;
+    final Profile p = context.read<ProfileModel>().profile;
+    final DateTime today = DateTime.now();
+
+    final double intake = repo
+        .foodOf(today)
+        .fold<double>(0, (double a, b) => a + b.calorie);
+    final double protein = repo
+        .foodOf(today)
+        .fold<double>(0, (double a, b) => a + b.protein);
+    final double remain = (p.caloriePlan - intake).clamp(-9999, 9999).toDouble();
+    final int streak = repo.streakDays();
+    final Map<String, dynamic> fasting = repo.fastingState();
+
+    final List<AiPart> parts = <AiPart>[
+      AiThoughtPart(
+        steps: <String>[
+          '读取今日饮食记录（共 ${repo.foodOf(today).length} 条）',
+          '比对每日预算 ${p.caloriePlan.toStringAsFixed(0)} kcal',
+          '核对蛋白质目标与连续记录天数',
+        ],
+        elapsedMs: 900,
+      ),
+    ];
+
     if (q.contains('断食')) {
-      return '断食窗口里可以喝：白开水、气泡水、黑咖啡、无糖茶、淡盐水。\n建议避开：奶茶、果汁、'
-          '加奶咖啡——它们都会带来额外热量，也会打断空腹状态。\n如果出现心慌、手抖、出冷汗，请立刻结束断食并补充少量碳水。';
+      final int hours = (fasting['planHours'] as int?) ?? 16;
+      parts.add(AiTextPart(
+        '$hours:${24 - hours} 断食窗口里可以喝：白开水、气泡水、黑咖啡、'
+        '无糖茶、淡盐水。\n'
+        '建议避开：奶茶、果汁、加奶咖啡——它们都会带来额外热量，也会打断空腹状态。\n'
+        '如果出现心慌、手抖、出冷汗，请立刻结束断食并补充少量碳水。',
+      ));
+      parts.add(AiCardPart(
+        AiCardData(
+          kind: AiCardKind.fasting,
+          title: '当前断食计划',
+          rows: <AiCardRow>[
+            AiCardRow(
+              label: '断食窗口',
+              value: '$hours 小时',
+              emphasized: true,
+            ),
+            AiCardRow(
+              label: '进食窗口',
+              value: '${24 - hours} 小时',
+            ),
+            AiCardRow(
+              label: '本周平均',
+              value: repo
+                  .fastingWeek()
+                  .reduce((double a, double b) => a + b)
+                  .toStringAsFixed(1),
+              unit: '小时/天',
+            ),
+          ],
+          footer: '断食期间热量摄入为 0，但水分与电解质仍需要补充。',
+        ),
+      ));
+      return parts;
     }
+
     if (q.contains('蛋白')) {
-      return '给你三个高蛋白早餐方案：\n1. 鸡蛋 2 个 + 无糖豆浆 250ml ≈ 20g 蛋白\n'
-          '2. 希腊酸奶 150g + 蓝莓 + 燕麦 30g ≈ 18g 蛋白\n3. 全麦吐司 2 片 + 鸡胸肉 80g ≈ 24g 蛋白\n'
-          '早餐蛋白建议占全天 **30%**，约 25~30g，饱腹感会明显更好。';
+      parts.add(AiTextPart(
+        '给你三个高蛋白早餐方案：\n'
+        '1. 鸡蛋 2 个 + 无糖豆浆 250ml ≈ 20g 蛋白\n'
+        '2. 希腊酸奶 150g + 蓝莓 + 燕麦 30g ≈ 18g 蛋白\n'
+        '3. 全麦吐司 2 片 + 鸡胸肉 80g ≈ 24g 蛋白\n'
+        '早餐蛋白建议占全天 30%，约 25~30g，饱腹感会明显更好。',
+      ));
+      parts.add(AiCardPart(
+        AiCardData(
+          kind: AiCardKind.food,
+          title: '今天的蛋白质进度',
+          rows: <AiCardRow>[
+            AiCardRow(
+              label: '已摄入',
+              value: protein.toStringAsFixed(1),
+              unit: 'g',
+              emphasized: true,
+            ),
+            AiCardRow(
+              label: '建议目标',
+              value: (p.caloriePlan * p.proteinPercent / 4)
+                  .toStringAsFixed(0),
+              unit: 'g',
+            ),
+            AiCardRow(
+              label: '今日摄入',
+              value: intake.toStringAsFixed(0),
+              unit: 'kcal',
+            ),
+          ],
+          footer: '数据来自本机记录，不会上传。',
+        ),
+      ));
+      return parts;
     }
-    if (q.contains('超标') || q.contains('热量')) {
-      return '我看了下你这周的记录：\n· 周一至周五平均 **1 780 kcal**，都在预算内\n'
-          '· 周六晚餐 1 240 kcal，单日超出约 **420 kcal**\n把周末晚餐改成「主食减半 + 多一份蔬菜」，'
-          '下周缺口就能补回来。';
+
+    if (q.contains('超标') || q.contains('热量') || q.contains('分析')) {
+      final String verdict = remain >= 0
+          ? '还在预算内，剩余 ${remain.toStringAsFixed(0)} kcal'
+          : '已超出预算 ${(-remain).toStringAsFixed(0)} kcal';
+      parts.add(AiTextPart(
+        '我看了下你今天的记录：\n'
+        '· 已摄入 ${intake.toStringAsFixed(0)} kcal，预算 ${p.caloriePlan.toStringAsFixed(0)} kcal\n'
+        '· $verdict\n'
+        '· 已连续记录 $streak 天，节奏保持得不错。\n'
+        '${remain >= 0 ? '晚餐建议以优质蛋白 + 蔬菜为主，主食控制在半碗。' : '明天早餐减掉一份主食，单日缺口就能补回来。'}',
+      ));
+      parts.add(AiCardPart(
+        AiCardData(
+          kind: AiCardKind.targets,
+          title: '今日热量概览',
+          rows: <AiCardRow>[
+            AiCardRow(
+              label: '预算',
+              value: p.caloriePlan.toStringAsFixed(0),
+              unit: 'kcal',
+            ),
+            AiCardRow(
+              label: '已摄入',
+              value: intake.toStringAsFixed(0),
+              unit: 'kcal',
+            ),
+            AiCardRow(
+              label: remain >= 0 ? '还可摄入' : '已超出',
+              value: remain.abs().toStringAsFixed(0),
+              unit: 'kcal',
+              emphasized: true,
+            ),
+            AiCardRow(
+              label: '目标体重',
+              value: p.targetWeight.toStringAsFixed(1),
+              unit: 'kg',
+            ),
+          ],
+          footer: '计算基于 Mifflin-St Jeor 公式与本机档案，仅供参考。',
+        ),
+      ));
+      return parts;
     }
-    return '已为你记录：燕麦牛奶 1 碗 ≈ 210 kcal。今天还可以摄入 790 kcal，建议晚餐以蛋白质为主。';
+
+    parts.add(AiTextPart(
+      '收到。我先把今天的情况放在这里，你可以继续追问具体某一餐或某个营养素。\n'
+      '需要更细的分析，可以说「分析今天的晚餐」或「蛋白质够不够」。',
+    ));
+    parts.add(AiCardPart(
+      AiCardData(
+        kind: AiCardKind.health,
+        title: '今日概况',
+        rows: <AiCardRow>[
+          AiCardRow(
+            label: '热量',
+            value: intake.toStringAsFixed(0),
+            unit: 'kcal',
+            emphasized: true,
+          ),
+          AiCardRow(
+            label: '蛋白质',
+            value: protein.toStringAsFixed(0),
+            unit: 'g',
+          ),
+          AiCardRow(
+            label: '连续记录',
+            value: '$streak',
+            unit: '天',
+          ),
+        ],
+        footer: '本地无限制版：对话不限次数，数据不出本机。',
+      ),
+    ));
+    return parts;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l = AppLocalizations.of(context);
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        children: <Widget>[
+          _header(l),
+          const Divider(height: 1, color: AppColors.divider),
+          Expanded(child: _messageList()),
+          _suggestionBar(),
+          _inputBar(l),
+        ],
+      ),
+    );
   }
 
   Widget _header(AppLocalizations l) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
-      child: Row(children: <Widget>[
-        Image.asset('assets/images/3.0x/ai_icon_green_24.png', width: 22, height: 22),
-        const SizedBox(width: 6),
-        Text('AI Health Agent', style: AppTextStyle.titleMedium),
-        const SizedBox(width: 6),
-        const PillTag(text: 'beta', color: AppColors.info),
-        const Spacer(),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
+      child: Row(
+        children: <Widget>[
+          Image.asset(
+            'assets/images/3.0x/ai_icon_green_24.png',
+            width: 22,
+            height: 22,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.auto_awesome,
+              size: 20,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Text('AI Health Agent', style: AppTextStyle.titleMedium),
+          const SizedBox(width: 6),
+          const PillTag(text: 'beta', color: AppColors.info),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
               color: AppColors.primaryWash,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: AppColors.primaryPale)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-            const Icon(Icons.all_inclusive, size: 13, color: AppColors.primaryDeep),
-            const SizedBox(width: 3),
-            Text('无限次',
-                style: AppTextStyle.caption.copyWith(
+              border: Border.all(color: AppColors.primaryPale),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Icon(Icons.all_inclusive,
+                    size: 13, color: AppColors.primaryDeep),
+                const SizedBox(width: 3),
+                Text(
+                  '无限次',
+                  style: AppTextStyle.caption.copyWith(
                     fontSize: 11,
                     color: AppColors.primaryDeep,
-                    fontWeight: FontWeight.w600)),
-          ]),
-        ),
-      ]),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -146,10 +370,55 @@ class _AiTabPageState extends State<AiTabPage> {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
       itemCount: _msgs.length,
       itemBuilder: (BuildContext context, int i) {
-        final _Msg m = _msgs[i];
-        if (m.kind == _Kind.user) return _Bubble(text: m.text, fromUser: true);
-        if (m.kind == _Kind.thinking) return const _Bubble(fromUser: false, child: _TypingDots());
-        return _Bubble(text: m.text, fromUser: false);
+        final AiMessage m = _msgs[i];
+        if (m.fromUser) {
+          return Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 5),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width * 0.74,
+              ),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: <Color>[AppColors.primary, AppColors.primaryDeep],
+                ),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(14),
+                  topRight: Radius.circular(14),
+                  bottomLeft: Radius.circular(14),
+                  bottomRight: Radius.circular(4),
+                ),
+              ),
+              child: Text(
+                m.plainText,
+                style: AppTextStyle.bodyMedium.copyWith(color: Colors.white),
+              ),
+            ),
+          );
+        }
+        return Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 5),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.86,
+            ),
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(14),
+                topRight: Radius.circular(14),
+                bottomLeft: Radius.circular(4),
+                bottomRight: Radius.circular(14),
+              ),
+            ),
+            child: AiPartRegistry.message(context, m),
+          ),
+        );
       },
     );
   }
@@ -168,15 +437,25 @@ class _AiTabPageState extends State<AiTabPage> {
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: AppColors.primaryPale)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-              const Icon(Icons.auto_awesome, size: 12, color: AppColors.primary),
-              const SizedBox(width: 4),
-              Text(_suggestions[i],
-                  style: AppTextStyle.caption.copyWith(fontSize: 12, color: AppColors.primary)),
-            ]),
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: AppColors.primaryPale),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Icon(Icons.auto_awesome,
+                    size: 12, color: AppColors.primary),
+                const SizedBox(width: 4),
+                Text(
+                  _suggestions[i],
+                  style: AppTextStyle.caption.copyWith(
+                    fontSize: 12,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -184,212 +463,71 @@ class _AiTabPageState extends State<AiTabPage> {
   }
 
   Widget _inputBar(AppLocalizations l) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-      decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.divider, width: 0.5))),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
-        GestureDetector(
-          onTap: () => _toast('AI 拍照识别需要相机权限'),
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: const BoxDecoration(
-                color: AppColors.primaryWash,
-                borderRadius: BorderRadius.all(Radius.circular(13))),
-            child: const Icon(Icons.photo_camera_outlined, size: 20, color: AppColors.primary),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: AppColors.divider)),
-            child: TextField(
-              controller: _input,
-              minLines: 1,
-              maxLines: 4,
-              textInputAction: TextInputAction.send,
-              cursorColor: AppColors.primary,
-              style: AppTextStyle.bodyMedium,
-              onSubmitted: _send,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(vertical: 11),
-                hintText: l.aiInputHint,
-                hintStyle: AppTextStyle.bodyMedium.copyWith(color: AppColors.textHint)),
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        GestureDetector(
-          onTap: _hasText ? () => _send(_input.text) : null,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: _hasText ? null : AppColors.divider,
-                gradient: _hasText
-                    ? const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: <Color>[AppColors.primaryLight, AppColors.primaryDeep])
-                    : null),
-            child: Icon(Icons.arrow_upward_rounded,
-                size: 21, color: _hasText ? Colors.white : AppColors.textHint),
-          ),
-        ),
-      ]),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l = AppLocalizations.of(context);
-    return SafeArea(
-      bottom: false,
-      child: Column(children: <Widget>[
-        _header(l),
-        const Divider(height: 0.5, thickness: 0.5, color: AppColors.divider),
-        Expanded(child: _messageList()),
-        _suggestionBar(),
-        const SizedBox(height: 8),
-        _inputBar(l),
-      ]),
-    );
-  }
-}
-
-enum _Kind { user, ai, thinking }
-
-class _Msg {
-  const _Msg(this.id, this.kind, {this.text = ''});
-
-  final int id;
-  final _Kind kind;
-  final String text;
-}
-
-/// 气泡：AI 带头像 + 左下小圆角；用户主色渐变 + 右下小圆角。
-class _Bubble extends StatelessWidget {
-  const _Bubble({required this.fromUser, this.text = '', this.child});
-
-  final bool fromUser;
-  final String text;
-  final Widget? child;
-
-  static const Radius _lg = Radius.circular(16);
-  static const Radius _sm = Radius.circular(4);
-
-  BorderRadius get _radius => BorderRadius.only(
-        topLeft: _lg,
-        topRight: _lg,
-        bottomLeft: fromUser ? _lg : _sm,
-        bottomRight: fromUser ? _sm : _lg,
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final TextStyle style = AppTextStyle.bodyMedium
-        .copyWith(color: fromUser ? Colors.white : AppColors.textPrimary, height: 1.5);
-    final Widget body = Container(
-      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.74),
-      padding: EdgeInsets.symmetric(
-          horizontal: child != null ? 14 : 13, vertical: child != null ? 12 : 10),
-      decoration: BoxDecoration(
-        color: fromUser ? null : AppColors.primaryWash,
-        gradient: fromUser
-            ? const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: <Color>[AppColors.primary, AppColors.primaryDeep])
-            : null,
-        borderRadius: _radius,
-      ),
-      child: child ?? Text.rich(TextSpan(children: _lite(text, style))),
-    );
-
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        mainAxisAlignment: fromUser ? MainAxisAlignment.end : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          if (!fromUser)
-            Container(
-              width: 26, height: 26,
-              margin: const EdgeInsets.only(top: 2, right: 8),
-              padding: const EdgeInsets.all(4),
-              decoration: const BoxDecoration(color: AppColors.primaryWash, shape: BoxShape.circle),
-              child: Image.asset('assets/images/3.0x/ai_icon_green_24.png', fit: BoxFit.contain),
-            ),
-          Flexible(child: body),
-        ],
+      padding: EdgeInsets.fromLTRB(
+        14,
+        8,
+        14,
+        10 + MediaQuery.of(context).padding.bottom * 0,
       ),
-    );
-  }
-
-  /// 极简 markdown：仅识别 `**加粗**`，其余按纯文本（含换行）输出
-  List<TextSpan> _lite(String src, TextStyle base) {
-    final List<String> parts = src.split('**');
-    return <TextSpan>[
-      for (int i = 0; i < parts.length; i++)
-        if (parts[i].isNotEmpty)
-          TextSpan(
-            text: parts[i],
-            style: i.isOdd ? base.copyWith(fontWeight: FontWeight.w700) : base,
-          ),
-    ];
-  }
-}
-
-/// 「正在思考…」三个上下跳动的圆点（900ms 一轮）
-class _TypingDots extends StatefulWidget {
-  const _TypingDots();
-
-  @override
-  State<_TypingDots> createState() => _TypingDotsState();
-}
-
-class _TypingDotsState extends State<_TypingDots>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 900))..repeat();
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (BuildContext context, Widget? _) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List<Widget>.generate(3, (int i) {
-          final double phase = (_ctrl.value + i * 0.17) % 1.0;
-          final double t = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 3),
-            child: Transform.translate(
-              offset: Offset(0, -4 * t),
-              child: Container(
-                width: 7, height: 7,
-                decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.4 + 0.6 * t),
-                    shape: BoxShape.circle)),
+      child: Row(
+        children: <Widget>[
+          GestureDetector(
+            onTap: () => _toast('AI 拍照识别需要内置模型，本地版暂未打包模型文件'),
+            child: Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.primaryWash,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: const Icon(Icons.photo_camera_outlined,
+                  size: 18, color: AppColors.primaryDeep),
             ),
-          );
-        }),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F6F5),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: TextField(
+                controller: _input,
+                style: AppTextStyle.bodyMedium,
+                textInputAction: TextInputAction.send,
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  hintText: l.aiInputHint,
+                  hintStyle: AppTextStyle.bodyMedium
+                      .copyWith(color: AppColors.textHint),
+                ),
+                onSubmitted: _send,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () => _send(_input.text),
+            child: Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: <Color>[AppColors.primary, AppColors.primaryDeep],
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.arrow_upward,
+                  size: 19, color: Colors.white),
+            ),
+          ),
+        ],
       ),
     );
   }
