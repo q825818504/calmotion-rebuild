@@ -1,0 +1,16 @@
+<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="camera_enhance_24dp_000000">
+<path id="&#229;&#189;&#162;&#231;&#138;&#182;" fill-rule="evenodd" clip-rule="evenodd" d="M7.49484 5.41667L9.45751 3.25H15.8925L17.8552 5.41667H21.255C22.4348 5.41667 23.4 6.39167 23.4 7.58333V20.5833C23.4 21.775 22.4348 22.75 21.255 22.75H4.09501C2.91526 22.75 1.95001 21.775 1.95001 20.5833V7.58333C1.95001 6.39167 2.91526 5.41667 4.09501 5.41667H7.49484ZM6.66251 14.0899C6.66251 17.4423 9.35611 20.1631 12.675 20.1631C15.9939 20.1631 18.6875 17.4423 18.6875 14.0899C18.6875 10.7375 15.9939 8.01667 12.675 8.01667C9.35611 8.01667 6.66251 10.7375 6.66251 14.0899Z" fill="url(#paint0_linear_1220_1367)"/>
+<path id="&#232;&#183;&#175;&#229;&#190;&#132;" d="M12.675 18.2L13.9953 15.2953L16.9 13.975L13.9953 12.6547L12.675 9.75L11.3547 12.6547L8.45001 13.975L11.3547 15.2953L12.675 18.2Z" fill="url(#paint1_linear_1220_1367)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_1220_1367" x1="1.95001" y1="8.125" x2="11.1324" y2="28.3262" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5CB370"/>
+<stop offset="1" stop-color="#A1E6B1"/>
+</linearGradient>
+<linearGradient id="paint1_linear_1220_1367" x1="8.45001" y1="11.8625" x2="12.675" y2="20.3125" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5CB370"/>
+<stop offset="1" stop-color="#86CE97"/>
+</linearGradient>
+</defs>
+</svg>

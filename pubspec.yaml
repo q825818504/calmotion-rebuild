@@ -1,0 +1,99 @@
+name: calmotion
+description: "CalMotion / 食卡卡 — 饮食热量 · 断食 · 身体健康管理客户端（逆向复刻工程）"
+publish_to: "none"
+version: 4.0.2+294
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+# 说明：原工程共引用 125 个 Dart 包（完整清单见 analysis/dart_packages.json）。
+# 此处保留复刻运行所需的核心子集，其余按需解锁。
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # 状态管理（原工程：provider）
+  provider: ^6.1.2
+
+  # 网络（原工程：dio + http）
+  dio: ^5.7.0
+  http: ^1.2.2
+
+  # 存储（原工程：shared_preferences + sqflite）
+  shared_preferences: ^2.3.2
+
+  # 工具（原工程同名依赖）
+  intl: ^0.20.3
+  crypto: ^3.0.5
+  uuid: ^4.5.1
+  path: ^1.9.0
+  path_provider: ^2.1.4
+  package_info_plus: ^8.1.1
+  device_info_plus: ^11.1.0
+  connectivity_plus: ^6.0.5
+  collection: ^1.18.0
+  meta: ^1.15.0
+
+  # UI（原工程同名依赖）
+  flutter_svg: ^2.0.10
+  cached_network_image: ^3.4.1
+  lottie: ^3.1.2
+  flutter_spinkit: ^5.2.1
+  pull_to_refresh: ^2.0.0
+  flutter_slidable: ^3.1.1
+  modal_bottom_sheet: ^2.1.2
+  dotted_border: ^2.1.0
+  dropdown_button2: ^2.3.9
+  expandable_text: ^2.3.0
+  photo_view: ^0.15.0
+  url_launcher: ^6.3.1
+
+  # 媒体（原工程同名依赖）
+  image_picker: ^1.1.2
+  permission_handler: ^11.3.1
+  local_auth: ^2.3.0
+  video_player: ^2.9.2
+  webview_flutter: ^4.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/images/3.0x/
+    - assets/images/3.0x/badge/
+    - assets/images/3.0x/personal/
+    - assets/images/lottie/
+    - assets/images/svg/
+    - assets/images/mp4/
+
+  fonts:
+    - family: LXGW 975 Yuan SC
+      fonts:
+        - asset: assets/assets/fonts/LXGW975YuanSC-400W.ttf
+          weight: 400
+        - asset: assets/assets/fonts/LXGW975YuanSC-500W.ttf
+          weight: 500
+        - asset: assets/assets/fonts/LXGW975YuanSC-700W.ttf
+          weight: 600
+        - asset: assets/assets/fonts/LXGW975YuanSC-700W.ttf
+          weight: 700
+    - family: AlibabaHealth
+      fonts:
+        - asset: assets/assets/fonts/AlibabaHealthFont2.0CN-45R.ttf
+          weight: 400
+        - asset: assets/assets/fonts/AlibabaHealthFont2.0CN-45R.ttf
+          weight: 500
+        - asset: assets/assets/fonts/AlibabaHealthFont2.0CN-85B.ttf
+          weight: 600
+        - asset: assets/assets/fonts/AlibabaHealthFont2.0CN-85B.ttf
+          weight: 700

@@ -1,0 +1,149 @@
+# CalMotion / 食卡卡 · 逆向复刻工程
+
+> 对 Android 应用 **`com.jk.fitness`（食卡卡 / CalMotion v4.0.2，versionCode 294）** 的完整静态解构与 Flutter 重建工程。
+>
+> 原应用：**Flutter 3.x（Dart 3.13.4 AOT）** + 原生 Kotlin 组件（桌面小组件 / 推送 / 支付）。
+> 本仓库包含：**解构报告** + **协议还原** + **设计系统** + **可编译运行的 Flutter 复刻实现**。
+
+---
+
+## 1. 这是什么
+
+| 项目 | 说明 |
+|---|---|
+| 目标 APK | `base.apk`（128,559,897 bytes，`com.jk.fitness` 4.0.2 / 294） |
+| 技术栈 | Flutter AOT（`libapp.so`，arm64-v8a）+ Kotlin 原生层 |
+| 业务域 | 饮食热量记录 · 营养分析 · 间歇性断食 · 身体数据 · 智能体脂秤 · AI 健康助理 · 食谱 · 会员商城 |
+| 解构产物 | 540 个 Dart library 路径、154 个后端接口、376 个静态资源、3450 条中文文案、25 个原生类、完整品牌色板 |
+| 复刻产物 | `lib/` 下 20+ 个 Dart 源文件的重建实现，`flutter analyze` 零 error/warning，可编译 |
+
+---
+
+## 2. 快速开始
+
+```bash
+# 依赖
+flutter --version          # 需要 Flutter >= 3.24（开发验证于 3.50.2 / Dart 3.14.2）
+
+flutter pub get
+dart analyze lib           # 期望：0 error / 0 warning
+
+# 运行（需 Android 设备或模拟器）
+flutter run
+
+# 打包
+flutter build apk --debug
+```
+
+> 首次 `pub get` 建议配置镜像：
+> ```bash
+> export PUB_HOSTED_URL=https://pub.flutter-io.cn
+> export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
+> ```
+
+### 已有实现（可直接看到界面）
+
+| 模块 | 路径 | 说明 |
+|---|---|---|
+| 启动页 | `lib/pages/page_splash.dart` | Logo 动效 + 登录态分流 |
+| 主容器 | `lib/pages/page_home.dart` | 5 个一级页签 + 中间抬起 AI 按钮 |
+| 首页（记录） | `lib/pages/hot/frag_hot.dart` | 热量表盘 / 三大营养素 / 三餐 / 运动 / 饮水 |
+| 食谱 | `lib/pages/recipe/FragRecipe.dart` | 推荐 / 我的 / AI 定制 三段式 |
+| AI 助理 | `lib/pages/ai/AITab.dart` | 对话流 + 推荐问 + 输入条 |
+| 断食 | `lib/pages/abrosia/frag_fasting.dart` | 计时圆环 + 计划切换 + 记录 |
+| 我的 | `lib/pages/me/frag_me.dart` | 用户卡 / VIP / 功能宫格 |
+| 登录 | `lib/pages/me/page_phone_login.dart` | 手机号 + 验证码 + 三方登录 |
+
+---
+
+## 3. 解构方法论
+
+原应用把 **全部业务逻辑编译进 Dart AOT 快照**（`libapp.so`），没有可读 Dart 源码，因此采用分层取证：
+
+| 层 | 手段 | 产出 |
+|---|---|---|
+| 清单层 | 自写 AXML 解析（androguard） | `AndroidManifest.xml` 明文（33 KB）、组件树、权限、scheme |
+| 原生层 | 自写 DEX 类表解析器 | 25 个 `com.jk.fitness` 类、8 个桌面小组件 Provider |
+| Dart 层 | 自写 `libapp.so` 字符串提取（ASCII + UTF-16LE 双相位 + 字体字集白名单过滤） | 71,671 条 ASCII 串、3,450 条高置信中文文案、540 条 `package:fitness/**` library 路径、125 个 Dart 依赖包 |
+| 协议层 | 从字符串表还原 `fitnessApi/<method>` 命名空间 | **154 个后端接口** |
+| 资源层 | `flutter_assets` 全量导出 + `FontManifest.json` + SVG `fill` 采样 + PNG 主色统计 | 376 个资源、精确色板、字体族 |
+| 引擎层 | `libflutter.so` `.rodata` 解析 | Dart 3.13.4 (stable)、snapshot hash、编译 flags |
+
+**关键取证数据**（全部可复核）：
+
+```
+Dart version : 3.13.4 (stable) (Tue Sep 15 01:01:15 2026 -0700) on "android_arm64"
+Snapshot hash: 0451907c2eaa8467e848c0067bfe8ed4
+Flags        : product no-asan no-msan no-tsan no-shared_data no-code_comments
+               no-dwarf_stack_traces arm64 android compressed-pointers
+源码构建路径 : /Users/xulinggang/AndroidStudioProjects/self/fitness_cnAndroid/fitness/
+```
+
+> 尝试过的深度路线：`blutter`（Dart AOT → 反汇编）。该工具需按快照版本重编译 Dart VM，在 **Dart 3.13.4** 上编译失败（ninja 在 `runtime/vm/*` 报错），已在 `docs/06-toolchain.md` 记录失败点与补丁；因此改用「快照字符串 + 结构符号 + 资源语义」的静态重建路线。
+
+---
+
+## 4. 仓库结构
+
+```
+.
+├── docs/                     # 解构与还原文档
+│   ├── 01-reverse-engineering.md
+│   ├── 02-architecture.md
+│   ├── 03-api-protocol.md
+│   ├── 04-data-models.md
+│   ├── 05-design-system.md
+│   └── analysis/             # 原始提取数据（可复核）
+│       ├── AndroidManifest.xml
+│       ├── api_endpoints.txt
+│       ├── dart_packages.json
+│       ├── flutter_assets_list.json
+│       ├── cjk_clean.txt
+│       ├── dex_own_classes.txt
+│       └── libapp_strings_ascii.txt
+├── lib/
+│   ├── bean/                 # 数据模型
+│   ├── constant/             # 色板 / 文案样式 / 常量 / 接口路径
+│   ├── l10n/                 # zh / en / ja / ko
+│   ├── network/              # Dio 封装 + 拦截器 + 统一响应
+│   ├── pages/                # 页面
+│   ├── view_model/           # provider 状态管理
+│   └── widget/               # 通用组件（热量环 / 卡片 / 按钮）
+├── assets/                   # 原应用资源（图片 / 字体 / lottie / svg / mp4 / shader）
+├── android/                  # 原生壳
+└── pubspec.yaml
+```
+
+---
+
+## 5. 设计系统（逆向得到的真实值）
+
+品牌主色 **`#5CB370`** —— 来自 12 个 SVG 的 `fill` 属性交叉验证。
+
+| Token | 值 | 来源 |
+|---|---|---|
+| primary | `#5CB370` | SVG × 12 |
+| primaryDeep | `#36AE52` | SVG × 3 |
+| textPrimary | `#4F4F4F` | SVG × 14 |
+| textSecondary | `#797979` | SVG × 11 |
+| textHint | `#A0A0A0` | SVG × 11 |
+| divider | `#EEEEEE` | SVG × 4 |
+| VIP 金 | `#F3C200` / `#FFD328` | `sign_btn.png` 采样 |
+| 碳水 / 蛋白 / 脂肪 | `#F2C14E` / `#6CAAF2` / `#F2966C` | 营养素图表 |
+| 字体 | `LXGW 975 Yuan SC`（400/500/700）+ `AlibabaHealth`（45R/85B） | `FontManifest.json` |
+
+---
+
+## 6. 合规声明
+
+- 本仓库为**技术研究与学习**用途的兼容性复现，不含原应用任何私有密钥、证书或可运行的原版二进制。
+- `com.jk.fitness` 的名称、商标、美术资源与业务数据权利归原权利人所有。若要公开分发，请**自行替换**品牌名、Logo、字体与图片资源，或取得授权。
+- 引用本仓库代码产生的任何后果由使用者自行承担。
+
+---
+
+## 7. 致谢
+
+- [Androguard](https://github.com/androguard/androguard) — AXML / ARSC 解析
+- [blutter](https://github.com/worawit/blutter) — Dart AOT 逆向思路参考
+- [fontTools](https://github.com/fonttools/fonttools) — 字体 cmap 字符集取证

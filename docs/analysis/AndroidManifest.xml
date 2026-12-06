@@ -1,0 +1,313 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionCode="294" android:versionName="4.0.2" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" package="com.jk.fitness" platformBuildVersionCode="36" platformBuildVersionName="16">
+  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+  <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+  <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+  <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+  <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
+  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="30"/>
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
+  <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="0x00010000"/>
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" android:usesPermissionFlags="0x00010000"/>
+  <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" android:usesPermissionFlags="0x00010000"/>
+  <queries>
+    <package android:name="com.taobao.taobao"/>
+    <intent>
+      <action android:name="android.intent.action.SENDTO"/>
+      <data android:scheme="mailto"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="taobao"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="tbopen"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="https"/>
+    </intent>
+    <package android:name="com.tencent.mobileqq"/>
+    <package android:name="com.tencent.tim"/>
+    <package android:name="com.tencent.qqlite"/>
+    <package android:name="com.tencent.mm"/>
+    <package android:name="com.facebook.katana"/>
+    <intent>
+      <action android:name="*"/>
+      <data android:scheme="tbopen"/>
+    </intent>
+    <package android:name="com.eg.android.AlipayGphone"/>
+    <package android:name="com.eg.android.AlipayGphoneRC"/>
+    <package android:name="hk.alipay.wallet"/>
+    <package android:name="com.ss.android.ugc.aweme"/>
+    <package android:name="com.ss.android.ugc.aweme.lite"/>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <category android:name="android.intent.category.BROWSABLE"/>
+      <data android:scheme="https"/>
+    </intent>
+  </queries>
+  <uses-feature android:name="android.hardware.camera.any"/>
+  <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <uses-permission android:name="android.permission.USE_FINGERPRINT"/>
+  <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
+  <permission android:name="com.jk.fitness.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="0x00000002"/>
+  <uses-permission android:name="com.jk.fitness.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+  <supports-screens android:anyDensity="true" android:smallScreens="true" android:normalScreens="true" android:largeScreens="true" android:resizeable="true"/>
+  <uses-permission android:name="com.asus.msa.SupplementaryDID.ACCESS"/>
+  <uses-permission android:name="com.jk.fitness.openadsdk.permission.TT_PANGOLIN"/>
+  <permission android:name="com.jk.fitness.openadsdk.permission.TT_PANGOLIN" android:protectionLevel="0x00000002"/>
+  <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+  <uses-permission android:name="freemme.permission.msa"/>
+  <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"/>
+  <application android:label="@7F11001C" android:icon="@7F0E0000" android:name="com.jk.fitness.App" android:allowBackup="true" android:hardwareAccelerated="true" android:supportsRtl="true" android:extractNativeLibs="true" android:usesCleartextTraffic="true" android:appComponentFactory="androidx.core.app.CoreComponentFactory">
+    <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="@7F11006D"/>
+    <meta-data android:name="com.facebook.sdk.ClientToken" android:value="@7F11006E"/>
+    <activity android:theme="@7F120314" android:label="@7F11001C" android:name="com.facebook.FacebookActivity" android:configChanges="0x000005B0"/>
+    <activity android:name="com.facebook.CustomTabActivity" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="@7F110077"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="fbconnect" android:host="cct.com.jk.fitness"/>
+      </intent-filter>
+    </activity>
+    <activity android:theme="@7F1200F7" android:name="com.jk.fitness.MainActivity" android:exported="true" android:launchMode="1" android:screenOrientation="1" android:configChanges="0x40003FB4" android:windowSoftInputMode="0x00000010" android:hardwareAccelerated="true">
+      <meta-data android:name="io.flutter.embedding.android.NormalTheme" android:resource="@7F120103"/>
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <activity android:theme="@7F1201D5" android:name="com.yalantis.ucrop.UCropActivity" android:screenOrientation="1"/>
+    <meta-data android:name="flutterEmbedding" android:value="2"/>
+    <receiver android:label="今日饮食热量" android:name="com.jk.fitness.widget.TodayWidgetSmallProvider" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@7F140010"/>
+    </receiver>
+    <receiver android:label="今日饮食分析" android:name="com.jk.fitness.widget.TodayWidgetMediumProvider" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@7F14000F"/>
+    </receiver>
+    <receiver android:label="快捷饮食记录" android:name="com.jk.fitness.widget.AddCalorieProvider" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@7F140000"/>
+    </receiver>
+    <receiver android:label="热量热力图" android:name="com.jk.fitness.widget.CalorieMapProvider" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@7F140002"/>
+    </receiver>
+    <service android:name="com.jk.fitness.widget.CalorieMapService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false"/>
+    <receiver android:label="运动热力图" android:name="com.jk.fitness.widget.SportMapProvider" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@7F140008"/>
+    </receiver>
+    <service android:name="com.jk.fitness.widget.SportMapService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false"/>
+    <receiver android:label="断食器" android:name="com.jk.fitness.widget.FastingWidgetSmallProvider" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@7F140003"/>
+    </receiver>
+    <receiver android:label="快捷喝水记录" android:name="com.jk.fitness.widget.AddWaterProvider" android:exported="false">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@7F140001"/>
+    </receiver>
+    <service android:name="com.google.firebase.components.ComponentDiscoveryService" android:exported="false" android:directBootAware="true">
+      <meta-data android:name="com.google.firebase.components:io.flutter.plugins.firebase.core.FlutterFirebaseCoreRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+      <meta-data android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>
+    </service>
+    <provider android:name="io.flutter.plugins.imagepicker.ImagePickerFileProvider" android:exported="false" android:authorities="com.jk.fitness.flutter.image_provider" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@7F140005"/>
+    </provider>
+    <service android:name="com.google.android.gms.metadata.ModuleDependencies" android:enabled="false" android:exported="false">
+      <intent-filter>
+        <action android:name="com.google.android.gms.metadata.MODULE_DEPENDENCIES"/>
+      </intent-filter>
+      <meta-data android:name="photopicker_activity:0:required" android:value=""/>
+    </service>
+    <activity android:theme="@7F120104" android:name="com.mobile.auth.gatewayauth.LoginAuthActivity" android:exported="false" android:launchMode="1" android:screenOrientation="3" android:configChanges="0x000004A0"/>
+    <activity android:theme="@7F120104" android:name="com.mobile.auth.gatewayauth.activity.AuthWebVeiwActivity" android:exported="false" android:launchMode="1" android:screenOrientation="3" android:configChanges="0x000004A0"/>
+    <activity android:theme="@7F120105" android:name="com.mobile.auth.gatewayauth.PrivacyDialogActivity" android:exported="false" android:launchMode="1" android:screenOrientation="3" android:configChanges="0x000004A0"/>
+    <uses-library android:name="org.apache.http.legacy" android:required="false"/>
+    <activity android:name="com.tencent.tauth.AuthActivity" android:exported="true" android:launchMode="2" android:noHistory="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="tencent102054573"/>
+      </intent-filter>
+    </activity>
+    <activity android:theme="@android:01030010" android:name="com.tencent.connect.common.AssistActivity" android:screenOrientation="3" android:configChanges="0x000000A0"/>
+    <provider android:name="io.github.v7lin.tencent_kit.TencentKitFileProvider" android:exported="false" android:authorities="com.jk.fitness.tencent_kit.TencentKitFileProvider" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@7F14000E"/>
+    </provider>
+    <activity android:theme="@android:01030007" android:name="io.flutter.plugins.urllauncher.WebViewActivity" android:exported="false"/>
+    <activity android:theme="@7F120323" android:name="io.github.v7lin.wechat_kit.WechatCallbackActivity" android:exported="true" android:taskAffinity="com.jk.fitness" android:launchMode="2"/>
+    <activity-alias android:theme="@7F120323" android:name="com.jk.fitness.wxapi.WXEntryActivity" android:exported="true" android:taskAffinity="com.jk.fitness" android:launchMode="2" android:targetActivity="io.github.v7lin.wechat_kit.WechatCallbackActivity"/>
+    <activity-alias android:theme="@7F120323" android:name="com.jk.fitness.wxapi.WXPayEntryActivity" android:exported="true" android:taskAffinity="com.jk.fitness" android:launchMode="2" android:targetActivity="io.github.v7lin.wechat_kit.WechatCallbackActivity"/>
+    <provider android:name="io.github.v7lin.wechat_kit.WechatFileProvider" android:exported="false" android:authorities="com.jk.fitness.wechat_kit.WechatFileProvider" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@7F140011"/>
+    </provider>
+    <service android:name="androidx.camera.core.impl.MetadataHolderService" android:enabled="false" android:exported="false">
+      <meta-data android:name="androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER" android:value="androidx.camera.camera2.Camera2Config$DefaultProvider"/>
+    </service>
+    <provider android:name="com.bytedance.sdk.openadsdk.TTFileProvider" android:exported="false" android:authorities="com.jk.fitness.TTFileProvider" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@7F140004"/>
+    </provider>
+    <activity android:name="com.facebook.CustomTabMainActivity"/>
+    <activity android:theme="@android:01030010" android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity" android:exported="false" android:excludeFromRecents="true"/>
+    <service android:name="com.google.android.gms.auth.api.signin.RevocationBoundService" android:permission="com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION" android:exported="true" android:visibleToInstantApps="true"/>
+    <provider android:name="com.google.firebase.provider.FirebaseInitProvider" android:exported="false" android:authorities="com.jk.fitness.firebaseinitprovider" android:initOrder="100" android:directBootAware="true"/>
+    <activity android:theme="@android:01030010" android:name="com.google.android.gms.common.api.GoogleApiActivity" android:exported="false"/>
+    <provider android:name="androidx.startup.InitializationProvider" android:exported="false" android:authorities="com.jk.fitness.androidx-startup">
+      <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup"/>
+      <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup"/>
+      <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup"/>
+    </provider>
+    <provider android:name="com.facebook.internal.FacebookInitProvider" android:exported="false" android:authorities="com.jk.fitness.FacebookInitProvider"/>
+    <receiver android:name="com.facebook.CurrentAccessTokenExpirationBroadcastReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="com.facebook.sdk.ACTION_CURRENT_ACCESS_TOKEN_CHANGED"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name="com.facebook.AuthenticationTokenManager$CurrentAuthenticationTokenChangedBroadcastReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="com.facebook.sdk.ACTION_CURRENT_AUTHENTICATION_TOKEN_CHANGED"/>
+      </intent-filter>
+    </receiver>
+    <uses-library android:name="androidx.window.extensions" android:required="false"/>
+    <uses-library android:name="androidx.window.sidecar" android:required="false"/>
+    <meta-data android:name="com.google.android.gms.version" android:value="@7F0A0008"/>
+    <receiver android:name="androidx.profileinstaller.ProfileInstallReceiver" android:permission="android.permission.DUMP" android:enabled="true" android:exported="true" android:directBootAware="false">
+      <intent-filter>
+        <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="androidx.profileinstaller.action.SKIP_FILE"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="androidx.profileinstaller.action.SAVE_PROFILE"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION"/>
+      </intent-filter>
+    </receiver>
+    <activity android:theme="@android:01030006" android:name="com.alipay.sdk.app.H5PayActivity" android:exported="false" android:configChanges="0x40003DF4"/>
+    <activity android:theme="@android:01030006" android:name="com.alipay.sdk.app.H5AuthActivity" android:exported="false" android:configChanges="0x40003DF4"/>
+    <activity android:theme="@android:01030010" android:name="com.alipay.sdk.app.PayResultActivity" android:exported="true" android:launchMode="3" android:configChanges="0x40003DF4"/>
+    <activity android:theme="@android:01030010" android:name="com.alipay.sdk.app.AlipayResultActivity" android:exported="true" android:launchMode="2" android:configChanges="0x40003DF4"/>
+    <activity android:name="com.alipay.sdk.app.H5OpenAuthActivity" android:exported="false" android:screenOrientation="3" android:configChanges="0x40003DF4" android:windowSoftInputMode="0x00000012"/>
+    <activity android:theme="@android:01030010" android:name="com.alipay.sdk.app.APayEntranceActivity" android:exported="false" android:configChanges="0x40003DF4"/>
+    <receiver android:name="com.byazt.lp.Collector" android:enabled="true" android:exported="false"/>
+    <activity android:theme="@android:01030010" android:name="com.ss.android.downloadlib.activity.TTDelegateActivity" android:exported="false" android:launchMode="2"/>
+    <activity android:theme="@android:01030010" android:name="com.byazt.fl.JumpKllkActivity" android:exported="false" android:launchMode="2"/>
+    <receiver android:name="com.byazt.wa.DownloadReceiver" android:exported="false"/>
+    <activity android:name="com.ss.android.socialbase.appdownloader.view.DownloadHandleNotificationActivity" android:exported="false" android:launchMode="2"/>
+    <service android:name="com.byazt.n.DownloadHandlerService" android:exported="false" android:stopWithTask="true"/>
+    <activity android:theme="@android:0103000B" android:name="com.ss.android.socialbase.appdownloader.view.DownloadTaskDeleteActivity" android:exported="false" android:launchMode="2"/>
+    <activity android:theme="@android:0103000B" android:name="com.byazt.v.JumpUnknownSourceActivity" android:exported="false" android:launchMode="2"/>
+    <service android:name="com.byazt.n.RetryJobSchedulerService" android:permission="android.permission.BIND_JOB_SERVICE" android:enabled="true" android:exported="false" android:stopWithTask="true"/>
+    <service android:name="com.byazt.l.DownloadNotificationService" android:exported="false" android:stopWithTask="true"/>
+    <service android:name="com.byazt.a.CSJDownloadService" android:exported="false" android:stopWithTask="true"/>
+    <service android:name="com.byazt.i.DownloadHandleService" android:exported="false" android:stopWithTask="true"/>
+    <service android:name="com.byazt.a.SqlDownloadCacheService" android:exported="false" android:stopWithTask="true"/>
+    <service android:name="com.byazt.a.CSJIndependentProcessDownloadService" android:exported="false" android:process=":downloader" android:stopWithTask="true">
+      <intent-filter>
+        <action android:name="com.ss.android.socialbase.downloader.remote"/>
+      </intent-filter>
+    </service>
+    <activity android:name="com.bytedance.sdk.openadsdk.core.activity.base.TTNativePageActivity" android:exported="false" android:launchMode="0" android:configChanges="0x000004A0" android:windowSoftInputMode="0x00000002"/>
+    <activity android:name="com.bytedance.sdk.openadsdk.core.activity.base.TTWebPageActivity" android:exported="false" android:launchMode="0" android:configChanges="0x000004A0" android:windowSoftInputMode="0x00000002"/>
+    <activity android:theme="@android:01030010" android:name="com.bytedance.sdk.openadsdk.core.activity.base.TTSevenScreenWebPageActivity" android:exported="false" android:launchMode="0" android:configChanges="0x000004A0" android:windowSoftInputMode="0x00000002"/>
+    <activity android:name="com.bytedance.sdk.openadsdk.core.activity.base.TTVideoWebPageActivity" android:exported="false" android:launchMode="0" android:configChanges="0x000004A0" android:windowSoftInputMode="0x00000002"/>
+    <activity android:name="com.bytedance.sdk.openadsdk.core.activity.base.TTVideoScrollWebPageActivity" android:exported="false" android:launchMode="0" android:configChanges="0x000004A0" android:windowSoftInputMode="0x00000002"/>
+    <activity android:theme="@android:01030010" android:name="com.bytedance.sdk.openadsdk.core.activity.base.TTDelegateActivity" android:exported="false" android:launchMode="0"/>
+    <activity android:name="com.bytedance.sdk.openadsdk.core.component.reward.activity.TTRewardVideoActivity" android:exported="false" android:launchMode="0" android:screenOrientation="1" android:configChanges="0x000004A0"/>
+    <activity android:name="com.bytedance.sdk.openadsdk.core.component.reward.activity.TTFullScreenVideoActivity" android:exported="false" android:launchMode="0" android:screenOrientation="1" android:configChanges="0x000004A0"/>
+    <activity android:name="com.bytedance.sdk.openadsdk.core.component.reward.activity.TTRewardVideoLandscapeActivity" android:exported="false" android:launchMode="0" android:screenOrientation="0" android:configChanges="0x000004A0"/>
+    <activity android:name="com.bytedance.sdk.openadsdk.core.component.reward.activity.TTFullScreenVideoLandscapeActivity" android:exported="false" android:launchMode="0" android:screenOrientation="0" android:configChanges="0x000004A0"/>
+    <service android:name="com.byazt.xx.BinderPoolService" android:exported="false"/>
+    <activity android:theme="@android:01030006" android:name="com.byazt.ff.Stub_Standard_Activity" android:exported="false" android:launchMode="0" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:theme="@android:01030006" android:name="com.byazt.ff.Stub_Standard_Portrait_Activity" android:exported="false" android:launchMode="0" android:screenOrientation="1" android:configChanges="0x000006E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:theme="@android:0103000F" android:name="com.byazt.ff.Stub_Standard_Activity_T" android:exported="false" android:launchMode="0" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:theme="@android:01030006" android:name="com.byazt.ff.Stub_Standard_Landscape_Activity" android:exported="false" android:launchMode="0" android:screenOrientation="0" android:configChanges="0x000006E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:theme="@android:01030006" android:name="com.byazt.ff.Stub_Activity" android:exported="false" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:theme="@android:0103000F" android:name="com.byazt.ff.Stub_SingleTask_Activity_T" android:exported="false" android:launchMode="2" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byazt.ff.Stub_SingleTask_Activity" android:exported="false" android:launchMode="2" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <provider android:name="com.byazt.hh.DownloaderServerManager" android:exported="false" android:process=":downloader" android:authorities="com.jk.fitness.pangle.servermanager.downloader.com.bytedance.sdk.openadsdk.adhost"/>
+    <provider android:name="com.byazt.hh.MainServerManager" android:exported="false" android:authorities="com.jk.fitness.pangle.servermanager.main"/>
+    <provider android:name="com.byazt.yx.TTMultiProvider" android:exported="false" android:authorities="com.jk.fitness.TTMultiProvider"/>
+    <service android:name="com.byazt.uag.ApiDownloadHandlerService" android:exported="false" android:stopWithTask="true"/>
+    <activity android:name="com.byazt.uag.ApiDownloadHandleNotificationActivity" android:exported="false" android:launchMode="2"/>
+    <provider android:name="com.byazt.ozr.MainServerManager" android:exported="false" android:authorities="com.jk.fitness.pangle.servermanager.main"/>
+    <provider android:name="com.byazt.hii.MainProcessProviderProxy" android:exported="false" android:authorities="com.jk.fitness.pangle.provider.proxy.main"/>
+    <provider android:name="com.byazt.yr.FileProvider" android:exported="false" android:authorities="com.jk.fitness.pangle.fileprovider" android:grantUriPermissions="true"/>
+    <activity android:name="com.bytedance.android.openliveplugin.stub.activity.DouyinAuthorizeActivityProxy" android:exported="true"/>
+    <activity android:name="com.bytedance.android.openliveplugin.stub.activity.DouyinAuthorizeActivityLiveProcessProxy" android:exported="true" android:process=":bytelive"/>
+    <provider android:name="com.bytedance.android.openliveplugin.process.server.LiveServerManager" android:exported="false" android:process=":bytelive" android:authorities="com.jk.fitness.bytedance.android.openliveplugin.process.server.LiveServerManager"/>
+    <activity android:theme="@android:0103000D" android:name="com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait" android:exported="false" android:screenOrientation="1" android:configChanges="0x000042A0"/>
+    <activity android:theme="@android:0103000D" android:name="com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait2" android:exported="false" android:screenOrientation="1" android:configChanges="0x000042A0"/>
+    <activity android:theme="@android:0103000D" android:name="com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait3" android:exported="false" android:screenOrientation="1" android:configChanges="0x000042A0"/>
+    <activity android:theme="@android:0103000D" android:name="com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait4" android:exported="false" android:screenOrientation="1" android:configChanges="0x000042A0"/>
+    <activity android:theme="@android:0103000D" android:name="com.bytedance.android.openliveplugin.stub.activity.StubActivity$Activity_Portrait5" android:exported="false" android:screenOrientation="1" android:configChanges="0x000042A0"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_singleTask4" android:exported="false" android:process=":bytelive" android:launchMode="2" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_singleTop3" android:exported="false" android:process=":bytelive" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_singleTop2" android:exported="false" android:process=":bytelive" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_singleTop5" android:exported="false" android:process=":bytelive" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_singleTop4" android:exported="false" android:process=":bytelive" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_standard" android:exported="false" android:process=":bytelive" android:launchMode="0" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_singleTop1" android:exported="false" android:process=":bytelive" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_singleTask1" android:exported="false" android:process=":bytelive" android:launchMode="2" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_singleTop6" android:exported="false" android:process=":bytelive" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_singleTask2" android:exported="false" android:process=":bytelive" android:launchMode="2" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_singleTask3" android:exported="false" android:process=":bytelive" android:launchMode="2" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_singleTask1" android:exported="false" android:launchMode="2" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_singleTask2" android:exported="false" android:launchMode="2" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_singleTask3" android:exported="false" android:launchMode="2" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_singleTask4" android:exported="false" android:launchMode="2" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_standard" android:exported="false" android:launchMode="0" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_singleTop1" android:exported="false" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_singleTop2" android:exported="false" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_singleInstance1" android:exported="false" android:launchMode="3" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_singleTop5" android:exported="false" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_singleTop6" android:exported="false" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_singleTop3" android:exported="false" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_main_singleTop4" android:exported="false" android:launchMode="1" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <activity android:name="com.byted.live.lite.Activity_bytelive_singleInstance1" android:exported="false" android:process=":bytelive" android:launchMode="3" android:configChanges="0x000004E0" android:windowSoftInputMode="0x00000012"/>
+    <provider android:name="com.byted.live.lite.ServerManager_bytelive" android:exported="false" android:process=":bytelive" android:authorities="com.jk.fitness.pangle.servermanager.bytelive.com.byted.live.lite"/>
+    <provider android:name="com.byted.live.lite.ServerManager_push" android:exported="false" android:process=":push" android:authorities="com.jk.fitness.pangle.servermanager.push.com.byted.live.lite"/>
+    <provider android:name="com.byted.live.lite.ServerManager_downloader" android:exported="false" android:process=":downloader" android:authorities="com.jk.fitness.pangle.servermanager.downloader.com.byted.live.lite"/>
+    <activity android:theme="@android:01030010" android:name="com.bytedance.msdk.api.activity.TTDelegateActivity" android:exported="false"/>
+    <activity android:theme="@android:01030010" android:name="com.bytedance.msdk.api.activity.TTTransparentActivity" android:exported="false" android:configChanges="0x00000490"/>
+  </application>
+</manifest>
