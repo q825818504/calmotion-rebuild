@@ -11,6 +11,7 @@ import '../../view_model/hot_model.dart';
 import '../../widget/app_card.dart';
 import '../../widget/calorie_ring.dart';
 import '../food/page_food_list.dart';
+import 'food_sport/food_record/sport_recod_dialog.dart';
 import 'page_nutrition_analyse.dart';
 import 'report/page_report.dart';
 
@@ -650,7 +651,8 @@ class _SportSection extends StatelessWidget {
           SectionTitle(
             title: '运动记录',
             icon: Icons.directions_run,
-            action: '${total.toStringAsFixed(0)} kcal',
+            action: total > 0 ? '${total.toStringAsFixed(0)} kcal · 添加' : '添加',
+            onAction: () => showSportRecordDialog(context),
           ),
           const SizedBox(height: 6),
           if (data.sportList.isEmpty)

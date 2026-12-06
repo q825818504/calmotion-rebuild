@@ -106,6 +106,11 @@ class LocalRepository {
     final String dk = dateKey(day);
     final List<Map<String, dynamic>> list = _s.readList(_diary, dk)
       ..removeWhere((Map<String, dynamic> e) => e.intOf('id') == id);
+    if (list.isEmpty) {
+      // 当天已无记录：连同键一起清掉，避免 recordedDates 虚高
+      await _s.remove(_diary, dk);
+      return;
+    }
     await _s.writeList(_diary, list, dk);
   }
 
@@ -136,11 +141,17 @@ class LocalRepository {
   }
 
   /// 有记录的全部日期（倒序）
+  ///
+  /// 直接由 `diary.*` 键推导，而不是读 `meta.dates` 索引 ——
+  /// 索引会因删除/恢复备份而与实际数据不一致。
   List<String> recordedDates() {
-    final List<String> dates = _s.readList(_meta, 'dates')
-        .map((Map<String, dynamic> e) => (e['d'] ?? '').toString())
-        .where((String s) => s.isNotEmpty)
-        .toList();
+    const int prefixLen = 6; // 'diary.'
+    final List<String> dates = <String>[];
+    for (final String k in _s.keys) {
+      if (k.startsWith('diary.') && k.length > prefixLen) {
+        dates.add(k.substring(prefixLen));
+      }
+    }
     dates.sort((String a, String b) => b.compareTo(a));
     return dates;
   }
