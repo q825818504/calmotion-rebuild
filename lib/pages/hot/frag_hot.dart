@@ -398,7 +398,7 @@ class _MealSection extends StatelessWidget {
             icon: Icons.restaurant_outlined,
             action: data.foodList.isEmpty
                 ? null
-                : '${data.foodList.length} 项 · 长按可删',
+                : '${data.foodList.length} 项 · 长按可编辑',
           ),
           const SizedBox(height: 6),
           for (final _PeriodSpec p in _periods) ...<Widget>[
@@ -407,6 +407,8 @@ class _MealSection extends StatelessWidget {
               items: data.byPeriod(p.type),
               total: data.sumPeriod(p.type),
               onDelete: (DiaryItem item) => model.deleteRecord(item.id),
+              onEdit: (DiaryItem item, double v) =>
+                  model.updateRecordHeft(item, v),
               onAdd: () async {
                 model.selectPeriod(p.type);
                 final bool? changed = await Navigator.of(context).push<bool>(
@@ -442,6 +444,7 @@ class _MealRow extends StatelessWidget {
     required this.total,
     required this.onAdd,
     required this.onDelete,
+    required this.onEdit,
   });
 
   final _PeriodSpec spec;
@@ -449,6 +452,7 @@ class _MealRow extends StatelessWidget {
   final double total;
   final VoidCallback onAdd;
   final void Function(DiaryItem) onDelete;
+  final void Function(DiaryItem, double) onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -515,6 +519,7 @@ class _MealRow extends StatelessWidget {
                   _FoodTile(
                     item: item,
                     onDelete: () => onDelete(item),
+                    onEdit: (double v) => onEdit(item, v),
                   ),
               ],
             ),
@@ -525,12 +530,126 @@ class _MealRow extends StatelessWidget {
 }
 
 class _FoodTile extends StatelessWidget {
-  const _FoodTile({required this.item, this.onDelete});
+  const _FoodTile({required this.item, this.onDelete, this.onEdit});
 
   final DiaryItem item;
   final VoidCallback? onDelete;
+  final void Function(double heft)? onEdit;
 
-  Future<void> _confirm(BuildContext context) async {
+  /// 长按菜单：编辑份量 / 删除
+  Future<void> _showActions(BuildContext context) async {
+    final String? action = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (BuildContext c) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Text(item.displayName, style: AppTextStyle.titleSmall),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              dense: true,
+              leading: const Icon(Icons.edit_outlined,
+                  size: 18, color: AppColors.primary),
+              title: Text('修改份量', style: AppTextStyle.bodyMedium),
+              subtitle: Text(item.amountText,
+                  style: AppTextStyle.caption.copyWith(fontSize: 10)),
+              onTap: () => Navigator.of(c).pop('edit'),
+            ),
+            ListTile(
+              dense: true,
+              leading: const Icon(Icons.delete_outline,
+                  size: 18, color: AppColors.error),
+              title: Text('删除这条记录',
+                  style: AppTextStyle.bodyMedium
+                      .copyWith(color: AppColors.error)),
+              onTap: () => Navigator.of(c).pop('delete'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted) return;
+    if (action == 'edit') {
+      await _editHeft(context);
+    } else if (action == 'delete') {
+      await _confirmDelete(context);
+    }
+  }
+
+  Future<void> _editHeft(BuildContext context) async {
+    final TextEditingController ctrl = TextEditingController(
+      text: item.heft.toStringAsFixed(item.heft % 1 == 0 ? 0 : 1),
+    );
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: const Text('修改份量'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              '当前：${item.amountText} · '
+              '${item.calorie.toStringAsFixed(0)} kcal',
+              style: AppTextStyle.caption,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Container(
+                    height: 42,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF4F6F5),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: TextField(
+                      controller: ctrl,
+                      autofocus: true,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      style: AppTextStyle.bodyMedium,
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        border: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(item.heftUnit, style: AppTextStyle.caption),
+              ],
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('保存'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final double v = double.tryParse(ctrl.text.trim()) ?? item.heft;
+    if (v <= 0 || v == item.heft) return;
+    onEdit?.call(v);
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
     final bool? ok = await showDialog<bool>(
       context: context,
       builder: (BuildContext c) => AlertDialog(
@@ -555,7 +674,7 @@ class _FoodTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onLongPress: onDelete == null ? null : () => _confirm(context),
+      onLongPress: () => _showActions(context),
       behavior: HitTestBehavior.opaque,
       child: Padding(
       padding: const EdgeInsets.only(bottom: 8),

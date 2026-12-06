@@ -172,6 +172,37 @@ class HotModel extends BaseViewModel {
     await load(silent: true);
   }
 
+  /// 修改某条记录的份量：按比例缩放热量与三大营养素
+  Future<void> updateRecordHeft(DiaryItem item, double newHeft) async {
+    if (item.heft <= 0 || newHeft <= 0) return;
+    final double factor = newHeft / item.heft;
+    final DiaryItem next = DiaryItem(
+      id: item.id,
+      diaryId: item.diaryId,
+      foodId: item.foodId,
+      foodName: item.foodName,
+      foodPic: item.foodPic,
+      brand: item.brand,
+      periodType: item.periodType,
+      calorie: item.calorie * factor,
+      carbohydrate: item.carbohydrate * factor,
+      protein: item.protein * factor,
+      fat: item.fat * factor,
+      fiber: item.fiber * factor,
+      sodium: item.sodium * factor,
+      heft: newHeft,
+      heftUnit: item.heftUnit,
+      gram: item.gram * factor,
+      eatTime: item.eatTime,
+      sportId: item.sportId,
+      sportMinutes: item.sportMinutes,
+      isSport: item.isSport,
+      isCustom: item.isCustom,
+    );
+    await _repo.updateRecord(day, next);
+    await load(silent: true);
+  }
+
   void selectPeriod(int p) {
     selectedPeriod = p;
     safeNotify();
