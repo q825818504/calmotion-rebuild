@@ -88,19 +88,21 @@ Flags        : product no-asan no-msan no-tsan no-shared_data no-code_comments
 ```
 .
 ├── docs/                     # 解构与还原文档
-│   ├── 01-reverse-engineering.md
-│   ├── 02-architecture.md
-│   ├── 03-api-protocol.md
-│   ├── 04-data-models.md
-│   ├── 05-design-system.md
-│   └── analysis/             # 原始提取数据（可复核）
+│   ├── 01-reverse-engineering.md   APK 分层取证报告
+│   ├── 02-architecture.md          540 条 library 路径还原的架构
+│   ├── 03-api-protocol.md          154 个接口（分类 + 完整清单）
+│   ├── 04-data-models.md           55 个 bean 的字段还原
+│   ├── 05-design-system.md         色板 / 字体 / 尺寸 / 动效 / 文案风格
+│   ├── 06-toolchain.md             工具链与 blutter 失败记录
+│   ├── 07-replica-status.md        复刻完成度与后续路线
+│   └── analysis/                   原始提取数据（可复核）
 │       ├── AndroidManifest.xml
 │       ├── api_endpoints.txt
 │       ├── dart_packages.json
 │       ├── flutter_assets_list.json
 │       ├── cjk_clean.txt
 │       ├── dex_own_classes.txt
-│       └── libapp_strings_ascii.txt
+│       └── libapp_strings_ascii.sample.txt
 ├── lib/
 │   ├── bean/                 # 数据模型
 │   ├── constant/             # 色板 / 文案样式 / 常量 / 接口路径
