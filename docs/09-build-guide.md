@@ -79,7 +79,7 @@ sdk.dir=C:/androidsdk
 
 ```bash
 dart analyze lib test     # 期望 0 error / 0 warning（只有 info 级 lint）
-flutter test              # 期望 67 个用例全绿
+flutter test              # 期望 79 个用例全绿
 flutter build apk --debug # 产物 build/app/outputs/flutter-apk/app-debug.apk
 ```
 
@@ -124,7 +124,7 @@ android/app/src/main/
     ├── values/colors.xml         品牌色 + 小组件语义色
     └── values-night/colors.xml   深色覆盖
 
-test/              67 个用例（仓库 / 序列化往返 / 备份 / 公式）
+test/              79 个用例（仓库 / 序列化往返 / 备份 / 公式 / UI 渲染）
 docs/              解构报告 + 协议 + 模型 + 设计系统 + 工具链 + 完成度 + 本文
 ```
 

@@ -1,7 +1,7 @@
 # CalMotion / 食卡卡 · 逆向复刻工程（本地无限制版）
 
 [![CI](https://github.com/q825818504/calmotion-rebuild/actions/workflows/ci.yml/badge.svg)](https://github.com/q825818504/calmotion-rebuild/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-58%20passing-brightgreen)]()
+[![tests](https://img.shields.io/badge/tests-79%20passing-brightgreen)]()
 [![analyze](https://img.shields.io/badge/dart%20analyze-0%20error%20%2F%200%20warning-brightgreen)]()
 
 **仓库**：<https://github.com/q825818504/calmotion-rebuild>　|　**产物**：`app-debug.apk`（`com.jk.fitness` 4.0.2 / 294 / targetSdk 36）
@@ -24,7 +24,7 @@
 | 技术栈 | Flutter AOT（`libapp.so`，arm64-v8a）+ Kotlin 原生层 |
 | 业务域 | 饮食热量记录 · 营养分析 · 间歇性断食 · 身体数据 · 智能体脂秤 · AI 健康助理 · 食谱 · 会员商城 |
 | 解构产物 | 540 个 Dart library 路径、154 个后端接口、376 个静态资源、3450 条中文文案、25 个原生类、完整品牌色板 |
-| 复刻产物 | `lib/` 下 63 个 Dart 文件（8,400+ 行）+ `android/` 下 11 个 Kotlin 文件（7 个桌面小组件 + 2 个 RemoteViewsService）；`dart analyze` 零 error/warning，`flutter build apk` 通过 |
+| 复刻产物 | `lib/` 下 68 个 Dart 文件（14,000+ 行）+ `android/` 下 11 个 Kotlin 文件（7 个桌面小组件 + 2 个 RemoteViewsService）；`dart analyze` 零 error/warning，`flutter build apk` 通过 |
 
 ---
 
