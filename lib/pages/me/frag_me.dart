@@ -12,6 +12,7 @@ import '../../widget/app_card.dart';
 import '../body/page_body_data.dart';
 import '../food/page_food_custom_manager.dart';
 import '../body/page_target_plan.dart';
+import '../share/page_share.dart';
 import 'page_about.dart';
 import '../hot/note/page_note_list.dart';
 import '../sport/page_sport_custom_manager.dart';
@@ -266,6 +267,7 @@ class _MeFragmentState extends State<MeFragment>
       ('assets/images/3.0x/me_ai_sport.png', 'AI 供应商'),
       ('assets/images/3.0x/me_target.png', l.unitSetting),
       ('assets/images/3.0x/icon_goals.png', l.regionLanguage),
+      ('assets/images/3.0x/icon_share.png', '分享卡片'),
       ('assets/images/3.0x/me_ai_sport.png', '外观'),
       ('assets/images/3.0x/me_diary.png', '饮食日记'),
       ('assets/images/3.0x/me_target.png', '数据导出'),
@@ -443,6 +445,12 @@ class _MeFragmentState extends State<MeFragment>
     if (label == 'AI 供应商') {
       Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const AiProviderPage()),
+      );
+      return;
+    }
+    if (label == '分享卡片') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const SharePage()),
       );
       return;
     }

@@ -54,6 +54,7 @@ dependencies:
 
   # 媒体（原工程同名依赖）
   image_picker: ^1.1.2
+  share_plus: ^10.1.4
   permission_handler: ^11.3.1
   local_auth: ^2.3.0
   video_player: ^2.9.2
