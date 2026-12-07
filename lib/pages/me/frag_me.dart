@@ -13,6 +13,7 @@ import '../body/page_body_data.dart';
 import '../food/page_ai_food_photo.dart';
 import '../food/page_food_custom_manager.dart';
 import '../body/page_target_plan.dart';
+import '../scale/page_scale.dart';
 import '../share/page_share.dart';
 import 'page_about.dart';
 import '../hot/note/page_note_list.dart';
@@ -262,6 +263,7 @@ class _MeFragmentState extends State<MeFragment>
 
     final List<(String, String)> entries = <(String, String)>[
       ('assets/images/3.0x/me_profile.png', '身体数据'),
+      ('assets/images/3.0x/me_plan.png', '体脂秤'),
       ('assets/images/3.0x/me_plan.png', '目标与计划'),
       ('assets/images/3.0x/me_custom_food.png', '我的食谱'),
       ('assets/images/3.0x/me_collected.png', '收藏'),
@@ -475,6 +477,12 @@ class _MeFragmentState extends State<MeFragment>
     if (label == '分享卡片') {
       Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const SharePage()),
+      );
+      return;
+    }
+    if (label == '体脂秤') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const ScalePage()),
       );
       return;
     }
