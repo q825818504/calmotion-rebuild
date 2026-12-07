@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import 'ai_provider.dart';
+import '../local/local_store.dart';
 
 /// OpenAI 兼容客户端 —— 直连 opencode.ai，或 magpie 本地网关，或任何同构服务。
 ///
@@ -13,8 +14,9 @@ import 'ai_provider.dart';
 /// GET  {base}/models             （用于「拉取模型列表」）
 /// ```
 class AiClient {
-  AiClient(this.provider, {Dio? dio})
-      : _dio = dio ??
+  AiClient(this.provider, {Dio? dio, String? sessionId})
+      : _sessionId = sessionId ?? _defaultSessionId(),
+        _dio = dio ??
             Dio(BaseOptions(
               connectTimeout: const Duration(seconds: 20),
               receiveTimeout: const Duration(seconds: 90),
@@ -30,9 +32,38 @@ class AiClient {
   final AiProvider provider;
   final Dio _dio;
 
-  Options get _auth => Options(headers: <String, dynamic>{
+  /// 会话 id —— 供需要路由提示的供应商使用（如 OpenCode Go）
+  final String _sessionId;
+
+  /// OpenCode Go 要求客户端自报身份（不能是通用 SDK 名），
+  /// 并要求每个对话带稳定的 `x-opencode-session` 供路由与缓存优化。
+  /// 见 https://opencode.ai/docs/console/go/#where-can-i-use-it
+  bool get _isOpencode =>
+      provider.normalizedBaseUrl.contains('opencode.ai');
+
+  static const String userAgent = 'calmotion-rebuild/1.1.0';
+
+  /// 持久化的会话 id：同一台设备保持一致，重启不变
+  static String _defaultSessionId() {
+    const String scope = 'ai';
+    const String key = 'session';
+    final Map<String, dynamic> j = LocalStore.I.readMap(scope, key);
+    final String v = (j['v'] ?? '').toString();
+    if (v.isNotEmpty) return v;
+    final String id = 'cm-${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}'
+        '-${DateTime.now().microsecond.toRadixString(36)}';
+    LocalStore.I.writeMap(scope, <String, dynamic>{'v': id}, key);
+    return id;
+  }
+
+  /// 公共请求头
+  Map<String, dynamic> get _headers => <String, dynamic>{
         'Authorization': 'Bearer ${provider.apiKey.trim()}',
-      });
+        'User-Agent': userAgent,
+        if (_isOpencode) 'x-opencode-session': _sessionId,
+      };
+
+  Options get _auth => Options(headers: _headers);
 
   /// 发起一次对话，返回助手回复的纯文本。
   ///
@@ -97,7 +128,7 @@ class AiClient {
         options: Options(
           responseType: ResponseType.stream,
           headers: <String, dynamic>{
-            'Authorization': 'Bearer ${provider.apiKey.trim()}',
+            ..._headers,
             'Accept': 'text/event-stream',
           },
         ),
