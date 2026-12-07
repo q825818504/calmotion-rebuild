@@ -13,6 +13,11 @@ import '../../view_model/profile_model.dart';
 import '../../widget/app_card.dart';
 import '../aiAgent/models/ai_models.dart';
 import '../aiAgent/widgets/ai_part_registry.dart';
+import '../../ai/ai_client.dart';
+import '../../ai/ai_provider.dart';
+import '../../bean/Diary.dart';
+import '../../bean/body_data.dart';
+import '../me/page_ai_provider.dart';
 
 /// AI 健康助理 —— 底部第 3 个 tab。
 ///
@@ -47,6 +52,18 @@ class _AiTabPageState extends State<AiTabPage> {
   void initState() {
     super.initState();
     _restore();
+    _provider = AiProvider.load();
+  }
+
+  /// 当前 AI 供应商（`local.ai.provider`）
+  AiProvider _provider = AiProvider.empty;
+
+  Future<void> _openProviderPage() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const AiProviderPage()),
+    );
+    if (!mounted) return;
+    setState(() => _provider = AiProvider.load());
   }
 
   /// 欢迎语
@@ -150,7 +167,7 @@ class _AiTabPageState extends State<AiTabPage> {
     });
   }
 
-  void _send(String raw) {
+  Future<void> _send(String raw) async {
     final String text = raw.trim();
     if (text.isEmpty) return;
 
@@ -168,20 +185,135 @@ class _AiTabPageState extends State<AiTabPage> {
     _persist();
 
     _timer?.cancel();
-    _timer = Timer(const Duration(milliseconds: 1200), () {
+
+    List<AiPart> parts;
+    if (_provider.configured) {
+      // 已配置供应商 -> 走真实 API
+      parts = await _remoteReply(text);
+    } else {
+      // 未配置 -> 本地规则（离线可用，且不花钱）
+      await Future<void>.delayed(const Duration(milliseconds: 600));
       if (!mounted) return;
-      final int i = _msgs.indexWhere((AiMessage m) => m.id == replyId);
-      if (i < 0) return;
-      setState(() {
-        _msgs[i] = AiMessage(
-          id: replyId,
-          fromUser: false,
-          parts: _compose(text),
-        );
-      });
-      _scrollToEnd();
-      _persist();
+      parts = _compose(text);
+    }
+
+    if (!mounted) return;
+    final int i = _msgs.indexWhere((AiMessage m) => m.id == replyId);
+    if (i < 0) return;
+    setState(() {
+      _msgs[i] = AiMessage(id: replyId, fromUser: false, parts: parts);
     });
+    _scrollToEnd();
+    _persist();
+  }
+
+  /// 从生日算年龄（Profile 只有 birth 字段）
+  int _ageOf(Profile p) {
+    final DateTime? b = DateTime.tryParse(p.birth);
+    if (b == null) return 0;
+    final DateTime now = DateTime.now();
+    int age = now.year - b.year;
+    if (now.month < b.month ||
+        (now.month == b.month && now.day < b.day)) {
+      age -= 1;
+    }
+    return age.clamp(0, 120);
+  }
+
+  /// 把本机真实数据压成一段摘要，作为上下文发给模型
+  String _dataDigest() {
+    final LocalRepository repo = LocalRepository.I;
+    final Profile p = context.read<ProfileModel>().profile;
+    final DateTime today = DateTime.now();
+    final List<DiaryItem> foods = repo.foodOf(today);
+    final List<DiaryItem> sports = repo.sportOf(today);
+    final double intake =
+        foods.fold<double>(0, (double a, DiaryItem b) => a + b.calorie);
+    final double burn =
+        sports.fold<double>(0, (double a, DiaryItem b) => a + b.calorie);
+    final double protein =
+        foods.fold<double>(0, (double a, DiaryItem b) => a + b.protein);
+    final double carb =
+        foods.fold<double>(0, (double a, DiaryItem b) => a + b.carbohydrate);
+    final double fat =
+        foods.fold<double>(0, (double a, DiaryItem b) => a + b.fat);
+
+    final StringBuffer sb = StringBuffer()
+      ..writeln('[本机数据]')
+      ..writeln('日期：${LocalRepository.dateKey(today)}')
+      ..writeln('档案：${p.sex == 1 ? "男" : "女"} ${_ageOf(p)} 岁，'
+          '身高 ${p.height.toStringAsFixed(0)}cm，'
+          '体重 ${p.weight.toStringAsFixed(1)}kg，'
+          '目标 ${p.targetWeight.toStringAsFixed(1)}kg')
+      ..writeln('每日热量预算：${p.caloriePlan.toStringAsFixed(0)} kcal')
+      ..writeln('今日摄入：${intake.toStringAsFixed(0)} kcal'
+          '（蛋白 ${protein.toStringAsFixed(0)}g / 碳水 ${carb.toStringAsFixed(0)}g / '
+          '脂肪 ${fat.toStringAsFixed(0)}g），共 ${foods.length} 条记录')
+      ..writeln('今日运动消耗：${burn.toStringAsFixed(0)} kcal，共 ${sports.length} 条记录')
+      ..writeln('今日饮水：${repo.waterOf(today)} ml（目标 ${p.waterPlan} ml）')
+      ..writeln('断食：${repo.fastingHoursOf(today).toStringAsFixed(1)} 小时')
+      ..writeln('连续记录：${repo.streakDays()} 天，累计 ${repo.recordedDates().length} 天');
+
+    if (foods.isNotEmpty) {
+      sb.writeln('今日食物：${foods.take(12).map((DiaryItem e) =>
+          '${e.foodName} ${e.gram.toStringAsFixed(0)}g/${e.calorie.toStringAsFixed(0)}kcal').join('、')}');
+    }
+    final List<BodyData> body = repo.bodyRecords();
+    if (body.isNotEmpty) {
+      final BodyData last = body.last;
+      sb.writeln('最近体重记录：${last.recordDate} ${last.weight.toStringAsFixed(1)}kg，'
+          '体脂 ${last.fatRate.toStringAsFixed(1)}%');
+    }
+    return sb.toString();
+  }
+
+  /// 取最近若干轮对话作为上下文
+  List<ChatMessage> _history() {
+    final List<ChatMessage> out = <ChatMessage>[];
+    for (final AiMessage m in _msgs) {
+      if (m.pending) continue;
+      final String t = m.plainText.trim();
+      if (t.isEmpty) continue;
+      out.add(ChatMessage(m.fromUser ? 'user' : 'assistant', t));
+    }
+    // 只保留最后 8 条，控制 token
+    if (out.length > 8) return out.sublist(out.length - 8);
+    return out;
+  }
+
+  /// 调用真实供应商
+  Future<List<AiPart>> _remoteReply(String q) async {
+    final DateTime started = DateTime.now();
+    try {
+      final List<ChatMessage> history = <ChatMessage>[
+        ChatMessage('user', _dataDigest()),
+        ..._history(),
+        ChatMessage('user', q),
+      ];
+      final String reply = await AiClient(_provider).chat(history);
+      final int ms = DateTime.now().difference(started).inMilliseconds;
+      return <AiPart>[
+        AiThoughtPart(
+          steps: <String>[
+            '整理本机数据摘要（今日饮食、运动、饮水、断食、体重）',
+            '发送到 ${_provider.displayName} · 模型 ${_provider.model}',
+            '收到回复（${(reply.length / 1024).toStringAsFixed(1)} KB）',
+          ],
+          elapsedMs: ms,
+        ),
+        AiTextPart(reply.trim()),
+      ];
+    } on AiException catch (e) {
+      return <AiPart>[
+        AiTextPart('AI 请求失败：${e.message}\n\n可在「我的 → AI 供应商」里检查端点、密钥与模型。'),
+        const AiActionPart(label: '打开 AI 供应商配置', action: 'open_ai_provider'),
+      ];
+    } catch (e) {
+      return <AiPart>[
+        AiTextPart('AI 请求失败：$e\n\n可在「我的 → AI 供应商」里检查配置。'),
+        const AiActionPart(label: '打开 AI 供应商配置', action: 'open_ai_provider'),
+      ];
+    }
   }
 
   /// 本地规则 + 真实数据 -> 分区
@@ -418,6 +550,22 @@ class _AiTabPageState extends State<AiTabPage> {
                   ),
                 ),
               ],
+            ),
+          ),
+          IconButton(
+            tooltip: _provider.configured
+                ? 'AI 供应商：${_provider.displayName} / ${_provider.model}'
+                : '配置 AI 供应商（当前用本地规则回复）',
+            iconSize: 18,
+            visualDensity: VisualDensity.compact,
+            onPressed: _openProviderPage,
+            icon: Icon(
+              _provider.configured
+                  ? Icons.tune_rounded
+                  : Icons.tune_rounded,
+              color: _provider.configured
+                  ? AppColors.primary
+                  : AppColors.textHint,
             ),
           ),
           IconButton(

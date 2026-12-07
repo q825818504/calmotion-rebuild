@@ -14,6 +14,7 @@ import '../food/page_food_list.dart';
 import 'page_backup.dart';
 import 'page_region_language_setting.dart';
 import 'page_unit_setting.dart';
+import 'page_ai_provider.dart';
 
 /// 我的 —— 本地无限制版。
 ///
@@ -255,6 +256,7 @@ class _MeFragmentState extends State<MeFragment>
       ('assets/images/3.0x/me_plan.png', '我的计划'),
       ('assets/images/3.0x/me_custom_food.png', '我的食谱'),
       ('assets/images/3.0x/me_collected.png', '收藏'),
+      ('assets/images/3.0x/me_ai_sport.png', 'AI 供应商'),
       ('assets/images/3.0x/me_target.png', l.unitSetting),
       ('assets/images/3.0x/icon_goals.png', l.regionLanguage),
       ('assets/images/3.0x/me_ai_sport.png', '外观'),
@@ -411,6 +413,12 @@ class _MeFragmentState extends State<MeFragment>
         MaterialPageRoute<void>(
           builder: (_) => const FoodListPage(onlyCollected: true),
         ),
+      );
+      return;
+    }
+    if (label == 'AI 供应商') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const AiProviderPage()),
       );
       return;
     }
