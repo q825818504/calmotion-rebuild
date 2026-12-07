@@ -287,6 +287,35 @@ class LocalRepository {
     return v is num ? v.toInt() : 0;
   }
 
+  /// 断食历史（按日期倒序）。只包含真正有小时数的日期。
+  List<FastingHistoryEntry> fastingHistory({int limit = 400}) {
+    final List<FastingHistoryEntry> out = <FastingHistoryEntry>[];
+    for (final String k in _s.keys) {
+      if (!k.startsWith('fasting.')) continue;
+      final String tail = k.substring('fasting.'.length);
+      if (tail == 'state' || tail.isEmpty) continue;
+      if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(tail)) continue;
+      final Map<String, dynamic> j = _s.readMap(_fasting, tail);
+      final dynamic h = j['hours'];
+      final double hours = h is num ? h.toDouble() : 0;
+      if (hours <= 0) continue;
+      final dynamic pl = j['plan'];
+      out.add(FastingHistoryEntry(
+        date: tail,
+        hours: hours,
+        plan: pl is num ? pl.toInt() : 0,
+      ));
+    }
+    out.sort((FastingHistoryEntry a, FastingHistoryEntry b) =>
+        b.date.compareTo(a.date));
+    return out.length > limit ? out.sublist(0, limit) : out;
+  }
+
+  /// 清空某一天的断食记录
+  Future<void> removeFastingDay(String date) async {
+    await _s.remove(_fasting, date);
+  }
+
   /// 本周每日的目标小时数（0 表示当天没记录）
   List<int> fastingWeekPlans() {
     final DateTime now = DateTime.now();
@@ -610,4 +639,29 @@ class LocalRepository {
   /// 数据规模（调试用）
   @protected
   int get storageKeys => _s.keyCount;
+}
+
+/// 一条断食历史
+class FastingHistoryEntry {
+  const FastingHistoryEntry({
+    required this.date,
+    required this.hours,
+    this.plan = 0,
+  });
+
+  final String date;
+  final double hours;
+
+  /// 当天使用的目标小时数（0 表示未记录，按当前计划判定）
+  final int plan;
+
+  bool achieved(int fallbackPlan) {
+    final int target = plan > 0 ? plan : fallbackPlan;
+    return target > 0 && hours >= target;
+  }
+
+  String get monthDay {
+    final List<String> p = date.split('-');
+    return p.length == 3 ? '${p[1]}-${p[2]}' : date;
+  }
 }

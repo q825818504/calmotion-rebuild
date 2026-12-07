@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../local/local_repository.dart';
 import '../../small_widget/widget_sync.dart';
 import '../../widget/app_card.dart';
+import 'page_fasting_record.dart';
 
 /// 断食 — 对应原工程 `lib/pages/abrosia/frag_fasting.dart`（底部第 4 个 tab）。
 /// 顶部标题 + 历史入口；大圆环（CustomPainter 自绘）显示「已断食」计时与目标计划；
@@ -102,6 +103,19 @@ class _FastingFragmentState extends State<FastingFragment> {
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  Future<void> _openHistory() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FastingRecordPage(
+          fallbackPlan: _targetHours.toInt(),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    _loadWeek();
+    if (mounted) setState(() {});
   }
 
   void _loadWeek({bool notify = true}) {
@@ -408,8 +422,23 @@ class _FastingFragmentState extends State<FastingFragment> {
             SectionTitle(
                 title: l.fastingRecord,
                 icon: Icons.calendar_month,
-                action: '本周 $done/$recorded'),
-            const SizedBox(height: 12),
+                action: '本周 $done/$recorded',
+                onAction: _openHistory),
+            const SizedBox(height: 4),
+            GestureDetector(
+              onTap: _openHistory,
+              behavior: HitTestBehavior.opaque,
+              child: Row(
+                children: <Widget>[
+                  Text('查看全部记录',
+                      style: AppTextStyle.caption.copyWith(
+                          fontSize: 10.5, color: AppColors.primary)),
+                  const Icon(Icons.chevron_right,
+                      size: 13, color: AppColors.primary),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
             Row(
                 children: List<Widget>.generate(7, (int i) {
               final double h = hours.length > i ? hours[i] : 0;
