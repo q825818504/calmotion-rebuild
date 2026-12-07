@@ -139,7 +139,23 @@ class UpdateChecker {
     required String currentVersion,
     String? repoOverride,
     Duration timeout = const Duration(seconds: 15),
+    Duration minInterval = Duration.zero,
   }) async {
+    // 频率限制：未认证的 GitHub API 只有 60 次/小时，
+    // 静默检查用 minInterval 避免把额度刷光。
+    if (minInterval > Duration.zero) {
+      final UpdateResult? last = lastResult();
+      if (last != null) {
+        final int now = DateTime.now().millisecondsSinceEpoch;
+        if (now - last.checkedAt < minInterval.inMilliseconds) {
+          return UpdateResult(
+            available: last.available,
+            info: last.info,
+            checkedAt: last.checkedAt,
+          );
+        }
+      }
+    }
     final String r = (repoOverride ?? repo()).trim();
     if (!r.contains('/')) {
       return const UpdateResult(error: '仓库格式应为 owner/repo');
@@ -161,13 +177,18 @@ class UpdateChecker {
       final dynamic data = res.data;
 
       if (code == 404) {
-        return UpdateResult(
-          error: '仓库 $r 还没有发布 Release（先在 GitHub 上创建一个）',
-          checkedAt: _now(),
-        );
+        // 没有 Release 时回退到 tags —— 仓库可能只打了 tag 没建 Release
+        return await _fromTags(dio, r, currentVersion);
       }
       if (code >= 400) {
         final String msg = data is Map ? (data['message'] ?? '').toString() : '';
+        if (msg.toLowerCase().contains('rate limit')) {
+          return UpdateResult(
+            error: 'GitHub API 限流（未登录每小时 60 次）。\n'
+                '稍后再试，或到「更多 → 更新源」改成你自己的地址。',
+            checkedAt: _now(),
+          );
+        }
         return UpdateResult(
           error: msg.isEmpty ? 'HTTP $code' : 'HTTP $code：$msg',
           checkedAt: _now(),
@@ -223,6 +244,56 @@ class UpdateChecker {
       );
     } catch (e) {
       return UpdateResult(error: '$e', checkedAt: _now());
+    }
+  }
+
+  /// 没有 Release 时用 tags 兜底：只能拿到版本号，没有说明与 APK 直链
+  static Future<UpdateResult> _fromTags(
+    Dio dio,
+    String repo,
+    String currentVersion,
+  ) async {
+    try {
+      final Response<dynamic> res = await dio
+          .get<dynamic>('https://api.github.com/repos/$repo/tags');
+      final int code = res.statusCode ?? 0;
+      if (code >= 400) {
+        return UpdateResult(
+          error: '仓库 $repo 没有 Release 也没有 tag（HTTP $code）',
+          checkedAt: _now(),
+        );
+      }
+      final dynamic list = res.data;
+      if (list is! List || list.isEmpty) {
+        return UpdateResult(
+          error: '仓库 $repo 还没有任何 tag 或 Release',
+          checkedAt: _now(),
+        );
+      }
+      final dynamic first = list.first;
+      if (first is! Map) {
+        return UpdateResult(error: 'tags 响应格式异常', checkedAt: _now());
+      }
+      final String tag = (first['name'] ?? '').toString();
+      final String version = _clean(tag);
+      if (version.isEmpty) {
+        return UpdateResult(error: 'tag 名为空', checkedAt: _now());
+      }
+      final bool newer = compareVersions(version, currentVersion) > 0;
+      final UpdateResult r = UpdateResult(
+        available: newer,
+        info: UpdateInfo(
+          version: version,
+          tagName: tag,
+          notes: '',
+          pageUrl: 'https://github.com/$repo/releases',
+        ),
+        checkedAt: _now(),
+      );
+      await _saveLast(r);
+      return r;
+    } on DioException catch (e) {
+      return UpdateResult(error: _describe(e), checkedAt: _now());
     }
   }
 

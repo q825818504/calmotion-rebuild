@@ -42,8 +42,11 @@ class UpdateDialog {
   static Future<UpdateResult?> checkSilently() async {
     try {
       final PackageInfo pkg = await PackageInfo.fromPlatform();
-      final UpdateResult r =
-          await UpdateChecker.check(currentVersion: pkg.version);
+      final UpdateResult r = await UpdateChecker.check(
+        currentVersion: pkg.version,
+        // 静默检查 6 小时内最多一次，避免刷爆 GitHub 的匿名额度
+        minInterval: const Duration(hours: 6),
+      );
       return r.available ? r : null;
     } catch (_) {
       return null;
