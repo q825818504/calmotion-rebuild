@@ -95,7 +95,17 @@ class DiaryNote {
   static Future<DiaryNote> save(DiaryNote n) async {
     final List<Map<String, dynamic>> list = LocalStore.I.readList(_scope, _key);
     final int now = DateTime.now().millisecondsSinceEpoch;
-    final int id = n.id != 0 ? n.id : now.remainder(1 << 31);
+    // 不用时间戳生成 id：DateTime.now() 精度只有毫秒级，
+    // 同一毫秒内连续保存两条会拿到相同 id 而互相覆盖。
+    int id = n.id;
+    if (id == 0) {
+      int max = 0;
+      for (final Map<String, dynamic> e in list) {
+        final int v = e.intOf('id');
+        if (v > max) max = v;
+      }
+      id = max + 1;
+    }
     final DiaryNote saved = DiaryNote(
       id: id,
       date: n.date.isEmpty ? _today() : n.date,

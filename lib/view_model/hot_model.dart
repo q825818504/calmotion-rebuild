@@ -16,7 +16,9 @@ class HotModel extends BaseViewModel {
 
   final LocalRepository _repo = LocalRepository.I;
 
-  HomeData _data = HomeData.demo();
+  // 初始为空数据（全 0），不用 demo —— 否则首帧会闪出假热量，
+  // 加载失败时还会一直显示 1650 kcal / 860 摄入这类演示值。
+  HomeData _data = const HomeData();
   HomeData get data => _data;
 
   /// 由页面在 profile 变化时注入

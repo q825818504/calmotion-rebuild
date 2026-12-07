@@ -19,12 +19,15 @@ class HotMapPage extends StatefulWidget {
 class _HotMapPageState extends State<HotMapPage> {
   static const int _days = 365;
   late List<double> _values;
+  late double _budget;
   int _sel = -1;
 
   @override
   void initState() {
     super.initState();
     _values = LocalRepository.I.dailyCalories(days: _days);
+    // 缓存预算：单元格渲染 365 次，不能每次都同步读 SharedPreferences
+    _budget = LocalRepository.I.loadProfile().caloriePlan;
   }
 
   /// 0 = 无记录；1~5 = 强度
@@ -66,7 +69,7 @@ class _HotMapPageState extends State<HotMapPage> {
 
   @override
   Widget build(BuildContext context) {
-    final double budget = LocalRepository.I.loadProfile().caloriePlan;
+    final double budget = _budget;
     final DateTime start = _start;
     // 让第一列从周一开始
     final int lead = (start.weekday - 1) % 7;
@@ -275,7 +278,7 @@ class _HotMapPageState extends State<HotMapPage> {
   }
 
   Widget _cell(int i) {
-    final int lv = (i < 0 || i >= _days) ? -1 : _level(i, _budget());
+    final int lv = (i < 0 || i >= _days) ? -1 : _level(i, _budget);
     final bool on = i == _sel;
     return GestureDetector(
       onTap: () {
@@ -295,8 +298,6 @@ class _HotMapPageState extends State<HotMapPage> {
       ),
     );
   }
-
-  double _budget() => LocalRepository.I.loadProfile().caloriePlan;
 
   String _dateOf(int i) {
     final DateTime d = _start.add(Duration(days: i));

@@ -629,9 +629,15 @@ class LocalRepository {
 
   Future<Recipe> saveRecipe(Recipe r) async {
     final List<Map<String, dynamic>> list = _s.readList(_recipe, 'list');
-    final int id = r.id != 0
-        ? r.id
-        : DateTime.now().millisecondsSinceEpoch.remainder(1 << 31);
+    int id = r.id;
+    if (id == 0) {
+      int max = 0;
+      for (final Map<String, dynamic> e in list) {
+        final int v = e.intOf('id');
+        if (v > max) max = v;
+      }
+      id = max + 1;
+    }
     final Recipe saved = Recipe(
       id: id,
       name: r.name,

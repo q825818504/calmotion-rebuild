@@ -122,22 +122,4 @@ class HomeData {
     );
   }
 
-  /// 本地演示数据（离线时展示，避免白屏）
-  factory HomeData.demo() => const HomeData(
-        calorie: 1650,
-        calorieIn: 860,
-        calorieOut: 210,
-        calorieGap: 1000,
-        carbohydrate: 96,
-        protein: 52,
-        fat: 28,
-        carbohydratePlan: 231,
-        proteinPlan: 66,
-        fatPlan: 51,
-        water: 900,
-        waterIntakePlanDaily: 2000,
-        fastingState: 0,
-        weight: 68.4,
-        targetWeight: 62,
-      );
 }

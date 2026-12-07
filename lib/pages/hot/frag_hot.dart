@@ -358,14 +358,14 @@ class _MacroCard extends StatelessWidget {
           const SizedBox(height: 14),
           NutritionBar(
             label: '膳食纤维',
-            value: 12.4,
+            value: data.fiber,
             plan: 25,
             color: AppColors.primary,
           ),
           const SizedBox(height: 8),
           NutritionBar(
             label: '钠',
-            value: 1480,
+            value: data.sodium,
             plan: 2000,
             color: AppColors.info,
             unit: 'mg',
