@@ -8,6 +8,7 @@ import '../../../constant/text_style.dart';
 import '../../../local/local_repository.dart';
 import '../../../view_model/profile_model.dart';
 import '../../../widget/app_card.dart';
+import '../../../bean/body_data.dart';
 
 /// 数据报告页 — 对应原工程 `lib/pages/hot/report/page_report.dart`。
 ///
@@ -119,6 +120,10 @@ class _ReportPageState extends State<ReportPage> {
         children: <Widget>[
           _segment(),
           _gap,
+          if (_scale == 1) ...<Widget>[
+            _monthStats(),
+            const SizedBox(height: 12),
+          ],
           _chartCard(),
           _gap,
           _metricRow(),
@@ -173,6 +178,92 @@ class _ReportPageState extends State<ReportPage> {
   }
 
   // ── 热量柱状图 ────────────────────────────────────────────────
+  /// 月报统计：总摄入 / 平均 / 达标 / 运动消耗 / 体重变化
+  Widget _monthStats() {
+    final List<double> vals = _monthValues;
+    final double total = vals.fold<double>(0, (double a, double b) => a + b);
+    final int days = vals.where((double v) => v > 0).length;
+    final double avg = days == 0 ? 0 : total / days;
+    final double budget = context.read<ProfileModel>().profile.caloriePlan;
+    final int achieved =
+        vals.where((double v) => v > 0 && v <= budget * 1.05).length;
+    final double burn = _repo.dailyBurns(days: 30).fold<double>(0, (double a, double b) => a + b);
+    final List<BodyData> body = _repo.bodyRecords();
+    String weightChange = '—';
+    if (body.length >= 2) {
+      final double first = body.first.weight;
+      final double last = body.last.weight;
+      final double d = last - first;
+      weightChange = '${d > 0 ? '+' : ''}${d.toStringAsFixed(1)} kg';
+    }
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Text('近 30 天',
+                  style: AppTextStyle.titleSmall.copyWith(fontSize: 13)),
+              const SizedBox(width: 6),
+              PillTag(text: '$days 天有记录', color: AppColors.primary),
+              const Spacer(),
+              Text(
+                '达标 $achieved 天',
+                style: AppTextStyle.caption.copyWith(fontSize: 10.5),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: <Widget>[
+              _monthMetric('总摄入', total.toStringAsFixed(0), 'kcal'),
+              _monthMetric('日均', avg.toStringAsFixed(0), 'kcal'),
+              _monthMetric('运动消耗', burn.toStringAsFixed(0), 'kcal'),
+              _monthMetric('体重变化', weightChange, ''),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _monthMetric(String label, String value, String unit) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: <Widget>[
+              Flexible(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.titleSmall.copyWith(
+                    fontSize: 14,
+                    color: AppColors.primaryDeep,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (unit.isNotEmpty) ...<Widget>[
+                const SizedBox(width: 2),
+                Text(unit,
+                    style: AppTextStyle.caption.copyWith(fontSize: 8.5)),
+              ],
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(label,
+              style: AppTextStyle.caption.copyWith(fontSize: 9.5)),
+        ],
+      ),
+    );
+  }
+
   Widget _chartCard() {
     return AppCard(
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
