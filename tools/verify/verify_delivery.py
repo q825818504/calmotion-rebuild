@@ -165,13 +165,22 @@ commits = sh([GIT, 'rev-list', '--count', 'HEAD'])
 head = sh([GIT, 'rev-parse', '--short', 'HEAD'])
 status = sh([GIT, 'status', '-sb']).split('\n')[0]
 remote_tags = sh([GIT, 'ls-remote', '--tags', 'origin'])
+_remote_unreachable = (
+    'fatal' in remote_tags
+    or 'timed out' in remote_tags
+    or 'Could not read' in remote_tags
+    or 'Connection' in remote_tags
+)
 
 repo = [
     ('远程地址', remote.replace('git@github.com:', 'github.com/').replace('.git', ''), '已配置'),
     ('提交数', commits, '≥ 40'),
     ('最新提交', head, '-'),
     ('版本 tag', tags or '无', 'v1.0.0'),
-    ('远程 tag', 'v1.0.0' if 'v1.0.0' in remote_tags else '无', 'v1.0.0'),
+    ('远程 tag',
+     '网络不可达（无法确认）' if _remote_unreachable
+     else ('v1.0.0' if 'v1.0.0' in remote_tags else '无'),
+     '-' if _remote_unreachable else 'v1.0.0'),
     ('工作区状态', '干净' if '[ahead' not in status and '[behind' not in status else status, '干净'),
     ('CI 工作流', exists('.github/workflows/ci.yml'), True),
 ]

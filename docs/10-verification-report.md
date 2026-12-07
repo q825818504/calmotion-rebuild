@@ -24,11 +24,11 @@
 
 | 要素 | 实际 | 参考 | 结论 |
 |---|---:|---:|:---:|
-| Dart 源文件数 | 68 | ≥ 60 | ✅ |
-| Dart 代码行数 | 15449 | ≥ 12,000 | ✅ |
+| Dart 源文件数 | 91 | ≥ 60 | ✅ |
+| Dart 代码行数 | 23018 | ≥ 12,000 | ✅ |
 | Kotlin 类数 | 11 | ≥ 10 | ✅ |
 | 桌面小组件类 | 9 | 9 | ✅ |
-| 测试文件数 | 5 | ≥ 5 | ✅ |
+| 测试文件数 | 6 | ≥ 5 | ✅ |
 | 测试用例数（文档记录） | 79 | 79 | ✅ |
 | 关键文件缺失 | 0 | 0 | ✅ |
 | release APK（已签名） | 3 | 3 | ✅ |
@@ -40,7 +40,7 @@
 |---|---:|
 | `app-arm64-v8a-release.apk` | 63.8 MB |
 | `app-armeabi-v7a-release.apk` | 61.7 MB |
-| `app-debug.apk` | 227.2 MB |
+| `app-debug.apk` | 228.1 MB |
 | `app-x86_64-release.apk` | 65.1 MB |
 
 ### 桌面小组件类
@@ -62,8 +62,8 @@ TodayWidgetSmallProvider.kt
 | 要素 | 实际 | 期望 | 结论 |
 |---|---|---|:---:|
 | 远程地址 | `github.com/q825818504/calmotion-rebuild` | 已配置 | ✅ |
-| 提交数 | `51` | ≥ 40 | ✅ |
-| 最新提交 | `dc50685` | - | ✅ |
+| 提交数 | `67` | ≥ 40 | ✅ |
+| 最新提交 | `bfe7ac0` | - | ✅ |
 | 版本 tag | `v1.0.0` | v1.0.0 | ✅ |
 | 远程 tag | `v1.0.0` | v1.0.0 | ✅ |
 | 工作区状态 | `干净` | 干净 | ✅ |
@@ -77,8 +77,8 @@ TodayWidgetSmallProvider.kt
 
 | 文件 | 行数 |
 |---|---:|
-| `README.md` | 228 |
-| `CHANGELOG.md` | 133 |
+| `README.md` | 251 |
+| `CHANGELOG.md` | 172 |
 | `docs/01-reverse-engineering.md` | 226 |
 | `docs/02-architecture.md` | 271 |
 | `docs/03-api-protocol.md` | 434 |
@@ -88,7 +88,8 @@ TodayWidgetSmallProvider.kt
 | `docs/07-replica-status.md` | 164 |
 | `docs/08-local-edition.md` | 132 |
 | `docs/09-build-guide.md` | 265 |
-| `docs/10-verification-report.md` | 112 |
+| `docs/10-verification-report.md` | 113 |
+| `docs/11-missing-features.md` | 95 |
 
 原始取证数据：
 
