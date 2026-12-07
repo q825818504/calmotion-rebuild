@@ -8,6 +8,7 @@ import 'json_safe.dart';
 import 'local_store.dart';
 import '../bean/food.dart';
 import '../bean/sport.dart';
+import '../bean/body_plan.dart';
 
 /// 本地数据仓库 —— 本地无限制版的核心。
 ///
@@ -450,6 +451,30 @@ class LocalRepository {
   /// 记录天数（有摄入的日子）
   int recordedDays(List<double> values) =>
       values.where((double v) => v > 0).length;
+
+  // ── 身体目标计划 ────────────────────────────────────────────
+
+  static const String _planKey = 'plan';
+
+  BodyPlan? bodyPlan() {
+    final Map<String, dynamic> j = _s.readMap(_body, _planKey);
+    if (j.isEmpty) return null;
+    return BodyPlan.fromJson(j);
+  }
+
+  Future<void> saveBodyPlan(BodyPlan p) async {
+    await _s.writeMap(_body, p.toJson(), _planKey);
+  }
+
+  Future<void> removeBodyPlan() async => _s.remove(_body, _planKey);
+
+  /// 目标进度 0~1（起始 → 目标，按当前体重）
+  double planProgress(BodyPlan p) {
+    final double total = p.targetWeight - p.startWeight;
+    if (total.abs() < 0.01) return p.isFinished ? 1 : 0;
+    final double done = p.currentWeight - p.startWeight;
+    return (done / total).clamp(0.0, 1.0);
+  }
 
   // ── 自定义运动 ──────────────────────────────────────────────
 

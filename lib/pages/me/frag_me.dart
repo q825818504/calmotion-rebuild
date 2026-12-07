@@ -11,6 +11,7 @@ import '../../view_model/theme_model.dart';
 import '../../widget/app_card.dart';
 import '../body/page_body_data.dart';
 import '../food/page_food_custom_manager.dart';
+import '../body/page_target_plan.dart';
 import '../hot/note/page_note_list.dart';
 import '../sport/page_sport_custom_manager.dart';
 import '../food/page_food_list.dart';
@@ -256,7 +257,7 @@ class _MeFragmentState extends State<MeFragment>
 
     final List<(String, String)> entries = <(String, String)>[
       ('assets/images/3.0x/me_profile.png', '身体数据'),
-      ('assets/images/3.0x/me_plan.png', '我的计划'),
+      ('assets/images/3.0x/me_plan.png', '目标与计划'),
       ('assets/images/3.0x/me_custom_food.png', '我的食谱'),
       ('assets/images/3.0x/me_collected.png', '收藏'),
       ('assets/images/3.0x/me_custom_food.png', '自定义食物'),
@@ -441,6 +442,12 @@ class _MeFragmentState extends State<MeFragment>
     if (label == 'AI 供应商') {
       Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const AiProviderPage()),
+      );
+      return;
+    }
+    if (label == '目标与计划') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const TargetPlanPage()),
       );
       return;
     }
