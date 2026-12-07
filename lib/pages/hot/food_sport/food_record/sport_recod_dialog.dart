@@ -7,6 +7,8 @@ import '../../../../constant/text_style.dart';
 import '../../../../view_model/hot_model.dart';
 import '../../../../view_model/profile_model.dart';
 import '../../../../widget/app_card.dart';
+import '../../../../local/local_repository.dart';
+import '../../../../bean/sport.dart';
 
 /// 运动记录弹窗 —— 对应原工程
 /// `lib/pages/hot/food_sport/food_record/sport_recod_dialog.dart`
@@ -28,14 +30,47 @@ Future<void> showSportRecordDialog(BuildContext context) async {
 
 /// 一条运动定义
 class SportDef {
-  const SportDef(this.name, this.met, this.icon);
+  const SportDef(this.name, this.met, this.icon,
+      {this.id = 0, this.custom = false});
 
   final String name;
 
   /// 代谢当量
   final double met;
   final IconData icon;
+
+  /// 自定义运动的 id（内置为 0）
+  final int id;
+  final bool custom;
+
+  /// 由 `Sport` 转换（自定义运动里 `calorie` 存的是 MET）
+  factory SportDef.fromSport(Sport s) => SportDef(
+        s.sportName,
+        s.calorie > 0 ? s.calorie : 5.0,
+        _iconFor(s.sportLabels),
+        id: s.sportId,
+        custom: true,
+      );
+
+  static IconData _iconFor(String label) {
+    switch (label) {
+      case '有氧':
+        return Icons.directions_run;
+      case '力量':
+        return Icons.fitness_center;
+      case '柔韧':
+        return Icons.self_improvement;
+      default:
+        return Icons.sports_gymnastics;
+    }
+  }
 }
+
+/// 内置 + 自定义（自定义排前面，方便找自己建的）
+List<SportDef> allSports() => <SportDef>[
+      ...LocalRepository.I.customSports().map(SportDef.fromSport),
+      ...kSports,
+    ];
 
 const List<SportDef> kSports = <SportDef>[
   SportDef('走路', 3.5, Icons.directions_walk),
@@ -68,7 +103,8 @@ class _SportSheet extends StatefulWidget {
 }
 
 class _SportSheetState extends State<_SportSheet> {
-  SportDef _selected = kSports[0];
+  late List<SportDef> _sports = allSports();
+  late SportDef _selected = _sports.first;
   int _minutes = 30;
   bool _saving = false;
 
@@ -82,7 +118,9 @@ class _SportSheetState extends State<_SportSheet> {
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
 
     await model.addSportRecord(
-      sportId: kSports.indexOf(_selected) + 1,
+      sportId: _selected.custom
+          ? _selected.id
+          : kSports.indexWhere((SportDef d) => d.name == _selected.name) + 1,
       sportName: _selected.name,
       minutes: _minutes,
       calorie: double.parse(_kcal(weightKg).toStringAsFixed(0)),
@@ -150,9 +188,9 @@ class _SportSheetState extends State<_SportSheet> {
                 crossAxisSpacing: 8,
                 childAspectRatio: 0.95,
               ),
-              itemCount: kSports.length,
+              itemCount: _sports.length,
               itemBuilder: (BuildContext c, int i) {
-                final SportDef s = kSports[i];
+                final SportDef s = _sports[i];
                 final bool active = s.name == _selected.name;
                 return GestureDetector(
                   onTap: () => setState(() => _selected = s),

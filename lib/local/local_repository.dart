@@ -7,6 +7,7 @@ import '../bean/body_data.dart';
 import 'json_safe.dart';
 import 'local_store.dart';
 import '../bean/food.dart';
+import '../bean/sport.dart';
 
 /// 本地数据仓库 —— 本地无限制版的核心。
 ///
@@ -420,6 +421,52 @@ class LocalRepository {
   /// 记录天数（有摄入的日子）
   int recordedDays(List<double> values) =>
       values.where((double v) => v > 0).length;
+
+  // ── 自定义运动 ──────────────────────────────────────────────
+
+  static const String _sportScope = 'sport';
+  static const int customSportIdBase = 900000;
+
+  /// 自定义运动。`Sport.calorie` 字段在这里存 **MET 值**，
+  /// `sportLabels` 存分类（有氧 / 力量 / 柔韧 / 其他）。
+  List<Sport> customSports() => _s
+      .readList(_sportScope, 'custom')
+      .map(Sport.fromJson)
+      .toList();
+
+  Future<Sport> saveCustomSport(Sport sp) async {
+    final List<Map<String, dynamic>> list =
+        _s.readList(_sportScope, 'custom');
+    int id = sp.sportId;
+    if (id < customSportIdBase) {
+      id = customSportIdBase +
+          DateTime.now().millisecondsSinceEpoch.remainder(99999);
+    }
+    final Sport saved = Sport(
+      sportId: id,
+      sportName: sp.sportName,
+      sportPic: sp.sportPic,
+      calorie: sp.calorie,
+      sportUnit: sp.sportUnit.isEmpty ? '分钟' : sp.sportUnit,
+      isCustom: true,
+      sportLabels: sp.sportLabels,
+    );
+    list.removeWhere((Map<String, dynamic> e) => e.intOf('sportId') == id);
+    list.add(saved.toJson());
+    await _s.writeList(_sportScope, list, 'custom');
+    return saved;
+  }
+
+  Future<void> removeCustomSport(int id) async {
+    final List<Map<String, dynamic>> list = _s
+        .readList(_sportScope, 'custom')
+        ..removeWhere((Map<String, dynamic> e) => e.intOf('sportId') == id);
+    if (list.isEmpty) {
+      await _s.remove(_sportScope, 'custom');
+      return;
+    }
+    await _s.writeList(_sportScope, list, 'custom');
+  }
 
   // ── 自定义食物 ──────────────────────────────────────────────
 
