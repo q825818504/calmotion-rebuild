@@ -12,6 +12,7 @@ import '../../widget/app_card.dart';
 import '../body/page_body_data.dart';
 import '../food/page_food_custom_manager.dart';
 import '../body/page_target_plan.dart';
+import 'page_about.dart';
 import '../hot/note/page_note_list.dart';
 import '../sport/page_sport_custom_manager.dart';
 import '../food/page_food_list.dart';
@@ -486,18 +487,8 @@ class _MeFragmentState extends State<MeFragment>
       return;
     }
     if (label == '关于') {
-      showAboutDialog(
-        context: context,
-        applicationName: '食卡卡',
-        applicationVersion: '4.0.2 (本地无限制版)',
-        applicationLegalese: '本应用为逆向复刻的本地版，不含账号、会员与付费功能。',
-        children: <Widget>[
-          const SizedBox(height: 8),
-          Text(
-            '所有数据仅存储在本机，卸载应用即清除。',
-            style: AppTextStyle.caption,
-          ),
-        ],
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const AboutPage()),
       );
       return;
     }
