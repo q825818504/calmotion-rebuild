@@ -10,6 +10,7 @@ import '../../constant/text_style.dart';
 import '../../local/local_repository.dart';
 import '../../view_model/profile_model.dart';
 import '../../widget/app_card.dart';
+import 'page_body_list.dart';
 
 /// 身体数据 —— 对应原工程 `lib/pages/body/frag_body.dart`
 /// + `body_line_area.dart` + `line_point_view.dart` + `bmi_view.dart`。
@@ -221,6 +222,16 @@ class _BodyDataPageState extends State<BodyDataPage> {
         backgroundColor: AppColors.surface,
         title: const Text('身体数据'),
         actions: <Widget>[
+          TextButton(
+            onPressed: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const BodyListPage()),
+              );
+              if (!mounted) return;
+              setState(() {});
+            },
+            child: const Text('全部记录'),
+          ),
           TextButton.icon(
             onPressed: _addRecord,
             icon: const Icon(Icons.add, size: 16),
