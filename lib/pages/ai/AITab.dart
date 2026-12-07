@@ -19,6 +19,7 @@ import '../../bean/Diary.dart';
 import '../../bean/body_data.dart';
 import '../me/page_ai_provider.dart';
 import '../../ai/ai_session.dart';
+import '../food/page_ai_food_photo.dart';
 
 /// AI 健康助理 —— 底部第 3 个 tab。
 ///
@@ -92,10 +93,18 @@ class _AiTabPageState extends State<AiTabPage> {
           AiTextPart(
             '你好，我是食卡卡 AI 健康助理。\n'
             '本机所有功能不限制次数，我可以帮你复盘饮食、估算热量、规划断食窗口。\n'
-            '你可以直接问我，也可以点下面的快捷提问。',
+            '你可以直接问我，也可以点下面的快捷提问。\n\n'
+            '⚠️ 当前未配置 AI 供应商，回答由本机规则生成。'
+            '点右上角的调参图标可接入真实模型。',
           ),
         ],
       );
+
+  /// 会话内容没变，只是外部数据变了（如拍照识食后）——保持消息不变，
+  /// 仅刷新页面状态
+  void _restoreFromCurrentSession() {
+    setState(() {});
+  }
 
   /// 从当前会话恢复
   void _restore() {
@@ -875,6 +884,54 @@ class _AiTabPageState extends State<AiTabPage> {
               ],
             ),
           ),
+          const SizedBox(width: 4),
+          GestureDetector(
+            onTap: _openProviderPage,
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: _provider.configured
+                    ? AppColors.primaryWash
+                    : const Color(0xFFF1F3F2),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: _provider.configured
+                      ? AppColors.primaryPale
+                      : AppColors.divider,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(
+                    _provider.configured
+                        ? Icons.cloud_done_outlined
+                        : Icons.offline_bolt_outlined,
+                    size: 12,
+                    color: _provider.configured
+                        ? AppColors.primaryDeep
+                        : AppColors.textHint,
+                  ),
+                  const SizedBox(width: 3),
+                  Text(
+                    _provider.configured
+                        ? _provider.model
+                        : '本地规则',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyle.caption.copyWith(
+                      fontSize: 10,
+                      color: _provider.configured
+                          ? AppColors.primaryDeep
+                          : AppColors.textHint,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           IconButton(
             tooltip: '会话列表（${_sessions.length}）',
             iconSize: 18,
@@ -1107,7 +1164,21 @@ class _AiTabPageState extends State<AiTabPage> {
       child: Row(
         children: <Widget>[
           GestureDetector(
-            onTap: () => _toast('AI 拍照识别需要内置模型，本地版暂未打包模型文件'),
+            onTap: () async {
+              if (!_provider.configured) {
+                _toast('请先到「我的 → AI 供应商」配置模型，再使用拍照识食');
+                return;
+              }
+              final bool? saved = await Navigator.of(context).push<bool>(
+                MaterialPageRoute<bool>(
+                  builder: (_) => const AiFoodPhotoPage(initialPeriod: 2),
+                ),
+              );
+              if (saved == true && mounted) {
+                _restoreFromCurrentSession();
+                setState(() {});
+              }
+            },
             child: Container(
               width: 36,
               height: 36,

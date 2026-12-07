@@ -102,9 +102,12 @@ class _AiProviderPageState extends State<AiProviderPage> {
       final String reply = await AiClient(cur).chat(
         const <ChatMessage>[ChatMessage('user', '只回复两个字：正常')],
       );
+      // 测试通过就顺手保存，避免「填完忘了点保存」
+      await AiProvider.save(cur);
       if (!mounted) return;
       setState(() {
-        _status = '连接成功，模型回复：${reply.trim().length > 40 ? '${reply.trim().substring(0, 40)}…' : reply.trim()}';
+        _p = cur;
+        _status = '连接成功，已自动保存：${reply.trim().length > 40 ? '${reply.trim().substring(0, 40)}…' : reply.trim()}';
         _statusIsError = false;
       });
     } on AiException catch (e) {
