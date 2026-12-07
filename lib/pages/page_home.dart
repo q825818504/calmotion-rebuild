@@ -17,6 +17,10 @@ import 'hot/frag_hot.dart';
 import 'hot/report/page_report.dart';
 import 'me/frag_me.dart';
 import 'recipe/FragRecipe.dart';
+import '../update/update_checker.dart';
+import '../update/update_dialog.dart';
+import '../local/local_store.dart';
+import 'me/page_about.dart';
 
 /// 主容器 — 对应原工程 `lib/pages/page_home.dart`。
 ///
@@ -57,11 +61,47 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    _checkUpdateOnce();
     // 小组件点击路由（对应 small_widget/record_widget_channel.dart）
     _routeSub = RecordWidgetChannel.routes.listen(_handleRoute);
     RecordWidgetChannel.consumeInitialRoute().then((String? r) {
       if (r != null && mounted) _handleRoute(r);
     });
+  }
+
+  /// 启动时静默检查一次更新（延迟 3 秒，不抢首帧）
+  Future<void> _checkUpdateOnce() async {
+    await Future<void>.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+    final UpdateResult? r = await UpdateDialog.checkSilently();
+    if (r == null || !mounted) return;
+    // 同一版本只提示一次
+    final UpdateResult? last = UpdateChecker.lastResult();
+    if (last != null) {
+      final int now = DateTime.now().millisecondsSinceEpoch;
+      if (now - last.checkedAt < 0) return;
+    }
+    final String seenKey = 'seen.${r.info?.tagName ?? ""}';
+    if (LocalStore.I.readMap('update', 'seen').containsKey(seenKey)) return;
+    await LocalStore.I.writeMap(
+        'update', <String, dynamic>{seenKey: 1}, 'seen');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text('发现新版本 ${r.info?.tagName ?? ""}，可在「我的 → 关于 → 更多」查看'),
+        duration: const Duration(seconds: 5),
+        action: SnackBarAction(
+          label: '查看',
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AboutPage(initialTab: 2),
+              ),
+            );
+          },
+        ),
+      ));
   }
 
   void _handleRoute(String route) {

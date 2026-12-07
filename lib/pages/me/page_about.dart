@@ -6,6 +6,8 @@ import '../../constant/text_style.dart';
 import '../../local/local_store.dart';
 import '../../local/local_repository.dart';
 import '../../widget/app_card.dart';
+import '../../update/update_checker.dart';
+import '../../update/update_dialog.dart';
 
 /// 关于 / 帮助 / 更多 —— 对应原工程
 /// `pages/me/page_about.dart`、`page_help.dart`、`page_more.dart`
@@ -234,6 +236,21 @@ class _AboutPageState extends State<AboutPage> {
         AppCard(
           child: Column(
             children: <Widget>[
+              _action('检查更新', '对比 GitHub Releases 上的最新版本', () {
+                UpdateDialog.show(context);
+              }),
+              _action('更新源', UpdateChecker.repo(), () {
+                showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: AppColors.surface,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(20)),
+                  ),
+                  builder: (_) => const UpdateSourceSheet(),
+                );
+              }),
               _action('清除缓存图片', '删除日记里不再引用的配图', _cleanImages),
               _action('重置首次引导', '下次启动重新走一遍引导', _resetGuide),
               _action('导出诊断信息', '复制环境与数据规模，便于反馈问题', _diag),
