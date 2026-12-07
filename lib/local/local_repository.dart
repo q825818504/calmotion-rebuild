@@ -452,6 +452,9 @@ class LocalRepository {
   int recordedDays(List<double> values) =>
       values.where((double v) => v > 0).length;
 
+  /// 日记数量（供徽章统计）
+  int notesCount() => _s.readList('note', 'list').length;
+
   // ── 身体目标计划 ────────────────────────────────────────────
 
   static const String _planKey = 'plan';

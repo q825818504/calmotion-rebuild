@@ -21,6 +21,8 @@ import 'page_backup.dart';
 import 'page_region_language_setting.dart';
 import 'page_unit_setting.dart';
 import 'page_ai_provider.dart';
+import 'page_badges.dart';
+import 'page_hot_map.dart';
 
 /// 我的 —— 本地无限制版。
 ///
@@ -268,6 +270,8 @@ class _MeFragmentState extends State<MeFragment>
       ('assets/images/3.0x/me_target.png', l.unitSetting),
       ('assets/images/3.0x/icon_goals.png', l.regionLanguage),
       ('assets/images/3.0x/icon_share.png', '分享卡片'),
+      ('assets/images/3.0x/bxs_hot.png', '记录热力图'),
+      ('assets/images/3.0x/trophy.png', '徽章'),
       ('assets/images/3.0x/me_ai_sport.png', '外观'),
       ('assets/images/3.0x/me_diary.png', '饮食日记'),
       ('assets/images/3.0x/me_target.png', '数据导出'),
@@ -445,6 +449,18 @@ class _MeFragmentState extends State<MeFragment>
     if (label == 'AI 供应商') {
       Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const AiProviderPage()),
+      );
+      return;
+    }
+    if (label == '徽章') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const BadgePage()),
+      );
+      return;
+    }
+    if (label == '记录热力图') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const HotMapPage()),
       );
       return;
     }
