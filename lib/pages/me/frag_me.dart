@@ -11,6 +11,7 @@ import '../../view_model/theme_model.dart';
 import '../../widget/app_card.dart';
 import '../body/page_body_data.dart';
 import '../food/page_food_custom_manager.dart';
+import '../hot/note/page_note_list.dart';
 import '../sport/page_sport_custom_manager.dart';
 import '../food/page_food_list.dart';
 import 'page_backup.dart';
@@ -264,7 +265,8 @@ class _MeFragmentState extends State<MeFragment>
       ('assets/images/3.0x/me_target.png', l.unitSetting),
       ('assets/images/3.0x/icon_goals.png', l.regionLanguage),
       ('assets/images/3.0x/me_ai_sport.png', '外观'),
-      ('assets/images/3.0x/me_diary.png', '数据导出'),
+      ('assets/images/3.0x/me_diary.png', '饮食日记'),
+      ('assets/images/3.0x/me_target.png', '数据导出'),
       ('assets/images/3.0x/me_custom_sport.png', '清除数据'),
       ('assets/images/3.0x/trophy.png', '关于'),
     ];
@@ -439,6 +441,12 @@ class _MeFragmentState extends State<MeFragment>
     if (label == 'AI 供应商') {
       Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const AiProviderPage()),
+      );
+      return;
+    }
+    if (label == '饮食日记') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const NoteListPage()),
       );
       return;
     }
