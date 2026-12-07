@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../bean/food.dart';
 import 'json_safe.dart';
+import 'local_repository.dart';
 
 /// 本地食物库 —— 离线版的"食物数据源"。
 ///
@@ -26,6 +27,12 @@ class FoodDb {
   /// 分类（按 JSON 出现顺序去重）
   final List<String> _categories = <String>[];
   List<String> get categories => List<String>.unmodifiable(_categories);
+
+  /// 内置 + 自定义
+  List<Food> get all => <Food>[..._all, ...LocalRepository.I.customFoods()];
+
+  /// 自定义食物（供管理页使用）
+  List<Food> get custom => LocalRepository.I.customFoods();
 
   Future<void> load() async {
     if (_loaded) return;
@@ -104,8 +111,9 @@ class FoodDb {
 
   /// 按分类取
   List<Food> byCategory(String category) {
-    if (category == '全部' || category.isEmpty) return _all;
-    return _all.where((Food f) => categoryOf(f) == category).toList();
+    final List<Food> pool = all;
+    if (category == '全部' || category.isEmpty) return pool;
+    return pool.where((Food f) => categoryOf(f) == category).toList();
   }
 
   /// 搜索：名称包含（忽略大小写），支持按分类过滤
@@ -115,7 +123,7 @@ class FoodDb {
     int limit = 60,
   }) {
     final String q = query.trim().toLowerCase();
-    Iterable<Food> src = _all;
+    Iterable<Food> src = all;
     if (category != '全部' && category.isNotEmpty) {
       src = src.where((Food f) => categoryOf(f) == category);
     }
@@ -136,7 +144,7 @@ class FoodDb {
 
   /// 按 id 取
   Food? byId(int id) {
-    for (final Food f in _all) {
+    for (final Food f in all) {
       if (f.foodId == id) return f;
     }
     return null;

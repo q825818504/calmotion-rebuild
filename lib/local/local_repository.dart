@@ -6,6 +6,7 @@ import '../bean/Recipe.dart';
 import '../bean/body_data.dart';
 import 'json_safe.dart';
 import 'local_store.dart';
+import '../bean/food.dart';
 
 /// 本地数据仓库 —— 本地无限制版的核心。
 ///
@@ -419,6 +420,65 @@ class LocalRepository {
   /// 记录天数（有摄入的日子）
   int recordedDays(List<double> values) =>
       values.where((double v) => v > 0).length;
+
+  // ── 自定义食物 ──────────────────────────────────────────────
+
+  static const String _foodScope = 'food';
+
+  /// 自定义食物的 id 从 900000 起，避免与内置（1~154）冲突
+  static const int customFoodIdBase = 900000;
+
+  List<Food> customFoods() => _s
+      .readList(_foodScope, 'custom')
+      .map(Food.fromJson)
+      .toList();
+
+  /// 新建或更新一条自定义食物，返回落库后的对象
+  Future<Food> saveCustomFood(Food f) async {
+    final List<Map<String, dynamic>> list =
+        _s.readList(_foodScope, 'custom');
+    int id = f.foodId;
+    if (id < customFoodIdBase) {
+      id = customFoodIdBase +
+          DateTime.now().millisecondsSinceEpoch.remainder(99999);
+    }
+    final Food saved = Food(
+      foodId: id,
+      foodName: f.foodName,
+      foodPic: f.foodPic,
+      brand: f.brand,
+      foodType: f.foodType,
+      calorie: f.calorie,
+      carbohydrate: f.carbohydrate,
+      protein: f.protein,
+      fat: f.fat,
+      fiber: f.fiber,
+      sodium: f.sodium,
+      calcium: f.calcium,
+      iron: f.iron,
+      cholesterol: f.cholesterol,
+      foodScore: f.foodScore,
+      isCustom: true,
+      isCollect: f.isCollect,
+      unit: f.unit,
+      unitGram: f.unitGram,
+    );
+    list.removeWhere((Map<String, dynamic> e) => e.intOf('foodId') == id);
+    list.add(saved.toJson());
+    await _s.writeList(_foodScope, list, 'custom');
+    return saved;
+  }
+
+  Future<void> removeCustomFood(int foodId) async {
+    final List<Map<String, dynamic>> list = _s
+        .readList(_foodScope, 'custom')
+        ..removeWhere((Map<String, dynamic> e) => e.intOf('foodId') == foodId);
+    if (list.isEmpty) {
+      await _s.remove(_foodScope, 'custom');
+      return;
+    }
+    await _s.writeList(_foodScope, list, 'custom');
+  }
 
   // ── 食物收藏 ────────────────────────────────────────────────
 

@@ -10,6 +10,7 @@ import '../../view_model/profile_model.dart';
 import '../../view_model/theme_model.dart';
 import '../../widget/app_card.dart';
 import '../body/page_body_data.dart';
+import '../food/page_food_custom_manager.dart';
 import '../food/page_food_list.dart';
 import 'page_backup.dart';
 import 'page_region_language_setting.dart';
@@ -256,6 +257,7 @@ class _MeFragmentState extends State<MeFragment>
       ('assets/images/3.0x/me_plan.png', '我的计划'),
       ('assets/images/3.0x/me_custom_food.png', '我的食谱'),
       ('assets/images/3.0x/me_collected.png', '收藏'),
+      ('assets/images/3.0x/me_custom_food.png', '自定义食物'),
       ('assets/images/3.0x/me_ai_sport.png', 'AI 供应商'),
       ('assets/images/3.0x/me_target.png', l.unitSetting),
       ('assets/images/3.0x/icon_goals.png', l.regionLanguage),
@@ -412,6 +414,14 @@ class _MeFragmentState extends State<MeFragment>
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => const FoodListPage(onlyCollected: true),
+        ),
+      );
+      return;
+    }
+    if (label == '自定义食物') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const FoodCustomManagerPage(),
         ),
       );
       return;

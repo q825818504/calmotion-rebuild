@@ -9,6 +9,7 @@ import '../../view_model/hot_model.dart';
 import '../../widget/app_card.dart';
 import 'page_food_deatil.dart';
 import '../../local/local_repository.dart';
+import 'page_food_custom_manager.dart';
 
 /// 食物搜索 / 列表 —— 对应原工程 `lib/pages/food/page_food_list.dart`
 /// + `food_search_pop.dart` + `page_food_rank.dart`。
@@ -126,11 +127,16 @@ class _FoodListPageState extends State<FoodListPage> {
         title: Text('添加$_periodName'),
         actions: <Widget>[
           TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const FoodCustomHintPage(),
-              ),
-            ),
+            onPressed: () async {
+              await Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const FoodCustomManagerPage(),
+                ),
+              );
+              if (!mounted) return;
+              await FoodDb.I.load();
+              setState(() {});
+            },
             child: const Text('自定义'),
           ),
         ],
