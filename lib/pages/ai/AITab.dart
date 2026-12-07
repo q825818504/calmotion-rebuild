@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../bean/Profile.dart';
@@ -8,7 +9,6 @@ import '../../constant/app_colors.dart';
 import '../../constant/text_style.dart';
 import '../../l10n/app_localizations.dart';
 import '../../local/local_repository.dart';
-import '../../local/local_store.dart';
 import '../../view_model/profile_model.dart';
 import '../../widget/app_card.dart';
 import '../aiAgent/models/ai_models.dart';
@@ -18,6 +18,7 @@ import '../../ai/ai_provider.dart';
 import '../../bean/Diary.dart';
 import '../../bean/body_data.dart';
 import '../me/page_ai_provider.dart';
+import '../../ai/ai_session.dart';
 
 /// AI 健康助理 —— 底部第 3 个 tab。
 ///
@@ -51,12 +52,29 @@ class _AiTabPageState extends State<AiTabPage> {
   @override
   void initState() {
     super.initState();
-    _restore();
     _provider = AiProvider.load();
+    _boot();
+  }
+
+  Future<void> _boot() async {
+    await AiSession.migrateLegacy();
+    _restore();
+    await _reloadSessions();
+  }
+
+  Future<void> _reloadSessions() async {
+    if (!mounted) return;
+    setState(() => _sessions = AiSession.all());
   }
 
   /// 当前 AI 供应商（`local.ai.provider`）
   AiProvider _provider = AiProvider.empty;
+
+  /// 当前会话 id
+  String _sid = '';
+
+  /// 会话列表（按 updatedAt 倒序）
+  List<AiSession> _sessions = const <AiSession>[];
 
   Future<void> _openProviderPage() async {
     await Navigator.of(context).push(
@@ -79,12 +97,18 @@ class _AiTabPageState extends State<AiTabPage> {
         ],
       );
 
-  /// 从本地恢复会话（`local.ai.history`）
+  /// 从当前会话恢复
   void _restore() {
-    final List<Map<String, dynamic>> raw =
-        LocalStore.I.readList('ai', 'history');
+    _msgs.clear();
+    final AiSession? s = AiSession.current();
+    if (s == null) {
+      _sid = '';
+      _msgs.add(_welcome());
+      return;
+    }
+    _sid = s.id;
     final List<AiMessage> list = <AiMessage>[];
-    for (final Map<String, dynamic> e in raw) {
+    for (final Map<String, dynamic> e in s.messages) {
       final AiMessage? m = aiMessageFromJson(e);
       if (m != null) list.add(m);
     }
@@ -100,13 +124,245 @@ class _AiTabPageState extends State<AiTabPage> {
     _msgs.addAll(list);
   }
 
-  /// 落盘（跳过 pending）
+  /// 落盘到当前会话（跳过 pending）
   void _persist() {
     final List<Map<String, dynamic>> data = _msgs
         .where((AiMessage m) => !m.pending)
         .map((AiMessage m) => m.toJson())
         .toList();
-    LocalStore.I.writeList('ai', data, 'history');
+    final int now = DateTime.now().millisecondsSinceEpoch;
+    if (_sid.isEmpty) {
+      // 还没有会话 -> 立即建一个，避免首条消息丢失
+      AiSession.create(title: AiSession.titleFrom(data)).then((AiSession s) {
+        _sid = s.id;
+        AiSession.save(s.copyWith(messages: data, updatedAt: now));
+      });
+      return;
+    }
+    AiSession? cur;
+    for (final AiSession s in AiSession.all()) {
+      if (s.id == _sid) {
+        cur = s;
+        break;
+      }
+    }
+    final AiSession next = (cur ?? AiSession(id: _sid, createdAt: now))
+        .copyWith(title: AiSession.titleFrom(data), messages: data, updatedAt: now);
+    AiSession.save(next);
+    _reloadSessions();
+  }
+
+  Future<void> _copyMessage(AiMessage m) async {
+    final String t = m.plainText.trim();
+    if (t.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: t));
+    if (mounted) _toast('已复制到剪贴板');
+  }
+
+  /// 会话列表弹窗
+  Future<void> _openSessionList() async {
+    await _reloadSessions();
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext c) => StatefulBuilder(
+        builder: (BuildContext c, StateSetter setSheet) {
+          final List<AiSession> list = AiSession.all();
+          return SafeArea(
+            child: SizedBox(
+              height: MediaQuery.of(c).size.height * 0.62,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 16, 10, 8),
+                    child: Row(
+                      children: <Widget>[
+                        Text('会话', style: AppTextStyle.titleMedium),
+                        const SizedBox(width: 6),
+                        Text('${list.length} 个',
+                            style: AppTextStyle.caption.copyWith(fontSize: 10)),
+                        const Spacer(),
+                        TextButton.icon(
+                          onPressed: () async {
+                            await AiSession.create();
+                            await _reloadSessions();
+                            if (!mounted) return;
+                            setSheet(() {});
+                            Navigator.of(c).pop();
+                            _restore();
+                            setState(() {});
+                            _toast('已新建会话');
+                          },
+                          icon: const Icon(Icons.add, size: 16),
+                          label: const Text('新建'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: list.isEmpty
+                        ? const Center(
+                            child: EmptyView(text: '还没有会话', height: 160))
+                        : ListView.separated(
+                            itemCount: list.length,
+                            separatorBuilder: (_, __) =>
+                                const Divider(height: 1),
+                            itemBuilder: (BuildContext c, int i) {
+                              final AiSession s = list[i];
+                              final bool on = s.id == _sid;
+                              return ListTile(
+                                dense: true,
+                                leading: Icon(
+                                  on
+                                      ? Icons.chat_bubble
+                                      : Icons.chat_bubble_outline,
+                                  size: 18,
+                                  color: on
+                                      ? AppColors.primary
+                                      : AppColors.textHint,
+                                ),
+                                title: Text(
+                                  s.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyle.bodyMedium.copyWith(
+                                    fontSize: 13,
+                                    fontWeight:
+                                        on ? FontWeight.w600 : FontWeight.w400,
+                                    color: on
+                                        ? AppColors.primaryDeep
+                                        : AppColors.textPrimary,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  '${s.count} 条 · ${_fmtTime(s.updatedAt)}',
+                                  style: AppTextStyle.caption
+                                      .copyWith(fontSize: 10),
+                                ),
+                                trailing: PopupMenuButton<String>(
+                                  iconSize: 16,
+                                  icon: const Icon(Icons.more_horiz,
+                                      color: AppColors.textHint),
+                                  onSelected: (String v) async {
+                                    Navigator.of(c).pop();
+                                    if (v == 'rename') {
+                                      await _renameSession(s);
+                                    } else if (v == 'delete') {
+                                      await _deleteSession(s);
+                                    }
+                                  },
+                                  itemBuilder: (_) =>
+                                      const <PopupMenuEntry<String>>[
+                                    PopupMenuItem<String>(
+                                        value: 'rename', child: Text('重命名')),
+                                    PopupMenuItem<String>(
+                                        value: 'delete', child: Text('删除')),
+                                  ],
+                                ),
+                                onTap: () async {
+                                  await AiSession.setCurrent(s.id);
+                                  Navigator.of(c).pop();
+                                  _restore();
+                                  _reloadSessions();
+                                  if (mounted) setState(() {});
+                                },
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    await _reloadSessions();
+  }
+
+  String _fmtTime(int ms) {
+    if (ms <= 0) return '—';
+    final DateTime t = DateTime.fromMillisecondsSinceEpoch(ms);
+    final DateTime now = DateTime.now();
+    final String hhmm = '${t.hour.toString().padLeft(2, '0')}:'
+        '${t.minute.toString().padLeft(2, '0')}';
+    if (t.year == now.year && t.month == now.month && t.day == now.day) {
+      return hhmm;
+    }
+    return '${t.month.toString().padLeft(2, '0')}-'
+        '${t.day.toString().padLeft(2, '0')} $hhmm';
+  }
+
+  Future<void> _renameSession(AiSession s) async {
+    final TextEditingController c2 = TextEditingController(text: s.title);
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: const Text('重命名会话'),
+        content: TextField(
+          controller: c2,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: '输入标题'),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('保存'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final String t = c2.text.trim();
+    if (t.isEmpty) return;
+    await AiSession.save(s.copyWith(
+      title: t,
+      updatedAt: DateTime.now().millisecondsSinceEpoch,
+    ));
+    await _reloadSessions();
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _deleteSession(AiSession s) async {
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext c) => AlertDialog(
+        title: const Text('删除会话'),
+        content: Text('确认删除「${s.title}」吗？共 ${s.count} 条消息，无法恢复。'),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('删除',
+                style: TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await AiSession.remove(s.id);
+    await _reloadSessions();
+    if (!mounted) return;
+    if (_sid == s.id) {
+      _restore();
+      setState(() {});
+    } else {
+      setState(() {});
+    }
   }
 
   Future<void> _clearHistory() async {
@@ -133,8 +389,16 @@ class _AiTabPageState extends State<AiTabPage> {
       _seq = 0;
       _msgs.add(_welcome());
     });
-    await LocalStore.I.remove('ai', 'history');
-    if (mounted) _toast('对话已清空');
+    if (_sid.isNotEmpty) {
+      await AiSession.save(AiSession(
+        id: _sid,
+        title: '新对话',
+        createdAt: DateTime.now().millisecondsSinceEpoch,
+        updatedAt: DateTime.now().millisecondsSinceEpoch,
+      ));
+    }
+    await _reloadSessions();
+    if (mounted) _toast('当前会话已清空');
   }
 
   @override
@@ -612,6 +876,13 @@ class _AiTabPageState extends State<AiTabPage> {
             ),
           ),
           IconButton(
+            tooltip: '会话列表（${_sessions.length}）',
+            iconSize: 18,
+            visualDensity: VisualDensity.compact,
+            onPressed: _openSessionList,
+            icon: const Icon(Icons.forum_outlined, color: AppColors.textHint),
+          ),
+          IconButton(
             tooltip: _provider.configured
                 ? 'AI 供应商：${_provider.displayName} / ${_provider.model}'
                 : '配置 AI 供应商（当前用本地规则回复）',
@@ -752,6 +1023,26 @@ class _AiTabPageState extends State<AiTabPage> {
                             style: AppTextStyle.caption.copyWith(
                               fontSize: 10.5,
                               color: AppColors.textHint,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          GestureDetector(
+                            onTap: () => _copyMessage(m),
+                            behavior: HitTestBehavior.opaque,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Icon(Icons.copy_all_outlined,
+                                    size: 13, color: AppColors.textHint),
+                                const SizedBox(width: 3),
+                                Text(
+                                  '复制',
+                                  style: AppTextStyle.caption.copyWith(
+                                    fontSize: 10.5,
+                                    color: AppColors.textHint,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],

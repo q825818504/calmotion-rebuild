@@ -369,6 +369,30 @@ class _AiProviderPageState extends State<AiProviderPage> {
                   ],
                 ),
                 const SizedBox(height: 6),
+                Text('人设', style: AppTextStyle.label),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: <Widget>[
+                    for (final MapEntry<String, String> e
+                        in AiProvider.personas.entries)
+                      GestureDetector(
+                        onTap: () {
+                          _prompt.text = e.value;
+                          setState(() => _p = _p.copyWith(systemPrompt: e.value));
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: PillTag(
+                          text: e.key,
+                          color: _prompt.text.trim() == e.value.trim()
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
                 Text('系统提示词', style: AppTextStyle.label),
                 const SizedBox(height: 6),
                 Container(
