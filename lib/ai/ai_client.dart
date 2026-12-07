@@ -64,6 +64,158 @@ class AiClient {
     }
   }
 
+  /// 流式对话 —— 逐 token 回调，返回完整正文。
+  ///
+  /// 若端点不支持 `stream:true`（返回的不是 SSE），自动回退到非流式 [chat]。
+  /// [onDelta] 每收到一段增量就调用一次；[onStart] 在首个增量前调用一次。
+  Future<String> chatStream(
+    List<ChatMessage> history, {
+    required void Function(String delta) onDelta,
+    void Function()? onStart,
+  }) async {
+    if (!provider.configured) {
+      throw const AiException('AI 供应商尚未配置：请填写端点、密钥与模型');
+    }
+    final String base = provider.normalizedBaseUrl;
+    final List<Map<String, dynamic>> msgs = <Map<String, dynamic>>[
+      if (provider.systemPrompt.trim().isNotEmpty)
+        ChatMessage.system(provider.systemPrompt).toJson(),
+      ...history.map((ChatMessage m) => m.toJson()),
+    ];
+    final Map<String, dynamic> body = <String, dynamic>{
+      'model': provider.model.trim(),
+      'messages': msgs,
+      'stream': true,
+      'temperature': provider.temperature,
+    };
+
+    late Response<ResponseBody> r;
+    try {
+      r = await _dio.post<ResponseBody>(
+        '$base/chat/completions',
+        data: body,
+        options: Options(
+          responseType: ResponseType.stream,
+          headers: <String, dynamic>{
+            'Authorization': 'Bearer ${provider.apiKey.trim()}',
+            'Accept': 'text/event-stream',
+          },
+        ),
+      );
+    } on DioException catch (e) {
+      throw AiException(_describeDio(e));
+    }
+
+    final int code = r.statusCode ?? 0;
+    if (code >= 400) {
+      // 读出错误体再抛
+      String raw = '';
+      try {
+        raw = await r.data!.stream
+            .map((List<int> c) => utf8.decode(c, allowMalformed: true))
+            .join();
+      } catch (_) {}
+      throw AiException(_errorText(raw.isEmpty ? null : raw, code));
+    }
+
+    final StringBuffer full = StringBuffer();
+    final StringBuffer carry = StringBuffer(); // 跨 chunk 的残行
+    bool started = false;
+    bool sawSse = false;
+
+    await for (final List<int> chunk in r.data!.stream) {
+      carry.write(utf8.decode(chunk, allowMalformed: true));
+      String buf = carry.toString();
+
+      // 只处理完整的行，最后一段可能不完整，留到下次
+      int nl;
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        final String line = buf.substring(0, nl).trimRight();
+        buf = buf.substring(nl + 1);
+
+        if (line.isEmpty) continue;
+        if (!line.startsWith('data:')) {
+          // 非 SSE（可能是整段 JSON），回退
+          continue;
+        }
+        sawSse = true;
+        final String payload = line.substring(5).trim();
+        if (payload.isEmpty || payload == '[DONE]') continue;
+
+        final String delta = _deltaOf(payload);
+        if (delta.isEmpty) continue;
+        if (!started) {
+          started = true;
+          onStart?.call();
+        }
+        full.write(delta);
+        onDelta(delta);
+      }
+      carry
+        ..clear()
+        ..write(buf);
+    }
+
+    // 处理最后残留的一行
+    final String tail = carry.toString().trim();
+    if (tail.startsWith('data:')) {
+      final String payload = tail.substring(5).trim();
+      if (payload.isNotEmpty && payload != '[DONE]') {
+        final String delta = _deltaOf(payload);
+        if (delta.isNotEmpty) {
+          if (!started) onStart?.call();
+          full.write(delta);
+          onDelta(delta);
+        }
+        sawSse = true;
+      }
+    }
+
+    if (!sawSse) {
+      // 端点忽略了 stream 参数，退到非流式
+      final String whole = await chat(history);
+      onStart?.call();
+      onDelta(whole);
+      return whole;
+    }
+    if (full.isEmpty) {
+      throw const AiException('流式响应里没有取到内容');
+    }
+    return full.toString();
+  }
+
+  /// 从一条 SSE payload 里取增量文本（兼容 OpenAI / Anthropic / 纯文本）
+  String _deltaOf(String payload) {
+    try {
+      final dynamic j = jsonDecode(payload);
+      if (j is Map) {
+        // OpenAI 流式
+        final dynamic ch = j['choices'];
+        if (ch is List && ch.isNotEmpty) {
+          final dynamic c0 = ch.first;
+          if (c0 is Map) {
+            final dynamic d = c0['delta'];
+            if (d is Map && d['content'] is String) return d['content'] as String;
+            final dynamic m = c0['message'];
+            if (m is Map && m['content'] is String) return m['content'] as String;
+            if (c0['text'] is String) return c0['text'] as String;
+          }
+        }
+        // Anthropic 流式：content_block_delta
+        if (j['type'] == 'content_block_delta') {
+          final dynamic d = j['delta'];
+          if (d is Map && d['text'] is String) return d['text'] as String;
+        }
+        if (j['content'] is String) return j['content'] as String;
+      }
+      if (j is String) return j;
+    } catch (_) {
+      // 不是 JSON，当纯文本
+      return payload;
+    }
+    return '';
+  }
+
   /// 拉取模型列表（`GET {base}/models`）
   Future<List<String>> models() async {
     if (provider.apiKey.trim().isEmpty) {

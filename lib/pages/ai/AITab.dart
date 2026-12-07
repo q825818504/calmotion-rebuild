@@ -188,8 +188,12 @@ class _AiTabPageState extends State<AiTabPage> {
 
     List<AiPart> parts;
     if (_provider.configured) {
-      // 已配置供应商 -> 走真实 API
-      parts = await _remoteReply(text);
+      // 已配置供应商 -> 走真实 API（流式增量刷新）
+      await _remoteReplyStream(replyId, text);
+      if (!mounted) return;
+      _scrollToEnd();
+      _persist();
+      return;
     } else {
       // 未配置 -> 本地规则（离线可用，且不花钱）
       await Future<void>.delayed(const Duration(milliseconds: 600));
@@ -281,38 +285,93 @@ class _AiTabPageState extends State<AiTabPage> {
     return out;
   }
 
-  /// 调用真实供应商
-  Future<List<AiPart>> _remoteReply(String q) async {
+  /// 调用真实供应商（流式）
+  Future<void> _remoteReplyStream(int replyId, String q) async {
     final DateTime started = DateTime.now();
+    final StringBuffer buf = StringBuffer();
+    DateTime lastPaint = DateTime.fromMillisecondsSinceEpoch(0);
+
+    void paint() {
+      if (!mounted) return;
+      final int i = _msgs.indexWhere((AiMessage m) => m.id == replyId);
+      if (i < 0) return;
+      setState(() {
+        _msgs[i] = AiMessage(
+          id: replyId,
+          fromUser: false,
+          parts: <AiPart>[AiTextPart(buf.toString())],
+        );
+      });
+    }
+
     try {
-      final List<ChatMessage> history = <ChatMessage>[
-        ChatMessage('user', _dataDigest()),
-        ..._history(),
-        ChatMessage('user', q),
-      ];
-      final String reply = await AiClient(_provider).chat(history);
+      final String whole = await AiClient(_provider).chatStream(
+        <ChatMessage>[
+          ChatMessage('user', _dataDigest()),
+          ..._history(),
+          ChatMessage('user', q),
+        ],
+        onDelta: (String delta) {
+          buf.write(delta);
+          // 节流：最多每 80ms 重绘一次，避免长文疯狂 setState
+          final DateTime now = DateTime.now();
+          if (now.difference(lastPaint).inMilliseconds >= 80) {
+            lastPaint = now;
+            paint();
+          }
+        },
+      );
+
       final int ms = DateTime.now().difference(started).inMilliseconds;
-      return <AiPart>[
-        AiThoughtPart(
-          steps: <String>[
-            '整理本机数据摘要（今日饮食、运动、饮水、断食、体重）',
-            '发送到 ${_provider.displayName} · 模型 ${_provider.model}',
-            '收到回复（${(reply.length / 1024).toStringAsFixed(1)} KB）',
+      if (!mounted) return;
+      final int i = _msgs.indexWhere((AiMessage m) => m.id == replyId);
+      if (i < 0) return;
+      setState(() {
+        _msgs[i] = AiMessage(
+          id: replyId,
+          fromUser: false,
+          parts: <AiPart>[
+            AiThoughtPart(
+              steps: <String>[
+                '整理本机数据摘要（今日饮食、运动、饮水、断食、体重）',
+                '流式请求 ${_provider.displayName} · ${_provider.model}',
+                '共收到 ${(whole.length / 1024).toStringAsFixed(1)} KB',
+              ],
+              elapsedMs: ms,
+            ),
+            AiTextPart(whole.trim()),
           ],
-          elapsedMs: ms,
-        ),
-        AiTextPart(reply.trim()),
-      ];
+        );
+      });
     } on AiException catch (e) {
-      return <AiPart>[
-        AiTextPart('AI 请求失败：${e.message}\n\n可在「我的 → AI 供应商」里检查端点、密钥与模型。'),
-        const AiActionPart(label: '打开 AI 供应商配置', action: 'open_ai_provider'),
-      ];
+      if (!mounted) return;
+      final int i = _msgs.indexWhere((AiMessage m) => m.id == replyId);
+      if (i < 0) return;
+      setState(() {
+        _msgs[i] = AiMessage(
+          id: replyId,
+          fromUser: false,
+          parts: <AiPart>[
+            AiTextPart('AI 请求失败：${e.message}\n\n'
+                '可在「我的 → AI 供应商」里检查端点、密钥与模型。'),
+            const AiActionPart(label: '打开 AI 供应商配置', action: 'open_ai_provider'),
+          ],
+        );
+      });
     } catch (e) {
-      return <AiPart>[
-        AiTextPart('AI 请求失败：$e\n\n可在「我的 → AI 供应商」里检查配置。'),
-        const AiActionPart(label: '打开 AI 供应商配置', action: 'open_ai_provider'),
-      ];
+      if (!mounted) return;
+      final int i = _msgs.indexWhere((AiMessage m) => m.id == replyId);
+      if (i < 0) return;
+      setState(() {
+        _msgs[i] = AiMessage(
+          id: replyId,
+          fromUser: false,
+          parts: <AiPart>[
+            AiTextPart('AI 请求失败：$e\n\n可在「我的 → AI 供应商」里检查配置。'),
+            const AiActionPart(label: '打开 AI 供应商配置', action: 'open_ai_provider'),
+          ],
+        );
+      });
     }
   }
 
