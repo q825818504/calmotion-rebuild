@@ -191,17 +191,38 @@ class AiProvider {
 
 /// 一条对话消息（OpenAI 兼容格式）
 class ChatMessage {
-  const ChatMessage(this.role, this.content);
+  const ChatMessage(this.role, this.content, {this.imageBase64 = ''});
 
   final String role; // system / user / assistant
   final String content;
 
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'role': role,
-        'content': content,
-      };
+  /// base64 图片（不含 data: 前缀）。非空时按 OpenAI 多模态格式发送。
+  final String imageBase64;
+
+  bool get hasImage => imageBase64.trim().isNotEmpty;
+
+  Object toJson() {
+    if (!hasImage) {
+      return <String, dynamic>{'role': role, 'content': content};
+    }
+    return <String, dynamic>{
+      'role': role,
+      'content': <Map<String, dynamic>>[
+        <String, dynamic>{'type': 'text', 'text': content},
+        <String, dynamic>{
+          'type': 'image_url',
+          'image_url': <String, dynamic>{
+            'url': 'data:image/jpeg;base64,$imageBase64',
+          },
+        },
+      ],
+    };
+  }
 
   factory ChatMessage.user(String s) => ChatMessage('user', s);
   factory ChatMessage.assistant(String s) => ChatMessage('assistant', s);
   factory ChatMessage.system(String s) => ChatMessage('system', s);
+
+  factory ChatMessage.image(String prompt, String base64) =>
+      ChatMessage('user', prompt, imageBase64: base64);
 }

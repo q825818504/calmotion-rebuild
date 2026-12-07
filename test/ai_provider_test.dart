@@ -118,11 +118,32 @@ void main() {
   });
 
   group('ChatMessage', () {
+    Map<String, dynamic> asMap(Object o) => o as Map<String, dynamic>;
+
     test('三种角色的 toJson', () {
-      expect(ChatMessage.user('hi').toJson(),
+      expect(asMap(ChatMessage.user('hi').toJson()),
           <String, dynamic>{'role': 'user', 'content': 'hi'});
-      expect(ChatMessage.assistant('ok').toJson()['role'], 'assistant');
-      expect(ChatMessage.system('sys').toJson()['role'], 'system');
+      expect(asMap(ChatMessage.assistant('ok').toJson())['role'], 'assistant');
+      expect(asMap(ChatMessage.system('sys').toJson())['role'], 'system');
+    });
+
+    test('带图消息转成 OpenAI 多模态格式', () {
+      final Map<String, dynamic> m =
+          asMap(ChatMessage.image('看图', 'AAAA').toJson());
+      expect(m['role'], 'user');
+      final List<dynamic> content = m['content'] as List<dynamic>;
+      expect(content.length, 2);
+      expect(asMap(content[0])['type'], 'text');
+      expect(asMap(content[1])['type'], 'image_url');
+      final Map<String, dynamic> url =
+          asMap(asMap(content[1])['image_url']);
+      expect(url['url'], startsWith('data:image/jpeg;base64,'));
+    });
+
+    test('无图消息保持纯字符串 content', () {
+      final Map<String, dynamic> m = asMap(ChatMessage.user('纯文本').toJson());
+      expect(m['content'], isA<String>());
+      expect(m['content'], '纯文本');
     });
   });
 }

@@ -10,6 +10,7 @@ import '../../view_model/profile_model.dart';
 import '../../view_model/theme_model.dart';
 import '../../widget/app_card.dart';
 import '../body/page_body_data.dart';
+import '../food/page_ai_food_photo.dart';
 import '../food/page_food_custom_manager.dart';
 import '../body/page_target_plan.dart';
 import '../share/page_share.dart';
@@ -264,6 +265,7 @@ class _MeFragmentState extends State<MeFragment>
       ('assets/images/3.0x/me_plan.png', '目标与计划'),
       ('assets/images/3.0x/me_custom_food.png', '我的食谱'),
       ('assets/images/3.0x/me_collected.png', '收藏'),
+      ('assets/images/3.0x/ai_photo.svg', 'AI 拍照识食'),
       ('assets/images/3.0x/me_custom_food.png', '自定义食物'),
       ('assets/images/3.0x/me_custom_sport.png', '自定义运动'),
       ('assets/images/3.0x/me_ai_sport.png', 'AI 供应商'),
@@ -427,6 +429,12 @@ class _MeFragmentState extends State<MeFragment>
         MaterialPageRoute<void>(
           builder: (_) => const FoodListPage(onlyCollected: true),
         ),
+      );
+      return;
+    }
+    if (label == 'AI 拍照识食') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const AiFoodPhotoPage()),
       );
       return;
     }

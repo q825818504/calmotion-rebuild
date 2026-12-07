@@ -42,7 +42,7 @@ class AiClient {
       throw const AiException('AI 供应商尚未配置：请填写端点、密钥与模型');
     }
     final String base = provider.normalizedBaseUrl;
-    final List<Map<String, dynamic>> msgs = <Map<String, dynamic>>[
+    final List<dynamic> msgs = <dynamic>[
       if (provider.systemPrompt.trim().isNotEmpty)
         ChatMessage.system(provider.systemPrompt).toJson(),
       ...history.map((ChatMessage m) => m.toJson()),
@@ -77,7 +77,7 @@ class AiClient {
       throw const AiException('AI 供应商尚未配置：请填写端点、密钥与模型');
     }
     final String base = provider.normalizedBaseUrl;
-    final List<Map<String, dynamic>> msgs = <Map<String, dynamic>>[
+    final List<dynamic> msgs = <dynamic>[
       if (provider.systemPrompt.trim().isNotEmpty)
         ChatMessage.system(provider.systemPrompt).toJson(),
       ...history.map((ChatMessage m) => m.toJson()),
