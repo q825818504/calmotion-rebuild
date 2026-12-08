@@ -13,6 +13,7 @@ import '../body/page_body_data.dart';
 import '../food/page_ai_food_photo.dart';
 import '../food/page_food_custom_manager.dart';
 import '../body/page_target_plan.dart';
+import '../recipe/page_my_recipe.dart';
 import '../scale/page_scale.dart';
 import '../share/page_share.dart';
 import 'page_about.dart';
@@ -420,6 +421,12 @@ class _MeFragmentState extends State<MeFragment>
 
   void _onEntryTap(String label) {
     final AppLocalizations l = AppLocalizations.of(context);
+    if (label == '我的食谱') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const MyRecipePage()),
+      );
+      return;
+    }
     if (label == '身体数据') {
       Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const BodyDataPage()),
